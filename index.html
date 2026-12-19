@@ -249,13 +249,42 @@
       display: grid;
       grid-template-columns: 360px 1fr;
       gap: var(--space-6);
-      align-items: flex-start; /* จุดสำคัญ: ป้องกันไม่ให้ Sidebar ขยายความสูงเท่ากับ Content */
+      align-items: flex-start; /* สำคัญมาก: ป้องกันไม่ให้ Sidebar ถูกยืดความสูงตามเนื้อหาขวา */
     }
 
     @media (max-width: 992px) {
       .dashboard-layout {
         grid-template-columns: 1fr;
         padding: var(--space-4);
+      }
+    }
+
+    /* Left Sidebar Styling (ตรึงอยู่กับที่ 100% เมื่อเลื่อนหน้าจอ) */
+    .sidebar-panel {
+      position: -webkit-sticky;
+      position: sticky;
+      top: 15px; /* กรณี Header เลื่อนหลุดจอ ให้เกาะที่ระยะ 15px จากขอบบน */
+      height: fit-content; /* สำคัญมาก: บังคับให้ความสูงมีขนาดเฉพาะเนื้อหาข้างใน */
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+      z-index: 50;
+      max-height: calc(100vh - 30px); /* ความสูงไม่เกินหน้าจอ */
+      overflow-y: auto; /* หากจอสั้น ให้สามารถเลื่อนดูตัวกรองภายในได้ */
+      scrollbar-width: thin;
+    }
+
+    /* กรณีที่คุณตรึงส่วนหัว (.site-header) ไว้ด้วย ให้เพิ่มระยะ top ของ Sidebar */
+    .site-header[style*="sticky"],
+    .site-header {
+      /* หากส่วนหัวถูกล็อคไว้ ให้ Sidebar เกาะใต้แถบ Header ทันที */
+    }
+
+    @media (max-width: 992px) {
+      .sidebar-panel {
+        position: static;
+        max-height: none;
+        overflow-y: visible;
       }
     }
 
