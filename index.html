@@ -235,42 +235,59 @@
     }
 
     /* Main Container */
-    .main-container {
-      max-width: 1240px;
+   /* Dashboard Layout: Left Sidebar + Main Content */
+    .dashboard-layout {
+      max-width: 1440px;
       margin: 0 auto;
       padding: var(--space-6);
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: var(--space-6);
+      align-items: start;
     }
 
-    /* Navigation Tabs & Filter Bar */
-    .top-controls-grid {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-4);
-      margin-bottom: var(--space-6);
+    @media (max-width: 992px) {
+      .dashboard-layout {
+        grid-template-columns: 1fr;
+        padding: var(--space-4);
+      }
+    }
+
+    /* Left Sidebar Styling (Sticky on Desktop) */
+    .sidebar-panel {
       position: sticky;
-      top: 100px; /* ระยะห่างต่อจากความสูงของ Header */
-      z-index: 40;
-      background: var(--bg);
-      padding: 8px 0;
+      top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+      z-index: 30;
     }
 
+    @media (max-width: 992px) {
+      .sidebar-panel {
+        position: static;
+      }
+    }
+
+    /* Vertical Navigation Tabs */
     .nav-tabs {
       display: flex;
+      flex-direction: column;
       gap: var(--space-2);
-      background: var(--bg-elevated);
-      padding: 6px;
+      background: var(--surface);
+      padding: 8px;
       border-radius: var(--radius-md);
       border: 1px solid var(--border);
-      flex-wrap: wrap;
+      box-shadow: var(--card-shadow);
     }
 
     .tab-btn {
+      width: 100%;
+      justify-content: flex-start;
       font: inherit;
-      font-size: 21px;
+      font-size: 20px;
       font-weight: 700;
-      padding: 10px 18px;
+      padding: 12px 18px;
       border-radius: var(--radius-sm);
       border: none;
       background: transparent;
@@ -278,40 +295,64 @@
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 12px;
       transition: all 0.2s ease;
     }
 
     .tab-btn:hover {
       color: var(--ink);
-      background: rgba(255, 255, 255, 0.04);
+      background: var(--bg-elevated);
     }
 
     .tab-btn.active {
       background: var(--brand-navy);
       color: #ffffff;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
-      border-bottom: 2px solid var(--brand-red);
+      border-left: 4px solid var(--brand-red);
+      border-bottom: none;
     }
 
     html[data-theme="dark"] .tab-btn.active {
       background: var(--brand-red);
       color: #ffffff;
-      border-bottom: 2px solid var(--brand-yellow);
+      border-left: 4px solid var(--brand-yellow);
+      border-bottom: none;
     }
 
-    /* Filters & Search Bar */
+    /* Vertical Sidebar Filters */
     .filter-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
       padding: var(--space-4);
-      margin-bottom: var(--space-6);
       box-shadow: var(--card-shadow);
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      display: flex;
+      flex-direction: column;
       gap: var(--space-3);
-      align-items: end;
+    }
+
+    /* Main Content Area */
+    .content-panel {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    /* Header Subtitle Status Line */
+    .header-status-line {
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 18px;
+      color: var(--brand-peach);
+      font-weight: 500;
+    }
+
+    .header-status-line strong {
+      color: #ffffff;
     }
 
     .filter-field {
@@ -2101,9 +2142,12 @@
                 <img src="Logo.png" alt="LPHPP Futsal 2027 Logo" class="logo-img" />
               </div>
               <div class="brand-titles">
-                <h1>${t.title}</h1>
-                <p class="brand-subtitle">${t.subtitle}</p>
+              <h1>${t.title}</h1>
+              <div class="header-status-line">
+                <span>🏆 <strong>${t.thRank ? 'ตารางการแข่งขันและคะแนนอย่างเป็นทางการ (Official Stats)' : 'Official Tournament Stats'}</strong> — ข้อมูลแบบสดเรียลไทม์ตามความคืบหน้าของงาน</span>
+                ${fbBadgeHtml}
               </div>
+            </div>
             </div>
                         <div class="header-actions">
               ${state.adminMode ? `
@@ -2129,127 +2173,123 @@
           </div>
         </header>
 
-        <main class="main-container">
-          <div class="data-mode-bar ${state.adminMode ? 'admin-active' : ''}">
-            <span style="display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap;">
-              <strong>${state.adminMode ? '🔒 โหมดผู้ดูแลระบบ (Admin Mode Active)' : '🏆 ตารางการแข่งขันและคะแนนอย่างเป็นทางการ (Official Stats)'}</strong>
-              — ${state.adminMode ? t.modeNoticeOfficial : 'ข้อมูลแบบสดเรียลไทม์ตามความคืบหน้าของงาน'}
-              ${fbBadgeHtml}
-            </span>
-               ${state.adminMode ? `
-              <button class="ctrl-btn admin-badge" onclick="resetAllRealResults()" style="font-size:12px; padding: 4px 10px;">
-                ${t.resetMatchesBtn}
-              </button>
-            ` : ''}
-            
-          </div>
-
-          <div class="top-controls-grid">
+ <div class="dashboard-layout">
+          <!-- แถบด้านข้างฝั่งซ้าย (Left Sidebar) -->
+          <aside class="sidebar-panel">
             <nav class="nav-tabs" aria-label="Main Tabs">
               <button class="tab-btn ${state.activeTab === 'matches' ? 'active' : ''}" onclick="setTab('matches')">
-                ${Icons.calendar} ${t.tabMatches}
+                ${Icons.calendar} <span>${t.tabMatches}</span>
               </button>
               <button class="tab-btn ${state.activeTab === 'standings' ? 'active' : ''}" onclick="setTab('standings')">
-                ${Icons.table} ${t.tabStandings}
+                ${Icons.table} <span>${t.tabStandings}</span>
               </button>
               <button class="tab-btn ${state.activeTab === 'scorers' ? 'active' : ''}" onclick="setTab('scorers')">
-                ${Icons.flame} ${t.tabScorers}
+                ${Icons.flame} <span>${t.tabScorers}</span>
               </button>
             </nav>
-          </div>
 
-          <section class="filter-card" aria-label="Filters and Search">
-            <div class="filter-field">
-              <label for="search-input">${t.searchLabel}</label>
-              <div class="input-wrap">
-                ${Icons.search}
-                <input
-                  id="search-input"
-                  type="text"
-                  class="filter-input"
-                  placeholder="${t.searchPlaceholder}"
-                  value="${state.searchQuery.replace(/"/g, '&quot;')}"
-                  oninput="handleSearchInput(this.value)"
-                />
-              </div>
-            </div>
-
-            <div class="filter-field">
-              <label for="group-select">${t.groupLabel}</label>
-              <select id="group-select" class="filter-select" onchange="state.groupFilter=this.value; render();">
-                <option value="all" ${state.groupFilter === 'all' ? 'selected' : ''}>${t.allGroups}</option>
-                <option value="A" ${state.groupFilter === 'A' ? 'selected' : ''}>Group A (ชาย)</option>
-                <option value="B" ${state.groupFilter === 'B' ? 'selected' : ''}>Group B (ชาย)</option>
-                <option value="C" ${state.groupFilter === 'C' ? 'selected' : ''}>Group C (ชาย)</option>
-                <option value="D" ${state.groupFilter === 'D' ? 'selected' : ''}>Group D (ชาย)</option>
-                <option value="อาวุโส" ${state.groupFilter === 'อาวุโส' ? 'selected' : ''}>อาวุโส (Senior)</option>
-                <option value="หญิง" ${state.groupFilter === 'หญิง' ? 'selected' : ''}>หญิง (Women)</option>
-              </select>
-            </div>
-
-            <div class="filter-field">
-              <label for="date-select">${t.dateLabel}</label>
-              <select id="date-select" class="filter-select" onchange="state.dateFilter=this.value; render();">
-                <option value="all" ${state.dateFilter === 'all' ? 'selected' : ''}>${t.allDates}</option>
-                ${uniqueDates.map(d => `
-                  <option value="${d.date}" ${state.dateFilter === d.date ? 'selected' : ''}>
-                    ${d.week}: ${d.day} ${d.date}
-                  </option>
-                `).join("")}
-              </select>
-            </div>
-
-            <div class="filter-field">
-              <label for="court-select">${t.courtLabel}</label>
-              <select id="court-select" class="filter-select" onchange="state.courtFilter=this.value; render();">
-                <option value="all" ${state.courtFilter === 'all' ? 'selected' : ''}>${t.allCourts}</option>
-                <option value="สนามกีฬา LPHPP" ${state.courtFilter === 'สนามกีฬา LPHPP' ? 'selected' : ''}>สนามกีฬา LPHPP</option>
-              </select>
-            </div>
-          </section>
-
-          ${activeContent}
-
-          <!-- แผงตั้งค่า Firebase สำหรับผู้ดูแลระบบ -->
-          ${state.adminMode ? `
-            <div class="firebase-settings-card">
-              <h3>📡 เชื่อมต่อฐานข้อมูลระบบเรียลไทม์ (Cloud Firebase Connection)</h3>
-              <p style="font-size: 14px; color: var(--muted); margin: 0 0 16px 0;">
-                กรอกรายละเอียด Firebase Realtime Database เพื่อเชื่อมข้อมูลให้ตรงกันในมือถือและคอมพิวเตอร์ของทุกคนโดยอัตโนมัติแบบสดเรียลไทม์ (ข้อมูลท้องถิ่นในเครื่องนี้จะถูกอัปโหลดขึ้นคลาวด์ไปซิงค์ทันที)
-              </p>
-              <form onsubmit="event.preventDefault(); connectFirebaseConfig(
-                document.getElementById('fb-apikey').value,
-                document.getElementById('fb-dburl').value,
-                document.getElementById('fb-projid').value
-              );">
-                <div class="scorer-grid-form">
-                  <div class="filter-field">
-                    <label>Firebase API Key</label>
-                    <input type="text" id="fb-apikey" class="filter-input" placeholder="AIzaSy..." value="${parsedApiKey}" required />
-                  </div>
-                  <div class="filter-field">
-                    <label>Database URL</label>
-                    <input type="text" id="fb-dburl" class="filter-input" placeholder="https://your-app-default-rtdb.firebaseio.com/" value="${parsedDbUrl}" required />
-                  </div>
-                  <div class="filter-field">
-                    <label>Project ID</label>
-                    <input type="text" id="fb-projid" class="filter-input" placeholder="lphpp-futsal-2027" value="${parsedProjId}" required />
-                  </div>
-                  <div style="display: flex; gap: var(--space-2); margin-top: 10px;">
-                    <button type="submit" class="ctrl-btn admin-badge" style="height: 48px; font-size: 16px; flex: 1;">
-                      เชื่อมต่อฐานข้อมูล
-                    </button>
-                    ${storedConfigText ? `
-                      <button type="button" class="ctrl-btn btn-secondary" style="height: 48px; font-size: 16px; color: var(--ink);" onclick="disconnectFirebase()">
-                        ยกเลิกเชื่อมคลาวด์
-                      </button>
-                    ` : ''}
-                  </div>
+            <section class="filter-card" aria-label="Filters and Search">
+              <div class="filter-field">
+                <label for="search-input">${t.searchLabel}</label>
+                <div class="input-wrap">
+                  ${Icons.search}
+                  <input
+                    id="search-input"
+                    type="text"
+                    class="filter-input"
+                    placeholder="${t.searchPlaceholder}"
+                    value="${state.searchQuery.replace(/"/g, '&quot;')}"
+                    oninput="handleSearchInput(this.value)"
+                  />
                 </div>
-              </form>
-            </div>
-          ` : ''}
-        </main>
+              </div>
+
+              <div class="filter-field">
+                <label for="group-select">${t.groupLabel}</label>
+                <select id="group-select" class="filter-select" onchange="state.groupFilter=this.value; render();">
+                  <option value="all" ${state.groupFilter === 'all' ? 'selected' : ''}>${t.allGroups}</option>
+                  <option value="A" ${state.groupFilter === 'A' ? 'selected' : ''}>Group A (ชาย)</option>
+                  <option value="B" ${state.groupFilter === 'B' ? 'selected' : ''}>Group B (ชาย)</option>
+                  <option value="C" ${state.groupFilter === 'C' ? 'selected' : ''}>Group C (ชาย)</option>
+                  <option value="D" ${state.groupFilter === 'D' ? 'selected' : ''}>Group D (ชาย)</option>
+                  <option value="อาวุโส" ${state.groupFilter === 'อาวุโส' ? 'selected' : ''}>อาวุโส (Senior)</option>
+                  <option value="หญิง" ${state.groupFilter === 'หญิง' ? 'selected' : ''}>หญิง (Women)</option>
+                </select>
+              </div>
+
+              <div class="filter-field">
+                <label for="date-select">${t.dateLabel}</label>
+                <select id="date-select" class="filter-select" onchange="state.dateFilter=this.value; render();">
+                  <option value="all" ${state.dateFilter === 'all' ? 'selected' : ''}>${t.allDates}</option>
+                  ${uniqueDates.map(d => `
+                    <option value="${d.date}" ${state.dateFilter === d.date ? 'selected' : ''}>
+                      ${d.week}: ${d.day} ${d.date}
+                    </option>
+                  `).join("")}
+                </select>
+              </div>
+
+              <div class="filter-field">
+                <label for="court-select">${t.courtLabel}</label>
+                <select id="court-select" class="filter-select" onchange="state.courtFilter=this.value; render();">
+                  <option value="all" ${state.courtFilter === 'all' ? 'selected' : ''}>${t.allCourts}</option>
+                  <option value="สนามกีฬา LPHPP" ${state.courtFilter === 'สนามกีฬา LPHPP' ? 'selected' : ''}>สนามกีฬา LPHPP</option>
+                </select>
+              </div>
+
+              ${state.adminMode ? `
+                <button class="ctrl-btn admin-badge" onclick="resetAllRealResults()" style="width: 100%; justify-content: center; margin-top: 8px; padding: 10px;">
+                  ${t.resetMatchesBtn}
+                </button>
+              ` : ''}
+            </section>
+          </aside>
+
+          <!-- เนื้อหาหลักฝั่งขวา (Right Content Panel) -->
+          <main class="content-panel">
+            ${activeContent}
+
+            <!-- Firebase Config Interface (Admin Only) -->
+            ${state.adminMode ? `
+              <div class="firebase-settings-card">
+                <h3>📡 เชื่อมต่อฐานข้อมูลระบบเรียลไทม์ (Cloud Firebase Connection)</h3>
+                <p style="font-size: 14px; color: var(--muted); margin: 0 0 16px 0;">
+                  กรอกรายละเอียด Firebase Realtime Database เพื่อเชื่อมข้อมูลให้ตรงกันในมือถือและคอมพิวเตอร์ของทุกคนโดยอัตโนมัติแบบสดเรียลไทม์ (ข้อมูลท้องถิ่นในเครื่องนี้จะถูกอัปโหลดขึ้นคลาวด์ไปซิงค์ทันที)
+                </p>
+                <form onsubmit="event.preventDefault(); connectFirebaseConfig(
+                  document.getElementById('fb-apikey').value,
+                  document.getElementById('fb-dburl').value,
+                  document.getElementById('fb-projid').value
+                );">
+                  <div class="scorer-grid-form">
+                    <div class="filter-field">
+                      <label>Firebase API Key</label>
+                      <input type="text" id="fb-apikey" class="filter-input" placeholder="AIzaSy..." value="${parsedApiKey}" required />
+                    </div>
+                    <div class="filter-field">
+                      <label>Database URL</label>
+                      <input type="text" id="fb-dburl" class="filter-input" placeholder="https://your-app-default-rtdb.firebaseio.com/" value="${parsedDbUrl}" required />
+                    </div>
+                    <div class="filter-field">
+                      <label>Project ID</label>
+                      <input type="text" id="fb-projid" class="filter-input" placeholder="lphpp-futsal-2027" value="${parsedProjId}" required />
+                    </div>
+                    <div style="display: flex; gap: var(--space-2); margin-top: 10px;">
+                      <button type="submit" class="ctrl-btn admin-badge" style="height: 48px; font-size: 16px; flex: 1;">
+                        เชื่อมต่อฐานข้อมูล
+                      </button>
+                      ${storedConfigText ? `
+                        <button type="button" class="ctrl-btn btn-secondary" style="height: 48px; font-size: 16px; color: var(--ink);" onclick="disconnectFirebase()">
+                          ยกเลิกเชื่อมคลาวด์
+                        </button>
+                      ` : ''}
+                    </div>
+                  </div>
+                </form>
+              </div>
+            ` : ''}
+          </main>
+        </div>
 
         ${renderModal(t)}
       `;
