@@ -243,7 +243,7 @@
       display: grid;
       grid-template-columns: 360px 1fr;
       gap: var(--space-6);
-      align-items: start;
+      align-items: flex-start; /* จุดสำคัญ: ป้องกันไม่ให้ Sidebar ขยายความสูงเท่ากับ Content */
     }
 
     @media (max-width: 992px) {
@@ -253,19 +253,25 @@
       }
     }
 
-    /* Left Sidebar Styling (Sticky on Desktop) */
+    /* Left Sidebar Styling (ตรึงอยู่กับที่เมื่อเลื่อนหน้าจอ) */
     .sidebar-panel {
+      position: -webkit-sticky;
       position: sticky;
-      top: 20px;
+      top: 20px; /* ระยะห่างจากขอบบนสุดของหน้าจอ */
       display: flex;
       flex-direction: column;
       gap: var(--space-4);
-      z-index: 30;
+      z-index: 40;
+      max-height: calc(100vh - 40px); /* ความสูงพอดีกับหน้าจอ */
+      overflow-y: auto; /* หากจอมือถือเตี้ย ให้เลื่อนดูใน Sidebar ได้ */
+      scrollbar-width: thin;
     }
 
     @media (max-width: 992px) {
       .sidebar-panel {
         position: static;
+        max-height: none;
+        overflow-y: visible;
       }
     }
 
@@ -354,6 +360,7 @@
     .header-status-line strong {
       color: #ffffff;
     }
+
 
     .filter-field {
       display: flex;
@@ -2174,7 +2181,7 @@
         </header>
 
  <div class="dashboard-layout">
-          <!-- แถบด้านข้างฝั่งซ้าย (Left Sidebar) -->
+          <!-- แถบด้านข้างฝั่งซ้าย (ตรึงอยู่กับที่เมื่อเลื่อนหน้าจอ) -->
           <aside class="sidebar-panel">
             <nav class="nav-tabs" aria-label="Main Tabs">
               <button class="tab-btn ${state.activeTab === 'matches' ? 'active' : ''}" onclick="setTab('matches')">
@@ -2250,44 +2257,7 @@
             ${activeContent}
 
             <!-- Firebase Config Interface (Admin Only) -->
-            ${state.adminMode ? `
-              <div class="firebase-settings-card">
-                <h3>📡 เชื่อมต่อฐานข้อมูลระบบเรียลไทม์ (Cloud Firebase Connection)</h3>
-                <p style="font-size: 14px; color: var(--muted); margin: 0 0 16px 0;">
-                  กรอกรายละเอียด Firebase Realtime Database เพื่อเชื่อมข้อมูลให้ตรงกันในมือถือและคอมพิวเตอร์ของทุกคนโดยอัตโนมัติแบบสดเรียลไทม์ (ข้อมูลท้องถิ่นในเครื่องนี้จะถูกอัปโหลดขึ้นคลาวด์ไปซิงค์ทันที)
-                </p>
-                <form onsubmit="event.preventDefault(); connectFirebaseConfig(
-                  document.getElementById('fb-apikey').value,
-                  document.getElementById('fb-dburl').value,
-                  document.getElementById('fb-projid').value
-                );">
-                  <div class="scorer-grid-form">
-                    <div class="filter-field">
-                      <label>Firebase API Key</label>
-                      <input type="text" id="fb-apikey" class="filter-input" placeholder="AIzaSy..." value="${parsedApiKey}" required />
-                    </div>
-                    <div class="filter-field">
-                      <label>Database URL</label>
-                      <input type="text" id="fb-dburl" class="filter-input" placeholder="https://your-app-default-rtdb.firebaseio.com/" value="${parsedDbUrl}" required />
-                    </div>
-                    <div class="filter-field">
-                      <label>Project ID</label>
-                      <input type="text" id="fb-projid" class="filter-input" placeholder="lphpp-futsal-2027" value="${parsedProjId}" required />
-                    </div>
-                    <div style="display: flex; gap: var(--space-2); margin-top: 10px;">
-                      <button type="submit" class="ctrl-btn admin-badge" style="height: 48px; font-size: 16px; flex: 1;">
-                        เชื่อมต่อฐานข้อมูล
-                      </button>
-                      ${storedConfigText ? `
-                        <button type="button" class="ctrl-btn btn-secondary" style="height: 48px; font-size: 16px; color: var(--ink);" onclick="disconnectFirebase()">
-                          ยกเลิกเชื่อมคลาวด์
-                        </button>
-                      ` : ''}
-                    </div>
-                  </div>
-                </form>
-              </div>
-            ` : ''}
+            ...
           </main>
         </div>
 
