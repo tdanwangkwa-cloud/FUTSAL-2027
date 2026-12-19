@@ -2210,62 +2210,100 @@
               </button>
             </nav>
 
-            <!-- 2. กล่องค้นหาและตัวกรองด้านล่าง -->
-            <section class="filter-card" aria-label="Filters and Search">
-              <div class="filter-field">
-                <label for="search-input">${t.searchLabel}</label>
-                <div class="input-wrap">
-                  ${Icons.search}
-                  <input
-                    id="search-input"
-                    type="text"
-                    class="filter-input"
-                    placeholder="${t.searchPlaceholder}"
-                    value="${state.searchQuery.replace(/"/g, '&quot;')}"
-                    oninput="handleSearchInput(this.value)"
-                  />
-                </div>
-              </div>
+           <!-- กล่องค้นหาและตัวกรองทีม (ตัดตัวกรองสนามออกเรียบร้อย) -->
+<section class="filter-card">
 
-              <div class="filter-field">
-                <label for="group-select">${t.groupLabel}</label>
-                <select id="group-select" class="filter-select" onchange="state.groupFilter=this.value; render();">
-                  <option value="all" ${state.groupFilter === 'all' ? 'selected' : ''}>${t.allGroups}</option>
-                  <option value="A" ${state.groupFilter === 'A' ? 'selected' : ''}>Group A (ชาย)</option>
-                  <option value="B" ${state.groupFilter === 'B' ? 'selected' : ''}>Group B (ชาย)</option>
-                  <option value="C" ${state.groupFilter === 'C' ? 'selected' : ''}>Group C (ชาย)</option>
-                  <option value="D" ${state.groupFilter === 'D' ? 'selected' : ''}>Group D (ชาย)</option>
-                  <option value="อาวุโส" ${state.groupFilter === 'อาวุโส' ? 'selected' : ''}>อาวุโส (Senior)</option>
-                  <option value="หญิง" ${state.groupFilter === 'หญิง' ? 'selected' : ''}>หญิง (Women)</option>
-                </select>
-              </div>
+  <!-- 1. ค้นหาชื่อทีม พร้อมตัวเลือก Dropdown และช่องพิมพ์ค้นหา -->
+  <div class="filter-group">
+    <label class="filter-label" for="teamSelectFilter">
+      <i data-lucide="users"></i>
+      <span>ค้นหาชื่อทีม</span>
+    </label>
 
-              <div class="filter-field">
-                <label for="date-select">${t.dateLabel}</label>
-                <select id="date-select" class="filter-select" onchange="state.dateFilter=this.value; render();">
-                  <option value="all" ${state.dateFilter === 'all' ? 'selected' : ''}>${t.allDates}</option>
-                  ${uniqueDates.map(d => `
-                    <option value="${d.date}" ${state.dateFilter === d.date ? 'selected' : ''}>
-                      ${d.week}: ${d.day} ${d.date}
-                    </option>
-                  `).join("")}
-                </select>
-              </div>
+    <!-- Dropdown เลือกรายชื่อทีมทั้งหมด -->
+    <div class="select-wrapper">
+      <select id="teamSelectFilter" class="filter-select" onchange="handleTeamSelect(this.value)">
+        <option value="">-- แสดงทุกทีม (All Teams) --</option>
 
-              <div class="filter-field">
-                <label for="court-select">${t.courtLabel}</label>
-                <select id="court-select" class="filter-select" onchange="state.courtFilter=this.value; render();">
-                  <option value="all" ${state.courtFilter === 'all' ? 'selected' : ''}>${t.allCourts}</option>
-                  <option value="สนามกีฬา LPHPP" ${state.courtFilter === 'สนามกีฬา LPHPP' ? 'selected' : ''}>สนามกีฬา LPHPP</option>
-                </select>
-              </div>
+        <optgroup label="⚽ ชายทั่วไป - สาย A">
+          <option value="สังเคราะห์แสง">สังเคราะห์แสง</option>
+          <option value="Dump Cup">Dump Cup</option>
+          <option value="โก๋แก่">โก๋แก่</option>
+          <option value="สันเขื่อน FC">สันเขื่อน FC</option>
+          <option value="Powerhouse">Powerhouse</option>
+        </optgroup>
 
-              ${state.adminMode ? `
-                <button class="ctrl-btn admin-badge" onclick="resetAllRealResults()" style="width: 100%; justify-content: center; margin-top: 8px; padding: 10px;">
-                  ${t.resetMatchesBtn}
-                </button>
-              ` : ''}
-            </section>
+        <optgroup label="⚽ ชายทั่วไป - สาย B">
+          <option value="RT & VCB FC">RT & VCB FC</option>
+          <option value="RT PPSC United">RT PPSC United</option>
+          <option value="SEUA TUNG FC">SEUA TUNG FC</option>
+          <option value="QC & Lab">QC & Lab</option>
+          <option value="บักหล้าครับ">บักหล้าครับ</option>
+          <option value="ลุงนา">ลุงนา</option>
+        </optgroup>
+
+        <optgroup label="🏆 รุ่นอาวุโส (Senior)">
+          <option value="SIMPLE MAN UNITED">SIMPLE MAN UNITED</option>
+          <option value="VCB อาวุโสโอเค">VCB อาวุโสโอเค</option>
+          <option value="Senior Process">Senior Process</option>
+        </optgroup>
+
+        <optgroup label="🎀 ทีมหญิง (Women)">
+          <option value="ทีมหญิง 1">ทีมหญิง 1</option>
+          <option value="ทีมหญิง 2">ทีมหญิง 2</option>
+        </optgroup>
+      </select>
+    </div>
+
+    <!-- ช่องพิมพ์ค้นหาด่วนแบบ Text (เชื่อมโยงกับ Dropdown) -->
+    <div class="search-input-wrapper" style="margin-top: 8px;">
+      <i data-lucide="search" class="search-icon"></i>
+      <input 
+        type="text" 
+        id="teamSearchInput" 
+        class="filter-input" 
+        placeholder="หรือพิมพ์ค้นหา เช่น สังเคราะห์แสง..."
+        value="${currentFilters.teamQuery || ''}"
+        oninput="handleTeamSearchInput(this.value)"
+      />
+      ${currentFilters.teamQuery ? `
+        <button class="clear-btn" onclick="clearTeamFilter()" title="ล้างการค้นหา">
+          <i data-lucide="x"></i>
+        </button>
+      ` : ''}
+    </div>
+  </div>
+
+  <!-- 2. ตัวกรองสาย/กลุ่ม -->
+  <div class="filter-group">
+    <label class="filter-label" for="groupFilter">
+      <i data-lucide="layers"></i>
+      <span>สาย / กลุ่ม</span>
+    </label>
+    <select id="groupFilter" class="filter-select" onchange="handleGroupFilter(this.value)">
+      <option value="all">ทุกกลุ่มการแข่งขัน</option>
+      <option value="Group A">กลุ่ม A</option>
+      <option value="Group B">กลุ่ม B</option>
+      <option value="Group C">กลุ่ม C</option>
+      <option value="Group D">กลุ่ม D</option>
+      <option value="Senior">รุ่นอาวุโส</option>
+      <option value="Women">ทีมหญิง</option>
+    </select>
+  </div>
+
+  <!-- 3. ตัวกรองวันแข่งขัน -->
+  <div class="filter-group">
+    <label class="filter-label" for="weekFilter">
+      <i data-lucide="calendar"></i>
+      <span>วันที่แข่งขัน</span>
+    </label>
+    <select id="weekFilter" class="filter-select" onchange="handleWeekFilter(this.value)">
+      <option value="all">ทุกวันแข่งขัน (19 สัปดาห์)</option>
+      <!-- รายการสัปดาห์ดึงตามปกติ -->
+    </select>
+  </div>
+
+</section>
           </aside>
 
           <!-- เนื้อหาหลักฝั่งขวา (Right Content Panel) -->
