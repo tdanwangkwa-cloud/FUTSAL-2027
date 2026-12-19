@@ -241,7 +241,7 @@
     }
 
     /* Main Container */
- /* Dashboard Layout: Left Sidebar + Main Content */
+  /* Dashboard Layout: Left Sidebar + Main Content */
     .dashboard-layout {
       max-width: 1440px;
       margin: 0 auto;
@@ -249,7 +249,7 @@
       display: grid;
       grid-template-columns: 360px 1fr;
       gap: var(--space-6);
-      align-items: flex-start; /* สำคัญมาก: ป้องกันไม่ให้ Sidebar ถูกยืดความสูงตามเนื้อหาขวา */
+      align-items: flex-start; /* จุดสำคัญที่สุด: บังคับให้ Sidebar ไม่ถูกยืดความสูงตาม Content ฝั่งขวา */
     }
 
     @media (max-width: 992px) {
@@ -259,48 +259,24 @@
       }
     }
 
-    /* Left Sidebar Styling (ตรึงอยู่กับที่ 100% เมื่อเลื่อนหน้าจอ) */
+    /* Left Sidebar Styling: ห่อหุ้มทั้งแท็บเมนูและกล่องตัวกรองให้ตรึงพร้อมกันทั้งชุด */
     .sidebar-panel {
       position: -webkit-sticky;
       position: sticky;
-      top: 300px; /* กรณี Header เลื่อนหลุดจอ ให้เกาะที่ระยะ 15px จากขอบบน */
-      height: fit-content; /* สำคัญมาก: บังคับให้ความสูงมีขนาดเฉพาะเนื้อหาข้างใน */
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-4);
-      z-index: 50;
-      max-height: calc(100vh - 30px); /* ความสูงไม่เกินหน้าจอ */
-      overflow-y: auto; /* หากจอสั้น ให้สามารถเลื่อนดูตัวกรองภายในได้ */
-      scrollbar-width: thin;
-    }
-
-    /* กรณีที่คุณตรึงส่วนหัว (.site-header) ไว้ด้วย ให้เพิ่มระยะ top ของ Sidebar */
-    .site-header[style*="sticky"],
-    .site-header {
-      /* หากส่วนหัวถูกล็อคไว้ ให้ Sidebar เกาะใต้แถบ Header ทันที */
-    }
-
-    @media (max-width: 992px) {
-      .sidebar-panel {
-        position: static;
-        max-height: none;
-        overflow-y: visible;
-      }
-    }
-
-    /* Left Sidebar Styling (ตรึงอยู่กับที่เมื่อเลื่อนหน้าจอ) */
-    .sidebar-panel {
-      position: -webkit-sticky;
-      position: sticky;
-      top: 20px; /* ระยะห่างจากขอบบนสุดของหน้าจอ */
+      top: 15px; /* กรณีไม่ได้ล็อค Header หรือ Header เลื่อนหลุดจอไปแล้ว */
+      align-self: flex-start; /* ยืนยันการตรึงเฉพาะความสูงของตัวเอง */
+      height: fit-content; /* จุดสำคัญ: บังคับให้ความสูงเท่ากับเนื้อหาภายใน */
       display: flex;
       flex-direction: column;
       gap: var(--space-4);
       z-index: 40;
-      max-height: calc(100vh - 40px); /* ความสูงพอดีกับหน้าจอ */
-      overflow-y: auto; /* หากจอมือถือเตี้ย ให้เลื่อนดูใน Sidebar ได้ */
+      max-height: calc(100vh - 30px); /* ความสูงรวมไม่เกินหน้าจอ */
+      overflow-y: auto; /* หากหน้าจอมีความสูงจำกัด ให้เลื่อนสกอร์บาร์ภายใน Sidebar ได้ */
       scrollbar-width: thin;
     }
+
+    /* หากคุณมีการตรึงส่วนหัว (.site-header) ไว้ด้วย ให้ปรับระยะ top เผื่อความสูงของ Header */
+    /* ตัวอย่างเช่น: top: 110px; เพื่อให้ลอยค้างอยู่ใต้ Header ทันที */
 
     @media (max-width: 992px) {
       .sidebar-panel {
@@ -310,8 +286,9 @@
       }
     }
 
-    /* Vertical Navigation Tabs */
+    /* กล่องแท็บเมนูด้านบน: ปลด sticky ออก เพื่อให้เกาะไปตาม .sidebar-panel */
     .nav-tabs {
+      position: static !important; /* ป้องกันไม่ให้มี sticky ซ้อนกัน */
       display: flex;
       flex-direction: column;
       gap: var(--space-2);
@@ -360,8 +337,9 @@
       border-bottom: none;
     }
 
-    /* Vertical Sidebar Filters */
+    /* กล่องตัวกรองและค้นหาด้านล่าง: ปลด sticky ออก เพื่อให้เกาะไปตาม .sidebar-panel */
     .filter-card {
+      position: static !important; /* ป้องกันไม่ให้กล่องล่างหลุดเดี่ยว */
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
@@ -2216,8 +2194,10 @@
         </header>
 
  <div class="dashboard-layout">
-          <!-- แถบด้านข้างฝั่งซ้าย (ตรึงอยู่กับที่เมื่อเลื่อนหน้าจอ) -->
+          <!-- แถบด้านข้างฝั่งซ้าย: ครอบทั้งแท็บและตัวกรองให้ตรึงพร้อมกัน -->
           <aside class="sidebar-panel">
+            
+            <!-- 1. แท็บเมนูด้านบน (Matches / Standings / Scorers) -->
             <nav class="nav-tabs" aria-label="Main Tabs">
               <button class="tab-btn ${state.activeTab === 'matches' ? 'active' : ''}" onclick="setTab('matches')">
                 ${Icons.calendar} <span>${t.tabMatches}</span>
@@ -2230,6 +2210,7 @@
               </button>
             </nav>
 
+            <!-- 2. กล่องค้นหาและตัวกรองด้านล่าง -->
             <section class="filter-card" aria-label="Filters and Search">
               <div class="filter-field">
                 <label for="search-input">${t.searchLabel}</label>
@@ -2290,9 +2271,6 @@
           <!-- เนื้อหาหลักฝั่งขวา (Right Content Panel) -->
           <main class="content-panel">
             ${activeContent}
-
-            <!-- Firebase Config Interface (Admin Only) -->
-            ...
           </main>
         </div>
 
