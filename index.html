@@ -1007,6 +1007,15 @@
   <div id="root"></div>
 
   <script>
+    // ==========================================
+// Global State & Filters Configuration
+// ==========================================
+let currentFilters = {
+  teamQuery: '',      // คำค้นหาชื่อทีม (ข้อความที่พิมพ์)
+  selectedTeam: '',   // ทีมที่เลือกจาก Dropdown
+  group: 'all',       // กลุ่ม / สายการแข่งขัน
+  week: 'all'         // สัปดาห์การแข่งขัน
+};
     // Load local storage states
     const STORAGE_KEY = "lphpp_futsal_2027_matches_rev04_v2";
     const SCORERS_STORAGE_KEY = "lphpp_futsal_2027_scorers_v2";
@@ -2266,10 +2275,10 @@
        value="${(typeof currentFilters !== 'undefined' && currentFilters?.teamQuery) ? currentFilters.teamQuery : ''}"
         oninput="handleTeamSearchInput(this.value)"
       />
-      ${currentFilters?.teamQuery ? `
-        <button type="button" class="clear-btn" onclick="clearTeamFilter()" title="ล้างการค้นหา">
-          <i data-lucide="x"></i>
-        </button>
+      ${(typeof currentFilters !== 'undefined' && currentFilters && currentFilters.teamQuery) ? `
+  <button type="button" class="clear-btn" onclick="clearTeamFilter()" title="ล้างการค้นหา">
+    <i data-lucide="x"></i>
+  </button>
 ` : ''}
     </div>
   </div>
