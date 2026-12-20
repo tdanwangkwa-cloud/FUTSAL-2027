@@ -260,20 +260,128 @@
     }
 
     /* Left Sidebar Styling: ห่อหุ้มทั้งแท็บเมนูและกล่องตัวกรองให้ตรึงพร้อมกันทั้งชุด */
-    .sidebar-panel {
-      position: -webkit-sticky;
-      position: sticky;
-      top: 200px; /* กรณีไม่ได้ล็อค Header หรือ Header เลื่อนหลุดจอไปแล้ว */
-      align-self: flex-start; /* ยืนยันการตรึงเฉพาะความสูงของตัวเอง */
-      height: fit-content; /* จุดสำคัญ: บังคับให้ความสูงเท่ากับเนื้อหาภายใน */
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-4);
-      z-index: 40;
-      max-height: calc(100vh - 30px); /* ความสูงรวมไม่เกินหน้าจอ */
-      overflow-y: auto; /* หากหน้าจอมีความสูงจำกัด ให้เลื่อนสกอร์บาร์ภายใน Sidebar ได้ */
-      scrollbar-width: thin;
-    }
+    /* Sidebar Container: ขนาดกว้าง 320px และตรึงด้านข้าง */
+.sidebar-panel {
+  position: -webkit-sticky;
+  position: sticky;
+  top: 200px;
+  height: fit-content;
+  max-height: calc(100vh - 20px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px; /* ลดระยะห่างระหว่างกล่องบนกับล่าง */
+  z-index: 50;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+/* แถบเปลี่ยนหน้า (Nav Tabs): ปรับให้กะทัดรัดขึ้น */
+.nav-tabs {
+  background: var(--bg-card, #111a2e);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nav-tab-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #94a3b8;
+  border-radius: 8px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  width: 100%;
+  text-align: left;
+}
+
+.nav-tab-btn.active {
+  background: #e11d48; /* สีแดงสปอร์ต */
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(225, 29, 72, 0.35);
+}
+
+/* กล่องตัวกรอง (Filter Card): กระชับพื้นที่ภายใน */
+.filter-card {
+  background: var(--bg-card, #111a2e);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.filter-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2px;
+}
+
+.filter-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #f1f5f9;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-reset-filter {
+  background: none;
+  border: none;
+  color: #f43f5e;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.btn-reset-filter:hover {
+  background: rgba(244, 63, 94, 0.1);
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.filter-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.filter-select {
+  width: 100%;
+  background: #0b1120;
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 14px;
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.filter-select:focus {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+}
 
     /* หากคุณมีการตรึงส่วนหัว (.site-header) ไว้ด้วย ให้ปรับระยะ top เผื่อความสูงของ Header */
     /* ตัวอย่างเช่น: top: 110px; เพื่อให้ลอยค้างอยู่ใต้ Header ทันที */
@@ -1016,6 +1124,88 @@ let currentFilters = {
   group: 'all',       // กลุ่ม / สายการแข่งขัน
   week: 'all'         // สัปดาห์การแข่งขัน
 };
+    // 1. ประกาศ State สำหรับตัวกรอง (Global Filter State)
+let currentFilters = {
+  selectedTeam: 'all',
+  group: 'all',
+  week: 'all'
+};
+
+// 2. ดึงรายชื่อทีมที่ไม่ซ้ำกันทั้งหมดจากฐานข้อมูลแมตช์ (Automatic Extraction)
+function getAllUniqueTeams() {
+  const teamsSet = new Set();
+  if (Array.isArray(matchesData)) {
+    matchesData.forEach(m => {
+      if (m.teamA && !m.teamA.includes('อันดับ') && !m.teamA.includes('รอผล')) teamsSet.add(m.teamA.trim());
+      if (m.teamB && !m.teamB.includes('อันดับ') && !m.teamB.includes('รอผล')) teamsSet.add(m.teamB.trim());
+    });
+  }
+  return Array.from(teamsSet).sort((a, b) => a.localeCompare(b, 'th'));
+}
+
+const allUniqueTeams = getAllUniqueTeams();
+
+// 3. Event Handler เมื่อผู้ใช้เลือกทีมจาก Dropdown
+function handleTeamSelect(teamName) {
+  currentFilters.selectedTeam = teamName;
+  render(); // วาดหน้าจอใหม่ทันที
+}
+
+function handleGroupSelect(groupVal) {
+  currentFilters.group = groupVal;
+  render();
+}
+
+function handleWeekSelect(weekVal) {
+  currentFilters.week = weekVal;
+  render();
+}
+
+function resetAllFilters() {
+  currentFilters = {
+    selectedTeam: 'all',
+    group: 'all',
+    week: 'all'
+  };
+  render();
+}
+
+// 4. ฟังก์ชันกรองแมตช์การแข่งขันตามตัวกรองที่เลือก (Filtering Engine)
+function getFilteredMatches() {
+  if (!Array.isArray(matchesData)) return [];
+
+  return matchesData.filter(match => {
+    // กรองตามทีม
+    if (currentFilters.selectedTeam && currentFilters.selectedTeam !== 'all') {
+      const target = currentFilters.selectedTeam.toLowerCase();
+      const matchTeamA = (match.teamA || '').toLowerCase();
+      const matchTeamB = (match.teamB || '').toLowerCase();
+      if (matchTeamA !== target && matchTeamB !== target) {
+        return false;
+      }
+    }
+
+    // กรองตามกลุ่ม/สาย
+    if (currentFilters.group && currentFilters.group !== 'all') {
+      if (currentFilters.group === 'Senior') {
+        if (!match.group?.includes('อาวุโส')) return false;
+      } else if (currentFilters.group === 'Women') {
+        if (!match.group?.includes('หญิง')) return false;
+      } else {
+        if (match.group !== currentFilters.group && !match.group?.includes(currentFilters.group)) return false;
+      }
+    }
+
+    // กรองตามสัปดาห์
+    if (currentFilters.week && currentFilters.week !== 'all') {
+      if (String(match.week) !== String(currentFilters.week)) {
+        return false;
+      }
+    }
+
+    return true;
+  });
+}
     // Load local storage states
     const STORAGE_KEY = "lphpp_futsal_2027_matches_rev04_v2";
     const SCORERS_STORAGE_KEY = "lphpp_futsal_2027_scorers_v2";
@@ -2218,100 +2408,80 @@ let currentFilters = {
                 ${Icons.flame} <span>${t.tabScorers}</span>
               </button>
             </nav>
+<!-- กล่องตัวกรองด้านข้าง (Sidebar Filter Card) -->
+<div class="filter-card">
+  <div class="filter-card-header">
+    <h3 class="filter-title">
+      <i data-lucide="filter"></i>
+      <span>ตัวกรองการแข่งขัน</span>
+    </h3>
+    ${(currentFilters && (currentFilters.selectedTeam !== 'all' || currentFilters.group !== 'all' || currentFilters.week !== 'all')) ? `
+      <button type="button" class="btn-reset-filter" onclick="resetAllFilters()" title="ล้างตัวกรองทั้งหมด">
+        ล้างตัวกรอง
+      </button>
+    ` : ''}
+  </div>
 
-           <!-- กล่องค้นหาและตัวกรองทีม (ตัดตัวกรองสนามออกเรียบร้อย) -->
-<section class="filter-card">
-
-  <!-- 1. ค้นหาชื่อทีม พร้อมตัวเลือก Dropdown และช่องพิมพ์ค้นหา -->
+  <!-- ตัวกรองที่ 1: ค้นหาชื่อทีม (Dropdown ช่องเดียว) -->
   <div class="filter-group">
-    <label class="filter-label" for="teamSelectFilter">
-      <i data-lucide="users"></i>
-      <span>ค้นหาชื่อทีม</span>
-    </label>
-
-    <!-- Dropdown เลือกรายชื่อทีมทั้งหมด -->
+    <label class="filter-label" for="teamSelectFilter">ค้นหาชื่อทีม</label>
     <div class="select-wrapper">
-      <select id="teamSelectFilter" class="filter-select" onchange="handleTeamSelect(this.value)">
-        <option value="">-- แสดงทุกทีม (All Teams) --</option>
-
-        <optgroup label="⚽ ชายทั่วไป - สาย A">
-          <option value="สังเคราะห์แสง">สังเคราะห์แสง</option>
-          <option value="Dump Cup">Dump Cup</option>
-          <option value="โก๋แก่">โก๋แก่</option>
-          <option value="สันเขื่อน FC">สันเขื่อน FC</option>
-          <option value="Powerhouse">Powerhouse</option>
-        </optgroup>
-
-        <optgroup label="⚽ ชายทั่วไป - สาย B">
-          <option value="RT & VCB FC">RT & VCB FC</option>
-          <option value="RT PPSC United">RT PPSC United</option>
-          <option value="SEUA TUNG FC">SEUA TUNG FC</option>
-          <option value="QC & Lab">QC & Lab</option>
-          <option value="บักหล้าครับ">บักหล้าครับ</option>
-          <option value="ลุงนา">ลุงนา</option>
-        </optgroup>
-
-        <optgroup label="🏆 รุ่นอาวุโส (Senior)">
-          <option value="SIMPLE MAN UNITED">SIMPLE MAN UNITED</option>
-          <option value="VCB อาวุโสโอเค">VCB อาวุโสโอเค</option>
-          <option value="Senior Process">Senior Process</option>
-        </optgroup>
-
-        <optgroup label="🎀 ทีมหญิง (Women)">
-          <option value="ทีมหญิง 1">ทีมหญิง 1</option>
-          <option value="ทีมหญิง 2">ทีมหญิง 2</option>
-        </optgroup>
+      <select 
+        id="teamSelectFilter" 
+        class="filter-select" 
+        onchange="handleTeamSelect(this.value)"
+      >
+        <option value="all" ${(currentFilters.selectedTeam === 'all' || !currentFilters.selectedTeam) ? 'selected' : ''}>
+          ทุกทีมการแข่งขัน (${allUniqueTeams.length} ทีม)
+        </option>
+        ${allUniqueTeams.map(team => `
+          <option value="${team}" ${currentFilters.selectedTeam === team ? 'selected' : ''}>
+            ${team}
+          </option>
+        `).join('')}
       </select>
     </div>
+  </div>
 
-    <!-- ช่องพิมพ์ค้นหาด่วนแบบ Text (เชื่อมโยงกับ Dropdown) -->
-    <div class="search-input-wrapper" style="margin-top: 8px;">
-      <i data-lucide="search" class="search-icon"></i>
-      <input 
-        type="text" 
-        id="teamSearchInput" 
-        class="filter-input" 
-        placeholder="หรือพิมพ์ค้นหา เช่น สังเคราะห์แสง..."
-       value="${(typeof currentFilters !== 'undefined' && currentFilters?.teamQuery) ? currentFilters.teamQuery : ''}"
-        oninput="handleTeamSearchInput(this.value)"
-      />
-      ${(typeof currentFilters !== 'undefined' && currentFilters && currentFilters.teamQuery) ? `
-  <button type="button" class="clear-btn" onclick="clearTeamFilter()" title="ล้างการค้นหา">
-    <i data-lucide="x"></i>
-  </button>
-` : ''}
+  <!-- ตัวกรองที่ 2: สาย / กลุ่มการแข่งขัน -->
+  <div class="filter-group">
+    <label class="filter-label" for="groupFilter">สาย / กลุ่ม</label>
+    <div class="select-wrapper">
+      <select 
+        id="groupFilter" 
+        class="filter-select" 
+        onchange="handleGroupSelect(this.value)"
+      >
+        <option value="all" ${currentFilters.group === 'all' ? 'selected' : ''}>ทุกกลุ่มการแข่งขัน</option>
+        <option value="A" ${currentFilters.group === 'A' ? 'selected' : ''}>กลุ่ม A (ชายทั่วไป)</option>
+        <option value="B" ${currentFilters.group === 'B' ? 'selected' : ''}>กลุ่ม B (ชายทั่วไป)</option>
+        <option value="C" ${currentFilters.group === 'C' ? 'selected' : ''}>กลุ่ม C (ชายทั่วไป)</option>
+        <option value="D" ${currentFilters.group === 'D' ? 'selected' : ''}>กลุ่ม D (ชายทั่วไป)</option>
+        <option value="Senior" ${currentFilters.group === 'Senior' ? 'selected' : ''}>รุ่นอาวุโส</option>
+        <option value="Women" ${currentFilters.group === 'Women' ? 'selected' : ''}>ทีมหญิง</option>
+      </select>
     </div>
   </div>
 
-  <!-- 2. ตัวกรองสาย/กลุ่ม -->
+  <!-- ตัวกรองที่ 3: สัปดาห์การแข่งขัน -->
   <div class="filter-group">
-    <label class="filter-label" for="groupFilter">
-      <i data-lucide="layers"></i>
-      <span>สาย / กลุ่ม</span>
-    </label>
-    <select id="groupFilter" class="filter-select" onchange="handleGroupFilter(this.value)">
-      <option value="all">ทุกกลุ่มการแข่งขัน</option>
-      <option value="Group A">กลุ่ม A</option>
-      <option value="Group B">กลุ่ม B</option>
-      <option value="Group C">กลุ่ม C</option>
-      <option value="Group D">กลุ่ม D</option>
-      <option value="Senior">รุ่นอาวุโส</option>
-      <option value="Women">ทีมหญิง</option>
-    </select>
+    <label class="filter-label" for="weekFilter">วันที่แข่งขัน</label>
+    <div class="select-wrapper">
+      <select 
+        id="weekFilter" 
+        class="filter-select" 
+        onchange="handleWeekSelect(this.value)"
+      >
+        <option value="all" ${currentFilters.week === 'all' ? 'selected' : ''}>ทุกวันแข่งขัน (20 สัปดาห์)</option>
+        ${Array.from({ length: 20 }, (_, i) => i + 1).map(w => `
+          <option value="${w}" ${currentFilters.week == w ? 'selected' : ''}>
+            สัปดาห์ที่ ${w}
+          </option>
+        `).join('')}
+      </select>
+    </div>
   </div>
-
-  <!-- 3. ตัวกรองวันแข่งขัน -->
-  <div class="filter-group">
-    <label class="filter-label" for="weekFilter">
-      <i data-lucide="calendar"></i>
-      <span>วันที่แข่งขัน</span>
-    </label>
-    <select id="weekFilter" class="filter-select" onchange="handleWeekFilter(this.value)">
-      <option value="all">ทุกวันแข่งขัน (19 สัปดาห์)</option>
-      <!-- รายการสัปดาห์ดึงตามปกติ -->
-    </select>
-  </div>
-</section>
+</div>
           </aside>
 
           <!-- เนื้อหาหลักฝั่งขวา (Right Content Panel) -->
