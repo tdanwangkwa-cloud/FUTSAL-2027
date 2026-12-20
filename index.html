@@ -2263,7 +2263,7 @@
         id="teamSearchInput" 
         class="filter-input" 
         placeholder="หรือพิมพ์ค้นหา เช่น สังเคราะห์แสง..."
-        value="${currentFilters.teamQuery || ''}"
+       value="${(typeof currentFilters !== 'undefined' && currentFilters?.teamQuery) ? currentFilters.teamQuery : ''}"
         oninput="handleTeamSearchInput(this.value)"
       />
       ${currentFilters.teamQuery ? `
