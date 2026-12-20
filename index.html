@@ -2266,11 +2266,11 @@
        value="${(typeof currentFilters !== 'undefined' && currentFilters?.teamQuery) ? currentFilters.teamQuery : ''}"
         oninput="handleTeamSearchInput(this.value)"
       />
-      ${currentFilters.teamQuery ? `
-        <button class="clear-btn" onclick="clearTeamFilter()" title="ล้างการค้นหา">
+      ${currentFilters?.teamQuery ? `
+        <button type="button" class="clear-btn" onclick="clearTeamFilter()" title="ล้างการค้นหา">
           <i data-lucide="x"></i>
         </button>
-      ` : ''}
+` : ''}
     </div>
   </div>
 
