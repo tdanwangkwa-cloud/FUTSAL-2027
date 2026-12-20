@@ -444,19 +444,80 @@
       border-left: 4px solid var(--brand-yellow);
       border-bottom: none;
     }
+<!-- กล่องตัวกรองด้านข้าง (Sidebar Filter Card) -->
+<div class="filter-card">
+  <div class="filter-card-header">
+    <h3 class="filter-title">
+      <i data-lucide="filter"></i>
+      <span>ตัวกรองการแข่งขัน</span>
+    </h3>
+    ${(typeof currentFilters !== 'undefined' && (currentFilters.selectedTeam !== 'all' || currentFilters.group !== 'all' || currentFilters.week !== 'all')) ? `
+      <button type="button" class="btn-reset-filter" onclick="resetAllFilters()" title="ล้างตัวกรองทั้งหมด">
+        ล้างตัวกรอง
+      </button>
+    ` : ''}
+  </div>
 
-    /* กล่องตัวกรองและค้นหาด้านล่าง: ปลด sticky ออก เพื่อให้เกาะไปตาม .sidebar-panel */
-    .filter-card {
-      position: static !important; /* ป้องกันไม่ให้กล่องล่างหลุดเดี่ยว */
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: var(--space-4);
-      box-shadow: var(--card-shadow);
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-3);
-    }
+  <!-- ตัวกรองที่ 1: ค้นหาชื่อทีม (Dropdown ช่องเดียว) -->
+  <div class="filter-group">
+    <label class="filter-label" for="teamSelectFilter">ค้นหาชื่อทีม</label>
+    <div class="select-wrapper">
+      <select 
+        id="teamSelectFilter" 
+        class="filter-select" 
+        onchange="handleTeamSelect(this.value)"
+      >
+        <option value="all" ${(typeof currentFilters !== 'undefined' && (currentFilters.selectedTeam === 'all' || !currentFilters.selectedTeam)) ? 'selected' : ''}>
+          ทุกทีมการแข่งขัน (${(typeof allUniqueTeams !== 'undefined' ? allUniqueTeams.length : 0)} ทีม)
+        </option>
+        ${(typeof allUniqueTeams !== 'undefined' ? allUniqueTeams : []).map(team => `
+          <option value="${team}" ${(typeof currentFilters !== 'undefined' && currentFilters.selectedTeam === team) ? 'selected' : ''}>
+            ${team}
+          </option>
+        `).join('')}
+      </select>
+    </div>
+  </div>
+
+  <!-- ตัวกรองที่ 2: สาย / กลุ่มการแข่งขัน -->
+  <div class="filter-group">
+    <label class="filter-label" for="groupFilter">สาย / กลุ่ม</label>
+    <div class="select-wrapper">
+      <select 
+        id="groupFilter" 
+        class="filter-select" 
+        onchange="handleGroupSelect(this.value)"
+      >
+        <option value="all" ${(typeof currentFilters !== 'undefined' && currentFilters.group === 'all') ? 'selected' : ''}>ทุกกลุ่มการแข่งขัน</option>
+        <option value="A" ${(typeof currentFilters !== 'undefined' && currentFilters.group === 'A') ? 'selected' : ''}>กลุ่ม A (ชายทั่วไป)</option>
+        <option value="B" ${(typeof currentFilters !== 'undefined' && currentFilters.group === 'B') ? 'selected' : ''}>กลุ่ม B (ชายทั่วไป)</option>
+        <option value="C" ${(typeof currentFilters !== 'undefined' && currentFilters.group === 'C') ? 'selected' : ''}>กลุ่ม C (ชายทั่วไป)</option>
+        <option value="D" ${(typeof currentFilters !== 'undefined' && currentFilters.group === 'D') ? 'selected' : ''}>กลุ่ม D (ชายทั่วไป)</option>
+        <option value="Senior" ${(typeof currentFilters !== 'undefined' && currentFilters.group === 'Senior') ? 'selected' : ''}>รุ่นอาวุโส</option>
+        <option value="Women" ${(typeof currentFilters !== 'undefined' && currentFilters.group === 'Women') ? 'selected' : ''}>ทีมหญิง</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- ตัวกรองที่ 3: สัปดาห์การแข่งขัน -->
+  <div class="filter-group">
+    <label class="filter-label" for="weekFilter">วันที่แข่งขัน</label>
+    <div class="select-wrapper">
+      <select 
+        id="weekFilter" 
+        class="filter-select" 
+        onchange="handleWeekSelect(this.value)"
+      >
+        <option value="all" ${(typeof currentFilters !== 'undefined' && currentFilters.week === 'all') ? 'selected' : ''}>ทุกวันแข่งขัน (20 สัปดาห์)</option>
+        ${Array.from({ length: 20 }, (_, i) => i + 1).map(w => `
+          <option value="${w}" ${(typeof currentFilters !== 'undefined' && currentFilters.week == w) ? 'selected' : ''}>
+            สัปดาห์ที่ ${w}
+          </option>
+        `).join('')}
+      </select>
+    </div>
+  </div>
+</div>
 
     /* Main Content Area */
     .content-panel {
@@ -1123,17 +1184,53 @@ let currentFilters = {
 };
 
 // 2. ดึงรายชื่อทีมที่ไม่ซ้ำกันทั้งหมดจากฐานข้อมูลแมตช์ (Automatic Extraction)
+// ฟังก์ชันดึงรายชื่อทีมแบบปลอดภัย (Safe & Robust Auto-Detection)
 function getAllUniqueTeams() {
   const teamsSet = new Set();
-  if (Array.isArray(matchesData)) {
-    matchesData.forEach(m => {
-      if (m.teamA && !m.teamA.includes('อันดับ') && !m.teamA.includes('รอผล')) teamsSet.add(m.teamA.trim());
-      if (m.teamB && !m.teamB.includes('อันดับ') && !m.teamB.includes('รอผล')) teamsSet.add(m.teamB.trim());
+  
+  // 1. ค้นหาตัวแปรข้อมูลแมตช์ที่แท้จริงในโปรเจกต์ (รองรับทุกชื่อที่อาจใช้)
+  let sourceMatches = [];
+  if (typeof matchesData !== 'undefined' && Array.isArray(matchesData)) {
+    sourceMatches = matchesData;
+  } else if (typeof MATCHES_DATA !== 'undefined' && Array.isArray(MATCHES_DATA)) {
+    sourceMatches = MATCHES_DATA;
+  } else if (typeof matches !== 'undefined' && Array.isArray(matches)) {
+    sourceMatches = matches;
+  } else if (typeof officialMatches !== 'undefined' && Array.isArray(officialMatches)) {
+    sourceMatches = officialMatches;
+  } else if (typeof SCHEDULE_DATA !== 'undefined' && Array.isArray(SCHEDULE_DATA)) {
+    sourceMatches = SCHEDULE_DATA;
+  }
+
+  // 2. ดึงรายชื่อทีมจากคู่แข่งขัน
+  if (Array.isArray(sourceMatches) && sourceMatches.length > 0) {
+    sourceMatches.forEach(m => {
+      const tA = m.teamA || m.homeTeam || '';
+      const tB = m.teamB || m.awayTeam || '';
+      if (tA && !tA.includes('อันดับ') && !tA.includes('รอผล') && !tA.includes('Winner')) {
+        teamsSet.add(tA.trim());
+      }
+      if (tB && !tB.includes('อันดับ') && !tB.includes('รอผล') && !tB.includes('Winner')) {
+        teamsSet.add(tB.trim());
+      }
     });
   }
+
+  // 3. หากยังไม่พบข้อมูล ให้ใช้รายชื่อทีมทางการของทัวร์นาเมนต์ LPHPP 2027 เป็นค่าสำรองทันที
+  if (teamsSet.size === 0) {
+    const defaultTeams = [
+      "Dump Cup", "Powerhouse", "QC & Lab", "RT & VCB FC", "RT PPSC United",
+      "SENIOR FC", "SEUA TUNG FC", "SIMPLE MAN UNITED", "SOLID TEAM", "Senior Process",
+      "VCB อาวุโสโอเค", "บักหล้าครับ", "ปิโตรมาดริด", "ลุงนา", "สังเคราะห์แสง",
+      "สันเขื่อน FC", "เก๋าไม่แก่", "เด็กเกาะ", "โก๋แก่"
+    ];
+    defaultTeams.forEach(t => teamsSet.add(t));
+  }
+
   return Array.from(teamsSet).sort((a, b) => a.localeCompare(b, 'th'));
 }
 
+// เรียกดึงรายชื่อทีมไว้ใช้งาน
 const allUniqueTeams = getAllUniqueTeams();
 
 // 3. Event Handler เมื่อผู้ใช้เลือกทีมจาก Dropdown
@@ -1161,34 +1258,46 @@ function resetAllFilters() {
   render();
 }
 
-// 4. ฟังก์ชันกรองแมตช์การแข่งขันตามตัวกรองที่เลือก (Filtering Engine)
+// ฟังก์ชันกรองแมตช์การแข่งขันตามตัวกรองที่ผู้ใช้เลือก
 function getFilteredMatches() {
-  if (!Array.isArray(matchesData)) return [];
+  let sourceMatches = [];
+  if (typeof matchesData !== 'undefined' && Array.isArray(matchesData)) {
+    sourceMatches = matchesData;
+  } else if (typeof MATCHES_DATA !== 'undefined' && Array.isArray(MATCHES_DATA)) {
+    sourceMatches = MATCHES_DATA;
+  } else if (typeof matches !== 'undefined' && Array.isArray(matches)) {
+    sourceMatches = matches;
+  } else if (typeof officialMatches !== 'undefined' && Array.isArray(officialMatches)) {
+    sourceMatches = officialMatches;
+  }
 
-  return matchesData.filter(match => {
-    // กรองตามทีม
-    if (currentFilters.selectedTeam && currentFilters.selectedTeam !== 'all') {
+  if (!Array.isArray(sourceMatches)) return [];
+
+  return sourceMatches.filter(match => {
+    // 1. กรองตามทีมที่เลือกจาก Dropdown
+    if (currentFilters && currentFilters.selectedTeam && currentFilters.selectedTeam !== 'all') {
       const target = currentFilters.selectedTeam.toLowerCase();
-      const matchTeamA = (match.teamA || '').toLowerCase();
-      const matchTeamB = (match.teamB || '').toLowerCase();
-      if (matchTeamA !== target && matchTeamB !== target) {
+      const teamA = (match.teamA || match.homeTeam || '').toLowerCase();
+      const teamB = (match.teamB || match.awayTeam || '').toLowerCase();
+      if (teamA !== target && teamB !== target) {
         return false;
       }
     }
 
-    // กรองตามกลุ่ม/สาย
-    if (currentFilters.group && currentFilters.group !== 'all') {
+    // 2. กรองตามสาย/กลุ่ม
+    if (currentFilters && currentFilters.group && currentFilters.group !== 'all') {
+      const grp = match.group || '';
       if (currentFilters.group === 'Senior') {
-        if (!match.group?.includes('อาวุโส')) return false;
+        if (!grp.includes('อาวุโส')) return false;
       } else if (currentFilters.group === 'Women') {
-        if (!match.group?.includes('หญิง')) return false;
+        if (!grp.includes('หญิง')) return false;
       } else {
-        if (match.group !== currentFilters.group && !match.group?.includes(currentFilters.group)) return false;
+        if (grp !== currentFilters.group && !grp.includes(currentFilters.group)) return false;
       }
     }
 
-    // กรองตามสัปดาห์
-    if (currentFilters.week && currentFilters.week !== 'all') {
+    // 3. กรองตามสัปดาห์
+    if (currentFilters && currentFilters.week && currentFilters.week !== 'all') {
       if (String(match.week) !== String(currentFilters.week)) {
         return false;
       }
