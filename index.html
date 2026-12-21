@@ -777,16 +777,16 @@
 
     const STORAGE_KEY_MATCHES = 'lphpp_futsal_matches_rev04';
     const STORAGE_KEY_SCORERS = 'lphpp_futsal_top_scorers';
-/* ==========================================================================
+ /* ==========================================================================
        Firebase Cloud Realtime Database Setup & Smart Merge
        ========================================================================== */
-    // หมายเหตุ: หากคุณมี firebaseConfig ของโปรเจกต์เดิม สามารถนำค่า apiKey และ databaseURL มาวางทับในบล็อกนี้ได้ทันที
+    // ⚠️ สำคัญ: กรุณานำค่าจริงจาก Firebase Console ของคุณมาใส่ในช่องนี้
     const firebaseConfig = {
-      apiKey: "AIzaSyD6YjZ7dwFqfTy_OFI-6P19MyD2VtBHa-E",
-      authDomain: "lphpp-futsal-2027.firebaseapp.com",
-      databaseURL: "https://lphpp-futsal-2027-default-rtdb.firebaseio.com/",
-      projectId: "lphpp-futsal-2027",
-      storageBucket: "lphpp-futsal-2027.appspot.com",
+      apiKey: "ใส่_API_KEY_จริง_ของคุณที่นี่",
+      authDomain: "ใส่_PROJECT_ID.firebaseapp.com",
+      databaseURL: "https://ใส่_DATABASE_URL_จริง_ของคุณที่นี่.firebasedatabase.app",
+      projectId: "ใส่_PROJECT_ID_ของคุณที่นี่",
+      storageBucket: "ใส่_PROJECT_ID.appspot.com",
       messagingSenderId: "1234567890",
       appId: "1:1234567890:web:abcdef123456"
     };
@@ -801,21 +801,35 @@
         }
         firebaseDB = firebase.database();
         isFirebaseActive = true;
-        console.log("⚡ Firebase Realtime Database Initialized Successfully");
+        console.log("⚡ Firebase Initialized: เชื่อมต่อสำเร็จ");
+      } else {
+        console.error("❌ ไม่พบไลบรารี Firebase SDK (กรุณาตรวจสอบแท็ก script ใน head)");
       }
     } catch (err) {
-      console.warn("Firebase Init Error (Using Local Storage Fallback):", err);
+      console.warn("⚠️ Firebase Init Warning:", err);
     }
 
     // ฟังก์ชัน Realtime Listener: ดักจับการเปลี่ยนแปลงจากอุปกรณ์อื่นแบบเรียลไทม์
     function initRealtimeSync() {
-      if (!firebaseDB) return;
+      if (!firebaseDB) {
+        console.warn("⚠️ ไม่สามารถเปิด Realtime Sync ได้เนื่องจากยังไม่ได้ตั้งค่า Firebase DB");
+        updateSyncStatusBadge(false);
+        return;
+      }
+
+      // ดักฟังสถานะการเชื่อมต่อกับเซิร์ฟเวอร์ Firebase
+      firebaseDB.ref(".info/connected").on("value", (snap) => {
+        const connected = snap.val() === true;
+        console.log("📡 สถานะการเชื่อมต่อ Cloud Firebase:", connected ? "ONLINE (เรียลไทม์พร้อมทำงาน)" : "OFFLINE / DISCONNECTED");
+        updateSyncStatusBadge(connected);
+      });
 
       // 1. ดักฟังผลการแข่งขัน (Matches)
       firebaseDB.ref("matches").on("value", (snapshot) => {
         const cloudMatches = snapshot.val();
         if (Array.isArray(cloudMatches) && cloudMatches.length > 0) {
-          // Smart Merge: อัปเดตเฉพาะผลสกอร์และสถานะ โดยรักษาโครงสร้างคู่แข่งและวันเวลาล่าสุดไว้
+          console.log("📥 ได้รับข้อมูลแมตช์ล่าสุดจาก Cloud Realtime");
+          // Smart Merge: นำผลสกอร์และสถานะมาประกบกับข้อมูลแมตช์หลัก
           tournamentMatches = tournamentMatches.map(m => {
             const found = cloudMatches.find(c => c && (c.id === m.id || c.matchNo === m.matchNo));
             return found ? { ...m, scoreA: found.scoreA, scoreB: found.scoreB, status: found.status } : m;
@@ -825,11 +839,10 @@
             localStorage.setItem(STORAGE_KEY_MATCHES, JSON.stringify(tournamentMatches));
           } catch (e) {}
 
-          updateSyncStatusBadge(true);
           render();
         }
       }, (error) => {
-        console.warn("Cloud match sync error:", error);
+        console.error("❌ Cloud match sync error:", error);
         updateSyncStatusBadge(false);
       });
 
@@ -837,6 +850,7 @@
       firebaseDB.ref("scorers").on("value", (snapshot) => {
         const cloudScorers = snapshot.val();
         if (Array.isArray(cloudScorers)) {
+          console.log("📥 ได้รับข้อมูลดาวซัลโวล่าสุดจาก Cloud Realtime");
           topScorersList = cloudScorers;
           topScorersList.sort((a, b) => b.goals - a.goals);
 
@@ -846,6 +860,8 @@
 
           if (activeTab === 'scorers') render();
         }
+      }, (error) => {
+        console.error("❌ Cloud scorers sync error:", error);
       });
     }
 
@@ -857,12 +873,12 @@
           dot.style.backgroundColor = '#10b981';
           dot.style.boxShadow = '0 0 8px #10b981';
           badge.style.color = '#34d399';
-          badge.innerHTML = '<span class="sync-dot"></span> Cloud Realtime: Sync Active';
+          badge.innerHTML = '<span class="sync-dot" style="background:#10b981; box-shadow:0 0 8px #10b981;"></span> Cloud Realtime: Sync Active';
         } else {
           dot.style.backgroundColor = '#f59e0b';
           dot.style.boxShadow = '0 0 8px #f59e0b';
           badge.style.color = '#fbbf24';
-          badge.innerHTML = '<span class="sync-dot" style="background:#f59e0b; box-shadow:0 0 8px #f59e0b;"></span> Local Cache Mode';
+          badge.innerHTML = '<span class="sync-dot" style="background:#f59e0b; box-shadow:0 0 8px #f59e0b;"></span> Local Cache Mode (Offline)';
         }
       }
     }
@@ -1176,7 +1192,7 @@
     /* --------------------------------------------------------------------------
        4. Match Result Updates & Top Scorers Admin Logic
        -------------------------------------------------------------------------- */
-function saveMatchResult(matchId) {
+ function saveMatchResult(matchId) {
       if (!isAdmin) return;
       const scoreAInput = document.getElementById(`scoreA_${matchId}`);
       const scoreBInput = document.getElementById(`scoreB_${matchId}`);
@@ -1194,17 +1210,26 @@ function saveMatchResult(matchId) {
         tournamentMatches[matchIdx].scoreA = (rawA !== '' && !isNaN(rawA)) ? Number(rawA) : null;
         tournamentMatches[matchIdx].scoreB = (rawB !== '' && !isNaN(rawB)) ? Number(rawB) : null;
 
-        // บันทึกลง Local Storage
+        // บันทึกลง Local Storage ของเครื่องนี้
         try {
           localStorage.setItem(STORAGE_KEY_MATCHES, JSON.stringify(tournamentMatches));
         } catch (e) {}
 
-        // ส่งข้อมูลขึ้น Firebase Realtime Database ซิงค์ทุกเครื่องทันที
+        // ส่งข้อมูลขึ้น Firebase Realtime Database ทันที
         if (firebaseDB) {
-          firebaseDB.ref("matches").set(tournamentMatches).catch(err => console.warn("Firebase set error:", err));
+          firebaseDB.ref("matches").set(tournamentMatches)
+            .then(() => {
+              console.log(`✅ ส่งข้อมูลแมตช์ #${tournamentMatches[matchIdx].matchNo} ขึ้น Cloud สำเร็จ`);
+              alert(`✅ อัปเดตผลแมตช์ที่ #${tournamentMatches[matchIdx].matchNo} เรียบร้อยแล้ว (ซิงค์ทุกอุปกรณ์)`);
+            })
+            .catch(err => {
+              console.error("❌ บันทึกขึ้น Firebase ไม่สำเร็จ (ติด Permission หรือ Rules):", err);
+              alert("⚠️ บันทึกลงเครื่องแล้ว แต่ส่งขึ้นคลาวด์ไม่สำเร็จ: " + err.message);
+            });
+        } else {
+          alert(`✅ บันทึกลงเครื่องเรียบร้อย (ไม่ได้เชื่อมต่อ Cloud)`);
         }
 
-        alert(`✅ อัปเดตผลแมตช์ที่ #${tournamentMatches[matchIdx].matchNo} เรียบร้อยแล้ว (ซิงค์ทุกอุปกรณ์)`);
         render();
       }
     }
@@ -1686,10 +1711,10 @@ function saveMatchResult(matchId) {
     /* --------------------------------------------------------------------------
        6. Initial Boot
        -------------------------------------------------------------------------- */
-    window.addEventListener('DOMContentLoaded', () => {
+   window.addEventListener('DOMContentLoaded', () => {
       populateDropdownOptions();
       render();
-      initRealtimeSync(); // เริ่มต้นระบบดักฟังการเปลี่ยนแปลงข้อมูลแบบเรียลไทม์
+      initRealtimeSync(); // เปิดการซิงค์แบบเรียลไทม์ทันทีที่หน้าเว็บพร้อม
     });
   </script>
 </body>
