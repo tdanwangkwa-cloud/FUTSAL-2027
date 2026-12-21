@@ -1321,6 +1321,9 @@ window.saveMatchResult = function(matchId) {
     /* ========================================================
    1. ฟังก์ชันเพิ่ม/รวมสถิติผู้ทำประตู (addScorerRecord)
 ======================================================== */
+/* ========================================================
+   1. ฟังก์ชันเพิ่ม/รวมสถิติผู้ทำประตู (addScorerRecord) - สมบูรณ์
+======================================================== */
 function addScorerRecord(e) {
   if (e) e.preventDefault();
   if (typeof isAdmin !== 'undefined' && !isAdmin) return;
@@ -1353,9 +1356,9 @@ function addScorerRecord(e) {
   }
 
   // ตรวจสอบว่ามีรายชื่อเดิมในรุ่นเดียวกันหรือไม่ (Auto-merge)
-  const existing = topScorersList.find(s => s.name.toLowerCase() === name.toLowerCase() && s.category === category);
+  const existing = topScorersList.find(s => s.name && s.name.toLowerCase() === name.toLowerCase() && s.category === category);
   if (existing) {
-    existing.goals += goals;
+    existing.goals = (Number(existing.goals) || 0) + goals;
     existing.team = team;
   } else {
     topScorersList.push({
@@ -1382,15 +1385,16 @@ function addScorerRecord(e) {
     firebase.database().ref("scorers").set(topScorersList).catch(err => console.warn("Firebase scorers set error:", err));
   }
 
-  // ล้างค่าในฟอร์ม
+  // ล้างค่าในช่องกรอก
   nameEl.value = '';
-  goalsEl.value = '1';
+  if (goalsEl) goalsEl.value = '';
+  alert("✅ บันทึกรายชื่อผู้ทำประตูเรียบร้อยแล้ว (ซิงค์ทุกอุปกรณ์)");
 
-  // สั่งวาดหน้าจอใหม่ทันที
+  // วาดหน้าจอใหม่
   if (typeof render === 'function') {
     render();
   }
-} // ⭐ จบฟังก์ชัน addScorerRecord อย่างสมบูรณ์ตรงนี้ ⭐
+} // ปิดฟังก์ชัน addScorerRecord ตรงนี้อย่างถูกต้อง
 
 /* ========================================================
    2. ฟังก์ชันแสดงตารางผู้ทำประตูสูงสุด (คะแนนเท่ากัน = อันดับเดียวกัน)
