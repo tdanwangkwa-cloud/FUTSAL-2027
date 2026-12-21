@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LPHPP FUTSAL 2027 — Tournament Schedule & Standings</title>
-  
+
   <!-- Google Fonts: Inter & Kanit -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -84,7 +84,7 @@
     .header-inner {
       max-width: 1540px;
       margin: 0 auto;
-      padding: 10px 24px; /* ปรับลดเหลือ 80% */
+      padding: 10px 24px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -98,7 +98,7 @@
     }
 
     .logo-img {
-      height: 88px; /* ปรับขนาดสมดุล 80% */
+      height: 88px;
       width: auto;
       object-fit: contain;
       filter: drop-shadow(0 0 14px rgba(37, 99, 235, 0.5));
@@ -116,7 +116,7 @@
     }
 
     .brand-titles h1 {
-      font-size: clamp(1.8rem, 3.2vw, 2.7rem); /* ปรับขนาดให้พอดีกับความสูง 80% */
+      font-size: clamp(1.8rem, 3.2vw, 2.7rem);
       font-weight: 800;
       letter-spacing: 0.5px;
       line-height: 1.1;
@@ -231,14 +231,14 @@
       display: grid;
       grid-template-columns: 340px 1fr;
       gap: 24px;
-      align-items: flex-start; /* สำคัญมาก: เพื่อให้ Sidebar ตรึงอยู่กับที่ได้ */
+      align-items: flex-start;
     }
 
     /* Left Sidebar */
     .sidebar-panel {
       position: -webkit-sticky;
       position: sticky;
-      top: 130px; /* ลอยอยู่ใต้ Header พอดี */
+      top: 130px;
       align-self: flex-start;
       height: fit-content;
       max-height: calc(100vh - 150px);
@@ -250,7 +250,6 @@
       scrollbar-width: thin;
     }
 
-    /* Nav Tabs in Sidebar */
     .nav-tabs {
       background: var(--bg-secondary);
       border: 1px solid var(--border-color);
@@ -292,7 +291,6 @@
       box-shadow: 0 4px 12px rgba(239, 68, 68, 0.35);
     }
 
-    /* Filter Card in Sidebar */
     .filter-card {
       background: var(--bg-secondary);
       border: 1px solid var(--border-color);
@@ -340,9 +338,8 @@
       margin-top: 4px;
     }
 
-    /* Content Panel (Right Side) */
     .content-panel {
-      min-width: 0; /* ป้องกัน Content ดัน Grid หลุด */
+      min-width: 0;
       display: flex;
       flex-direction: column;
       gap: 20px;
@@ -489,10 +486,26 @@
     }
 
     /* Standings Table */
+    .standings-group-block {
+      margin-bottom: 24px;
+    }
+
+    .group-header-banner {
+      background: var(--bg-secondary);
+      border-left: 4px solid var(--accent-blue);
+      padding: 10px 16px;
+      border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     .table-container {
       background: var(--bg-card);
       border: 1px solid var(--border-color);
-      border-radius: var(--radius-md);
+      border-radius: 0 0 var(--radius-md) var(--radius-md);
       overflow-x: auto;
       box-shadow: var(--shadow-card);
     }
@@ -505,7 +518,7 @@
     }
 
     .custom-table th {
-      background: var(--bg-secondary);
+      background: rgba(17, 28, 56, 0.9);
       padding: 12px 14px;
       color: var(--text-muted);
       font-weight: 600;
@@ -518,17 +531,18 @@
     }
 
     .custom-table tr:hover td {
-      background: rgba(255, 255, 255, 0.02);
+      background: rgba(255, 255, 255, 0.03);
     }
 
-    .live-score-tag {
+    .live-score-indicator {
       color: #f87171;
       font-weight: 700;
+      font-size: 0.85rem;
       margin-left: 6px;
-      animation: pulse 1.8s infinite;
+      display: inline-block;
+      animation: pulse 1.5s infinite;
     }
 
-    /* Responsive */
     @media (max-width: 1024px) {
       .dashboard-layout {
         grid-template-columns: 1fr;
@@ -545,18 +559,13 @@
 </head>
 <body>
 
-  <!-- ========================================================================
-       Header Component
-       ======================================================================== -->
+  <!-- Header Component -->
   <header class="site-header">
     <div class="header-inner">
       <div class="brand-container">
-        <!-- Logo Image -->
         <img src="Logo.png" alt="LPHPP Futsal 2027 Logo" class="logo-img" onerror="this.style.display='none'" />
-        
         <div class="brand-titles">
           <h1>LPHPP FUTSAL 2027</h1>
-          <!-- Status Line Moved to Header -->
           <div class="header-status-line">
             <span>🏆 ตารางการแข่งขันและคะแนนอย่างเป็นทางการ (Official Stats)</span>
             <span class="sync-badge">
@@ -583,14 +592,10 @@
     </div>
   </header>
 
-  <!-- ========================================================================
-       Main Application Container (Dashboard Layout)
-       ======================================================================== -->
+  <!-- Main Application Container -->
   <div class="dashboard-layout">
-    
     <!-- Left Sidebar (Sticky) -->
     <aside class="sidebar-panel">
-      <!-- Nav Tabs -->
       <nav class="nav-tabs" aria-label="Navigation Tabs">
         <button class="tab-btn active" id="tabMatchesBtn" onclick="switchTab('matches')">
           <i data-lucide="calendar" style="width: 18px; height: 18px;"></i>
@@ -606,17 +611,14 @@
         </button>
       </nav>
 
-      <!-- Filter Controls Card -->
       <div class="filter-card">
-        <!-- Team Dropdown Filter -->
         <div class="filter-group">
           <label class="filter-label" for="teamSelectFilter">ค้นหาชื่อทีม</label>
           <select id="teamSelectFilter" class="filter-select" onchange="handleTeamSelect(this.value)">
-            <!-- Auto populated by JS -->
+            <!-- Populated dynamically -->
           </select>
         </div>
 
-        <!-- Group Filter -->
         <div class="filter-group">
           <label class="filter-label" for="groupSelectFilter">สาย / กลุ่ม</label>
           <select id="groupSelectFilter" class="filter-select" onchange="handleGroupSelect(this.value)">
@@ -630,12 +632,10 @@
           </select>
         </div>
 
-        <!-- Week Filter -->
         <div class="filter-group">
           <label class="filter-label" for="weekSelectFilter">วันที่แข่งขัน / สัปดาห์</label>
           <select id="weekSelectFilter" class="filter-select" onchange="handleWeekSelect(this.value)">
             <option value="all">ทุกวันแข่งขัน (20 สัปดาห์)</option>
-            <!-- Generated dynamically -->
           </select>
         </div>
 
@@ -645,7 +645,6 @@
           </button>
         </div>
 
-        <!-- Admin Reset Button (Visible when admin is logged in) -->
         <div id="adminResetContainer" style="display: none; margin-top: 8px;">
           <button class="btn btn-danger" onclick="resetAllRealResults()" style="width: 100%; justify-content: center;">
             <i data-lucide="alert-triangle" style="width: 16px; height: 16px;"></i> รีเซ็ตผลการแข่ง & ดาวซัลโว
@@ -656,17 +655,14 @@
 
     <!-- Main Content Panel -->
     <main class="content-panel" id="mainContentPanel">
-      <!-- Injected by JavaScript render function -->
+      <!-- Dynamic render -->
     </main>
-
   </div>
 
-  <!-- ========================================================================
-       JavaScript Core Logic & Tournament Data
-       ======================================================================== -->
+  <!-- JavaScript Core Logic -->
   <script>
     /* --------------------------------------------------------------------------
-       1. Global State & Default Data
+       1. Global State & Official Structure (Rev.04)
        -------------------------------------------------------------------------- */
     let activeTab = 'matches';
     let isAdmin = false;
@@ -679,61 +675,168 @@
       week: 'all'
     };
 
-    // Official LPHPP Teams List (Fallback & Auto-Detect)
-    const DEFAULT_TEAMS_LIST = [
-      "สังเคราะห์แสง", "Dump Cup", "โก๋แก่", "Powerhouse", "สันเขื่อน FC",
-      "SIMPLE MAN UNITED", "VCB อาวุโสโอเค", "SOLID TEAM",
-      "RT & VCB FC", "RT PPSC United", "บักหล้าครับ", "ลุงนา", 
-      "QC & Lab", "SEUA TUNG FC", "Senior Process"
-    ];
-
-    // LocalStorage Keys
     const STORAGE_KEY_MATCHES = 'lphpp_futsal_matches_rev04';
     const STORAGE_KEY_SCORERS = 'lphpp_futsal_top_scorers';
 
-    // Sample Matches Database Structure (Rev.04 Base - 76 Matches)
-    let tournamentMatches = [
-      { id: 1, matchNo: 1, week: 1, dateStr: "Sun 29 Nov 26", timeStr: "17.30 - 18.20", group: "A1", teamA: "สังเคราะห์แสง", teamB: "Dump Cup", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
-      { id: 2, matchNo: 2, week: 1, dateStr: "Sun 29 Nov 26", timeStr: "18.30 - 19.20", group: "A2", teamA: "โก๋แก่", teamB: "Powerhouse", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
-      { id: 3, matchNo: 3, week: 1, dateStr: "Sun 29 Nov 26", timeStr: "19.30 - 20.20", group: "อาวุโส1", teamA: "SIMPLE MAN UNITED", teamB: "VCB อาวุโสโอเค", scoreA: 14, scoreB: 0, status: "finished", venue: "สนามกีฬา LPHPP" },
-      { id: 4, matchNo: 4, week: 1, dateStr: "Sun 29 Nov 26", timeStr: "20.30 - 21.20", group: "B1", teamA: "RT & VCB FC", teamB: "RT PPSC United", scoreA: 0, scoreB: 3, status: "finished", venue: "สนามกีฬา LPHPP" },
-      { id: 5, matchNo: 5, week: 2, dateStr: "Sun 06 Dec 26", timeStr: "17.30 - 18.20", group: "C1", teamA: "บักหล้าครับ", teamB: "ลุงนา", scoreA: 5, scoreB: 0, status: "finished", venue: "สนามกีฬา LPHPP" },
-      { id: 6, matchNo: 6, week: 2, dateStr: "Sun 06 Dec 26", timeStr: "18.30 - 19.20", group: "D1", teamA: "QC & Lab", teamB: "SEUA TUNG FC", scoreA: 0, scoreB: 1, status: "finished", venue: "สนามกีฬา LPHPP" },
-      { id: 7, matchNo: 7, week: 2, dateStr: "Sun 06 Dec 26", timeStr: "19.30 - 20.20", group: "อาวุโส2", teamA: "Senior Process", teamB: "โก๋แก่", scoreA: 1, scoreB: 3, status: "finished", venue: "สนามกีฬา LPHPP" },
-      { id: 8, matchNo: 8, week: 2, dateStr: "Sun 06 Dec 26", timeStr: "20.30 - 21.20", group: "A3", teamA: "Powerhouse", teamB: "สันเขื่อน FC", scoreA: 4, scoreB: 1, status: "finished", venue: "สนามกีฬา LPHPP" },
-      { id: 39, matchNo: 39, week: 10, dateStr: "Sun 31 Jan 27", timeStr: "19.30 - 20.20", group: "อาวุโส", teamA: "SIMPLE MAN UNITED", teamB: "SOLID TEAM", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" }
+    // รายชื่อทีมแบ่งตามสายอย่างเป็นทางการ
+    const TOURNAMENT_GROUPS = {
+      "Group A (ชายทั่วไป)": ["สังเคราะห์แสง", "Dump Cup", "โก๋แก่", "Powerhouse", "สันเขื่อน FC"],
+      "Group B (ชายทั่วไป)": ["RT & VCB FC", "RT PPSC United", "บอส แอนด์ แบงค์ ชูการ์ สปิริต", "A-TEAM", "เด็กสมบูรณ์"],
+      "Group C (ชายทั่วไป)": ["บักหล้าครับ", "ลุงนา", "Lions Club", "เสือดำ", "PPSC Futsal Club"],
+      "Group D (ชายทั่วไป)": ["QC & Lab", "SEUA TUNG FC", "ซุปเปอร์มด FC", "PTTGC FC", "R-United"],
+      "รุ่นอาวุโส (Senior)": ["SIMPLE MAN UNITED", "VCB อาวุโสโอเค", "Senior Process", "SOLID TEAM"],
+      "รุ่นทีมหญิง (Women)": ["LPHPP Women", "PPSC Girls", "GC Ladies"]
+    };
+
+    // ฐานข้อมูลตารางการแข่งขัน Rev.04 (ตัวอย่างแมตช์จริงและผลคะแนนล่าสุด)
+    const INITIAL_MATCHES = [
+      // Week 1
+      { id: 1, matchNo: 1, week: 1, dateStr: "Sun 29 Nov 26", timeStr: "17.30 - 18.20", group: "A", teamA: "สังเคราะห์แสง", teamB: "Dump Cup", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 2, matchNo: 2, week: 1, dateStr: "Sun 29 Nov 26", timeStr: "18.30 - 19.20", group: "A", teamA: "โก๋แก่", teamB: "Powerhouse", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 3, matchNo: 3, week: 1, dateStr: "Sun 29 Nov 26", timeStr: "19.30 - 20.20", group: "อาวุโส", teamA: "SIMPLE MAN UNITED", teamB: "VCB อาวุโสโอเค", scoreA: 14, scoreB: 0, status: "finished", venue: "สนามกีฬา LPHPP" },
+      { id: 4, matchNo: 4, week: 1, dateStr: "Sun 29 Nov 26", timeStr: "20.30 - 21.20", group: "B", teamA: "RT & VCB FC", teamB: "RT PPSC United", scoreA: 0, scoreB: 3, status: "finished", venue: "สนามกีฬา LPHPP" },
+
+      // Week 2
+      { id: 5, matchNo: 5, week: 2, dateStr: "Sun 06 Dec 26", timeStr: "17.30 - 18.20", group: "C", teamA: "บักหล้าครับ", teamB: "ลุงนา", scoreA: 5, scoreB: 0, status: "finished", venue: "สนามกีฬา LPHPP" },
+      { id: 6, matchNo: 6, week: 2, dateStr: "Sun 06 Dec 26", timeStr: "18.30 - 19.20", group: "D", teamA: "QC & Lab", teamB: "SEUA TUNG FC", scoreA: 0, scoreB: 1, status: "finished", venue: "สนามกีฬา LPHPP" },
+      { id: 7, matchNo: 7, week: 2, dateStr: "Sun 06 Dec 26", timeStr: "19.30 - 20.20", group: "อาวุโส", teamA: "Senior Process", teamB: "SOLID TEAM", scoreA: 1, scoreB: 3, status: "finished", venue: "สนามกีฬา LPHPP" },
+      { id: 8, matchNo: 8, week: 2, dateStr: "Sun 06 Dec 26", timeStr: "20.30 - 21.20", group: "A", teamA: "Powerhouse", teamB: "สันเขื่อน FC", scoreA: 4, scoreB: 1, status: "finished", venue: "สนามกีฬา LPHPP" },
+
+      // Week 10
+      { id: 39, matchNo: 39, week: 10, dateStr: "Sun 31 Jan 27", timeStr: "19.30 - 20.20", group: "อาวุโส", teamA: "SIMPLE MAN UNITED", teamB: "SOLID TEAM", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+
+      // Week 18 (QF)
+      { id: 69, matchNo: 69, week: 18, dateStr: "Sun 28 Mar 27", timeStr: "17.30 - 18.20", group: "QF1", teamA: "อันดับ 1 สาย A", teamB: "อันดับ 2 สาย B", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 70, matchNo: 70, week: 18, dateStr: "Sun 28 Mar 27", timeStr: "18.30 - 19.20", group: "QF2", teamA: "อันดับ 1 สาย B", teamB: "อันดับ 2 สาย A", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 71, matchNo: 71, week: 18, dateStr: "Sun 28 Mar 27", timeStr: "19.30 - 20.20", group: "QF3", teamA: "อันดับ 1 สาย C", teamB: "อันดับ 2 สาย D", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 72, matchNo: 72, week: 18, dateStr: "Sun 28 Mar 27", timeStr: "20.30 - 21.20", group: "QF4", teamA: "อันดับ 1 สาย D", teamB: "อันดับ 2 สาย C", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+
+      // Week 20 (Final - Saturday)
+      { id: 73, matchNo: 73, week: 20, dateStr: "Sat 10 Apr 27", timeStr: "17.30 - 18.20", group: "ชิงชนะเลิศ (หญิง)", teamA: "อันดับ 1 ทีมหญิง", teamB: "อันดับ 2 ทีมหญิง", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 74, matchNo: 74, week: 20, dateStr: "Sat 10 Apr 27", timeStr: "18.30 - 19.20", group: "ชิงชนะเลิศ (อาวุโส)", teamA: "อันดับ 1 อาวุโส", teamB: "อันดับ 2 อาวุโส", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 75, matchNo: 75, week: 20, dateStr: "Sat 10 Apr 27", timeStr: "19.30 - 20.20", group: "ชิงอันดับ 3 (ชาย)", teamA: "ผู้แพ้ SF1", teamB: "ผู้แพ้ SF2", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 76, matchNo: 76, week: 20, dateStr: "Sat 10 Apr 27", timeStr: "20.30 - 21.20", group: "ชิงชนะเลิศ (ชาย)", teamA: "ผู้ชนะ SF1", teamB: "ผู้ชนะ SF2", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" }
     ];
 
-    // Top Scorers List
+    let tournamentMatches = [...INITIAL_MATCHES];
     let topScorersList = [];
 
+    // Smart Merge & Load Data
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY_MATCHES);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          // ผสานผลสกอร์เข้ากับตารางแม่บท Rev.04 เพื่อไม่ให้วัน/เวลาผิดพลาด
+          tournamentMatches = tournamentMatches.map(m => {
+            const found = parsed.find(p => p.id === m.id || p.matchNo === m.matchNo);
+            return found ? { ...m, scoreA: found.scoreA, scoreB: found.scoreB, status: found.status } : m;
+          });
+        }
+      }
+    } catch (e) {
+      console.warn("Match load error:", e);
+    }
+
     /* --------------------------------------------------------------------------
-       2. Safe Data Extractor & Filters Logic
+       2. Automatic Dynamic Standings Calculation Logic
        -------------------------------------------------------------------------- */
-    function getAllUniqueTeams() {
-      const teamSet = new Set();
-      tournamentMatches.forEach(m => {
-        const tA = (m.teamA || '').trim();
-        const tB = (m.teamB || '').trim();
-        if (tA && !tA.includes('อันดับ') && !tA.includes('Winner')) teamSet.add(tA);
-        if (tB && !tB.includes('อันดับ') && !tB.includes('Winner')) teamSet.add(tB);
+    function calculateStandings() {
+      const standingsByGroup = {};
+
+      // เริ่มต้นตารางคะแนนจากรายชื่อทีมที่เป็นทางการทุกสาย
+      Object.entries(TOURNAMENT_GROUPS).forEach(([groupName, teams]) => {
+        standingsByGroup[groupName] = teams.map(team => ({
+          team,
+          played: 0,
+          won: 0,
+          drawn: 0,
+          lost: 0,
+          gf: 0,
+          ga: 0,
+          gd: 0,
+          points: 0,
+          liveMatch: null
+        }));
       });
 
-      DEFAULT_TEAMS_LIST.forEach(t => teamSet.add(t));
-      return Array.from(teamSet).sort((a, b) => a.localeCompare(b, 'th'));
+      // ประมวลผลแมตช์ที่ 'finished' หรือ 'live'
+      tournamentMatches.forEach(match => {
+        if (!match || (match.status !== 'finished' && match.status !== 'live')) return;
+        if (match.scoreA === null || match.scoreB === null) return;
+
+        // ค้นหากลุ่มของทีม
+        Object.entries(standingsByGroup).forEach(([groupName, rows]) => {
+          const rowA = rows.find(r => r.team === match.teamA);
+          const rowB = rows.find(r => r.team === match.teamB);
+
+          if (rowA && rowB) {
+            const sA = Number(match.scoreA);
+            const sB = Number(match.scoreB);
+
+            rowA.played += 1;
+            rowB.played += 1;
+            rowA.gf += sA;
+            rowA.ga += sB;
+            rowB.gf += sB;
+            rowB.ga += sA;
+            rowA.gd = rowA.gf - rowA.ga;
+            rowB.gd = rowB.gf - rowB.ga;
+
+            if (sA > sB) {
+              rowA.won += 1;
+              rowA.points += 3;
+              rowB.lost += 1;
+            } else if (sA < sB) {
+              rowB.won += 1;
+              rowB.points += 3;
+              rowA.lost += 1;
+            } else {
+              rowA.drawn += 1;
+              rowB.drawn += 1;
+              rowA.points += 1;
+              rowB.points += 1;
+            }
+
+            if (match.status === 'live') {
+              rowA.liveMatch = `${sA}-${sB}`;
+              rowB.liveMatch = `${sB}-${sA}`;
+            }
+          }
+        });
+      });
+
+      // จัดเรียงคะแนนตามกฎ: แต้ม > ผลต่างประตูได้เสีย > ประตูได้
+      Object.keys(standingsByGroup).forEach(groupName => {
+        standingsByGroup[groupName].sort((a, b) => {
+          if (b.points !== a.points) return b.points - a.points;
+          if (b.gd !== a.gd) return b.gd - a.gd;
+          if (b.gf !== a.gf) return b.gf - a.gf;
+          return a.team.localeCompare(b.team, 'th');
+        });
+      });
+
+      return standingsByGroup;
+    }
+
+    /* --------------------------------------------------------------------------
+       3. Filters & Dropdown Logic
+       -------------------------------------------------------------------------- */
+    function getAllUniqueTeams() {
+      const set = new Set();
+      Object.values(TOURNAMENT_GROUPS).flat().forEach(t => set.add(t));
+      return Array.from(set).sort((a, b) => a.localeCompare(b, 'th'));
     }
 
     function getFilteredMatches() {
       return tournamentMatches.filter(match => {
-        // กรองตามทีม
         if (currentFilters.selectedTeam && currentFilters.selectedTeam !== 'all') {
-          const selected = currentFilters.selectedTeam.trim().toLowerCase();
+          const sel = currentFilters.selectedTeam.trim().toLowerCase();
           const tA = (match.teamA || '').trim().toLowerCase();
           const tB = (match.teamB || '').trim().toLowerCase();
-          if (tA !== selected && tB !== selected) return false;
+          if (tA !== sel && tB !== sel) return false;
         }
 
-        // กรองตามกลุ่ม
         if (currentFilters.group && currentFilters.group !== 'all') {
           const grp = String(match.group || '');
           if (currentFilters.group === 'อาวุโส' && !grp.includes('อาวุโส')) return false;
@@ -741,7 +844,6 @@
           if (!['อาวุโส', 'หญิง'].includes(currentFilters.group) && !grp.includes(currentFilters.group)) return false;
         }
 
-        // กรองตามสัปดาห์
         if (currentFilters.week && currentFilters.week !== 'all') {
           if (String(match.week) !== String(currentFilters.week)) return false;
         }
@@ -750,9 +852,6 @@
       });
     }
 
-    /* --------------------------------------------------------------------------
-       3. Filter Handlers
-       -------------------------------------------------------------------------- */
     function handleTeamSelect(team) {
       currentFilters.selectedTeam = team || 'all';
       render();
@@ -770,12 +869,12 @@
 
     function resetAllFilters() {
       currentFilters = { selectedTeam: 'all', group: 'all', week: 'all' };
-      const teamEl = document.getElementById('teamSelectFilter');
-      const groupEl = document.getElementById('groupSelectFilter');
-      const weekEl = document.getElementById('weekSelectFilter');
-      if (teamEl) teamEl.value = 'all';
-      if (groupEl) groupEl.value = 'all';
-      if (weekEl) weekEl.value = 'all';
+      const tEl = document.getElementById('teamSelectFilter');
+      const gEl = document.getElementById('groupSelectFilter');
+      const wEl = document.getElementById('weekSelectFilter');
+      if (tEl) tEl.value = 'all';
+      if (gEl) gEl.value = 'all';
+      if (wEl) wEl.value = 'all';
       render();
     }
 
@@ -789,7 +888,7 @@
     }
 
     /* --------------------------------------------------------------------------
-       4. Reset All Real Results (Matches, Standings & Top Scorers)
+       4. Reset & Admin Controls
        -------------------------------------------------------------------------- */
     function resetAllRealResults() {
       if (!isAdmin) {
@@ -797,10 +896,8 @@
         return;
       }
 
-      const confirmFirst = confirm("⚠️ คำเตือน: คุณกำลังจะล้างข้อมูลทั้งหมด!\n- สกอร์และผลการแข่งขันทุกแมตช์จะกลับเป็น 'ยังไม่เริ่ม'\n- ตารางคะแนนจะถูกคำนวณใหม่เป็น 0 ทั้งหมด\n- รายชื่อดาวซัลโวและจำนวนประตูทั้งหมดจะถูกลบ\n\nต้องการยืนยันหรือไม่?");
-      if (!confirmFirst) return;
+      if (!confirm("⚠️ คำเตือน: คุณกำลังจะล้างผลการแข่งขันและตารางคะแนนทั้งหมดเป็น 'ยังไม่เริ่ม' พร้อมลบรายชื่อดาวซัลโว?\\n\\nต้องการดำเนินการหรือไม่?")) return;
 
-      // 1. รีเซ็ตแมตช์การแข่งขัน
       tournamentMatches = tournamentMatches.map(m => ({
         ...m,
         scoreA: null,
@@ -808,40 +905,23 @@
         status: 'upcoming'
       }));
 
-      // 2. ล้างรายชื่อผู้ทำประตู
       topScorersList = [];
 
-      // 3. ล้าง Local Storage
       try {
         localStorage.removeItem(STORAGE_KEY_MATCHES);
         localStorage.removeItem(STORAGE_KEY_SCORERS);
-      } catch (e) {
-        console.warn("LocalStorage clear error:", e);
-      }
+      } catch (e) {}
 
-      // 4. ซิงค์ลง Firebase (ถ้ามีการเชื่อมต่อ)
-      if (typeof firebaseDB !== 'undefined' && firebaseDB) {
-        try {
-          firebaseDB.ref("matches").set(tournamentMatches);
-          firebaseDB.ref("scorers").set([]);
-        } catch (e) {
-          console.warn("Firebase reset error:", e);
-        }
-      }
-
-      alert("✅ รีเซ็ตข้อมูลผลการแข่งและรายชื่อดาวซัลโวทั้งหมดเรียบร้อยแล้ว!");
+      alert("✅ รีเซ็ตตารางคะแนนและผลการแข่งขันเรียบร้อยแล้ว!");
       render();
     }
 
-    /* --------------------------------------------------------------------------
-       5. Admin & Utilities
-       -------------------------------------------------------------------------- */
     function handleAdminLogin() {
       const input = document.getElementById('adminPasscodeInput');
       if (!input) return;
       if (input.value === 'LPHPP2027') {
         isAdmin = true;
-        alert("เข้าสู่ระบบ Admin สำเร็จ! คุณสามารถแก้ไขผลการแข่งและเข้าถึงเมนูรีเซ็ตได้");
+        alert("เข้าสู่ระบบ Admin สำเร็จ! คุณสามารถจัดการระบบได้ทันที");
         document.getElementById('adminResetContainer').style.display = 'block';
         input.value = '';
         render();
@@ -866,7 +946,7 @@
     }
 
     /* --------------------------------------------------------------------------
-       6. Render Pipeline
+       5. Render Pipeline
        -------------------------------------------------------------------------- */
     function populateDropdownOptions() {
       const teamSelect = document.getElementById('teamSelectFilter');
@@ -884,7 +964,7 @@
           let label = `Week ${w}`;
           if (w === 18) label += ' (QF - รอบ 8 ทีม)';
           if (w === 19) label += ' (SF - รอบรองชนะเลิศ)';
-          if (w === 20) label += ' (Final - รอบชิงชนะเลิศ)';
+          if (w === 20) label += ' (Final - เสาร์ 10 เม.ย. 27)';
           weeksHtml += `<option value="${w}">${label}</option>`;
         }
         weekSelect.innerHTML = weeksHtml;
@@ -914,13 +994,12 @@
           <div style="text-align: center; padding: 60px 20px; background: var(--bg-card); border-radius: var(--radius-md);">
             <i data-lucide="search-x" style="width: 48px; height: 48px; color: var(--text-muted); margin-bottom: 12px;"></i>
             <h3>ไม่พบข้อมูลแมตช์ที่ตรงกับเงื่อนไข</h3>
-            <p style="color: var(--text-muted); margin-top: 6px;">ลองเลือกเป็น "ทุกทีม" หรือกดล้างตัวกรอง</p>
+            <p style="color: var(--text-muted); margin-top: 6px;">ลองเปลี่ยนตัวกรองเป็น "ทุกทีม" หรือกดล้างตัวกรอง</p>
           </div>
         `;
         return;
       }
 
-      // จัดกลุ่มตามสัปดาห์
       const grouped = {};
       filtered.forEach(m => {
         if (!grouped[m.week]) grouped[m.week] = [];
@@ -956,7 +1035,7 @@
                 return `
                   <article class="match-card">
                     <div class="match-top">
-                      <span class="match-tag">#${m.matchNo} • ${m.group}</span>
+                      <span class="match-tag">#${m.matchNo} • สาย ${m.group}</span>
                       <span class="status-badge ${statusClass}">${statusText}</span>
                     </div>
                     <div class="match-main">
@@ -965,8 +1044,8 @@
                       <div class="team-name away">${m.teamB}</div>
                     </div>
                     <div class="match-bottom">
-                      <span><i data-lucide="clock" style="width: 14px; height: 14px; vertical-align: middle;"></i> ${m.timeStr}</span>
-                      <span><i data-lucide="map-pin" style="width: 14px; height: 14px; vertical-align: middle;"></i> ${m.venue || 'สนาม LPHPP'}</span>
+                      <span><i data-lucide="clock" style="width: 14px; height: 14px; vertical-align: middle;"></i> ${m.timeStr} น.</span>
+                      <span><i data-lucide="map-pin" style="width: 14px; height: 14px; vertical-align: middle;"></i> ${m.venue || 'สนามกีฬา LPHPP'}</span>
                     </div>
                   </article>
                 `;
@@ -980,53 +1059,65 @@
     }
 
     function renderStandingsView(container) {
-      container.innerHTML = `
-        <div class="table-container">
-          <table class="custom-table">
-            <thead>
-              <tr>
-                <th>อันดับ</th>
-                <th style="text-align: left;">ทีม</th>
-                <th>แข่ง</th>
-                <th>ชนะ</th>
-                <th>เสมอ</th>
-                <th>แพ้</th>
-                <th>ได้</th>
-                <th>เสีย</th>
-                <th>ต่าง</th>
-                <th>แต้ม</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>1</td>
-                <td style="text-align: left; font-weight: 600;">SIMPLE MAN UNITED</td>
-                <td>1</td><td>1</td><td>0</td><td>0</td><td>14</td><td>0</td><td>+14</td>
-                <td style="font-weight: 700; color: #34d399;">3</td>
-              </tr>
-              <tr>
-                <td>2</td>
-                <td style="text-align: left; font-weight: 600;">บักหล้าครับ</td>
-                <td>1</td><td>1</td><td>0</td><td>0</td><td>5</td><td>0</td><td>+5</td>
-                <td style="font-weight: 700; color: #34d399;">3</td>
-              </tr>
-              <tr>
-                <td>3</td>
-                <td style="text-align: left; font-weight: 600;">RT PPSC United</td>
-                <td>1</td><td>1</td><td>0</td><td>0</td><td>3</td><td>0</td><td>+3</td>
-                <td style="font-weight: 700; color: #34d399;">3</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      `;
+      const standings = calculateStandings();
+      let html = '';
+
+      Object.entries(standings).forEach(([groupName, rows]) => {
+        html += `
+          <div class="standings-group-block">
+            <div class="group-header-banner">
+              <i data-lucide="shield" style="width: 20px; height: 20px; color: var(--accent-blue);"></i>
+              <span>ตารางคะแนน ${groupName}</span>
+            </div>
+            <div class="table-container">
+              <table class="custom-table">
+                <thead>
+                  <tr>
+                    <th style="width: 60px;">อันดับ</th>
+                    <th style="text-align: left;">ทีม</th>
+                    <th>แข่ง</th>
+                    <th>ชนะ</th>
+                    <th>เสมอ</th>
+                    <th>แพ้</th>
+                    <th>ได้</th>
+                    <th>เสีย</th>
+                    <th>+/-</th>
+                    <th>แต้ม</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rows.map((r, idx) => `
+                    <tr>
+                      <td style="font-weight: 700; color: ${idx === 0 ? 'var(--accent-gold)' : (idx === 1 ? '#60a5fa' : 'inherit')}">${idx + 1}</td>
+                      <td style="text-align: left; font-weight: 600;">
+                        ${r.team}
+                        ${r.liveMatch ? `<span class="live-score-indicator">(${r.liveMatch})</span>` : ''}
+                      </td>
+                      <td>${r.played}</td>
+                      <td>${r.won}</td>
+                      <td>${r.drawn}</td>
+                      <td>${r.lost}</td>
+                      <td>${r.gf}</td>
+                      <td>${r.ga}</td>
+                      <td style="color: ${r.gd > 0 ? '#34d399' : (r.gd < 0 ? '#f87171' : 'inherit')}">${r.gd > 0 ? '+' + r.gd : r.gd}</td>
+                      <td style="font-weight: 800; font-size: 1.1rem; color: #34d399;">${r.points}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
     }
 
     function renderScorersView(container) {
       container.innerHTML = `
         <div class="table-container" style="padding: 24px; text-align: center;">
           <h3 style="margin-bottom: 8px;">🔥 ตารางอันดับผู้ทำประตูสูงสุด (Top Scorers)</h3>
-          <p style="color: var(--text-muted); font-size: 0.95rem;">ระบบเรียงอันดับอัตโนมัติตามจำนวนประตู</p>
+          <p style="color: var(--text-muted); font-size: 0.95rem;">ระบบจัดอันดับอัตโนมัติเมื่อมีการอัปเดตผลการแข่งขัน</p>
           <div style="margin-top: 20px;">
             <table class="custom-table">
               <thead>
@@ -1050,7 +1141,7 @@
     }
 
     /* --------------------------------------------------------------------------
-       7. Initial Boot
+       6. Initial Boot
        -------------------------------------------------------------------------- */
     window.addEventListener('DOMContentLoaded', () => {
       populateDropdownOptions();
