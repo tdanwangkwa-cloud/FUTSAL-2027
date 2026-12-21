@@ -826,27 +826,36 @@
       });
 
       // 1. ดักฟังผลการแข่งขัน (Matches)
-      firebaseDB.ref("matches").on("value", (snapshot) => {
-        const cloudMatches = snapshot.val();
-        if (Array.isArray(cloudMatches) && cloudMatches.length > 0) {
-          console.log("📥 ได้รับข้อมูลแมตช์ล่าสุดจาก Cloud Realtime");
-          // Smart Merge: นำผลสกอร์และสถานะมาประกบกับข้อมูลแมตช์หลัก
-          tournamentMatches = tournamentMatches.map(m => {
-            const found = cloudMatches.find(c => c && (c.id === m.id || c.matchNo === m.matchNo));
-            return found ? { ...m, scoreA: found.scoreA, scoreB: found.scoreB, status: found.status } : m;
-          });
+       // -------------------------------------------------------------
+    // ส่วนดักฟังการเปลี่ยนแปลงผลการแข่งขันแบบเรียลไทม์ (Match Listener)
+    // -------------------------------------------------------------
+    const matchesRef = firebaseDB.ref("match_results");
+    matchesRef.on("value", (snapshot) => {
+      const data = snapshot.val();
+      if (!data) return;
 
-          try {
-            localStorage.setItem(STORAGE_KEY_MATCHES, JSON.stringify(tournamentMatches));
-          } catch (e) {}
+      console.log("📥 ได้รับอัปเดตผลการแข่งขันล่าสุดจาก Cloud Realtime");
 
-          render();
+      // ผสานข้อมูลสกอร์และสถานะลงใน tournamentMatches
+      Object.keys(data).forEach(matchId => {
+        const result = data[matchId];
+        if (!result) return;
+
+        const targetId = parseInt(matchId, 10) || matchId;
+        const match = tournamentMatches.find(m => m.id === targetId || m.item === targetId);
+        
+        if (match) {
+          match.scoreA = (result.scoreA !== undefined) ? result.scoreA : match.scoreA;
+          match.scoreB = (result.scoreB !== undefined) ? result.scoreB : match.scoreB;
+          match.status = result.status || match.status;
         }
-      }, (error) => {
-        console.error("❌ Cloud match sync error:", error);
-        updateSyncStatusBadge(false);
       });
 
+      // อัปเดตตารางแข่งขันและตารางคะแนนบนหน้าจอทันทีทุกอุปกรณ์
+      render();
+    }, (error) => {
+      console.error("Match results listener error:", error);
+    });
       // 2. ดักฟังรายชื่อผู้ทำประตูสูงสุด (Top Scorers)
       firebaseDB.ref("scorers").on("value", (snapshot) => {
         const cloudScorers = snapshot.val();
@@ -1193,47 +1202,63 @@
     /* --------------------------------------------------------------------------
        4. Match Result Updates & Top Scorers Admin Logic
        -------------------------------------------------------------------------- */
- function saveMatchResult(matchId) {
-      if (!isAdmin) return;
-      const scoreAInput = document.getElementById(`scoreA_${matchId}`);
-      const scoreBInput = document.getElementById(`scoreB_${matchId}`);
-      const statusSelect = document.getElementById(`status_${matchId}`);
+// ฟังก์ชันบันทึกผลการแข่งขันสำหรับ Admin (บันทึกทั้ง Local และส่งขึ้น Firebase ทันที)
+function saveMatchResult(matchId) {
+  const scoreAInput = document.getElementById(`scoreA_${matchId}`);
+  const scoreBInput = document.getElementById(`scoreB_${matchId}`);
+  const statusSelect = document.getElementById(`status_${matchId}`);
 
-      if (!statusSelect) return;
+  if (!scoreAInput || !scoreBInput || !statusSelect) {
+    console.error("ไม่พบฟิลด์กรอกข้อมูลของแมตช์ ID:", matchId);
+    return;
+  }
 
-      const newStatus = statusSelect.value;
-      const rawA = scoreAInput ? scoreAInput.value.trim() : '';
-      const rawB = scoreBInput ? scoreBInput.value.trim() : '';
+  const scoreAVal = scoreAInput.value.trim();
+  const scoreBVal = scoreBInput.value.trim();
+  const statusVal = statusSelect.value;
 
-      const matchIdx = tournamentMatches.findIndex(m => m.id === matchId);
-      if (matchIdx !== -1) {
-        tournamentMatches[matchIdx].status = newStatus;
-        tournamentMatches[matchIdx].scoreA = (rawA !== '' && !isNaN(rawA)) ? Number(rawA) : null;
-        tournamentMatches[matchIdx].scoreB = (rawB !== '' && !isNaN(rawB)) ? Number(rawB) : null;
+  // ค้นหาแมตช์ในอาร์เรย์ข้อมูลหลัก
+  const matchIndex = tournamentMatches.findIndex(m => m.id === matchId || m.item === matchId);
+  if (matchIndex === -1) return;
 
-        // บันทึกลง Local Storage ของเครื่องนี้
-        try {
-          localStorage.setItem(STORAGE_KEY_MATCHES, JSON.stringify(tournamentMatches));
-        } catch (e) {}
+  // เตรียมข้อมูลผลสกอร์
+  const updatedData = {
+    scoreA: scoreAVal !== '' ? parseInt(scoreAVal, 10) : null,
+    scoreB: scoreBVal !== '' ? parseInt(scoreBVal, 10) : null,
+    status: statusVal,
+    updatedAt: new Date().toISOString()
+  };
 
-        // ส่งข้อมูลขึ้น Firebase Realtime Database ทันที
-        if (firebaseDB) {
-          firebaseDB.ref("matches").set(tournamentMatches)
-            .then(() => {
-              console.log(`✅ ส่งข้อมูลแมตช์ #${tournamentMatches[matchIdx].matchNo} ขึ้น Cloud สำเร็จ`);
-              alert(`✅ อัปเดตผลแมตช์ที่ #${tournamentMatches[matchIdx].matchNo} เรียบร้อยแล้ว (ซิงค์ทุกอุปกรณ์)`);
-            })
-            .catch(err => {
-              console.error("❌ บันทึกขึ้น Firebase ไม่สำเร็จ (ติด Permission หรือ Rules):", err);
-              alert("⚠️ บันทึกลงเครื่องแล้ว แต่ส่งขึ้นคลาวด์ไม่สำเร็จ: " + err.message);
-            });
-        } else {
-          alert(`✅ บันทึกลงเครื่องเรียบร้อย (ไม่ได้เชื่อมต่อ Cloud)`);
-        }
+  // 1. อัปเดตข้อมูลในเครื่องปัจจุบันทันที
+  tournamentMatches[matchIndex].scoreA = updatedData.scoreA;
+  tournamentMatches[matchIndex].scoreB = updatedData.scoreB;
+  tournamentMatches[matchIndex].status = updatedData.status;
 
-        render();
-      }
-    }
+  // บันทึกลง Local Storage กันเหนียว
+  try {
+    localStorage.setItem("LPHPP_MATCHES_CACHE", JSON.stringify(tournamentMatches));
+  } catch (e) {
+    console.warn("LocalStorage error:", e);
+  }
+
+  // วาดหน้าจอเครื่องตัวเองใหม่ทันที
+  render();
+
+  // 2. ส่งข้อมูลขึ้น Firebase Realtime Database (จุดสำคัญที่ทำให้เครื่องอื่นอัปเดตตาม!)
+  if (typeof firebaseDB !== 'undefined' && firebaseDB) {
+    // บันทึกเจาะจงรายแมตช์ที่พาธ match_results/{matchId}
+    firebaseDB.ref(`match_results/${matchId}`).set(updatedData)
+      .then(() => {
+        console.log(`📡 ซิงค์ผลแมตช์ #${matchId} ขึ้น Cloud สำเร็จ:`, updatedData);
+      })
+      .catch(err => {
+        console.error("Firebase match sync error:", err);
+        alert("เกิดข้อผิดพลาดในการซิงค์ขึ้น Cloud: " + err.message);
+      });
+  } else {
+    console.warn("Firebase ยังไม่ได้เชื่อมต่อ ไม่สามารถซิงค์ไปยังเครื่องอื่นได้");
+  }
+}
 
     function addScorerRecord(e) {
       if (e) e.preventDefault();
@@ -1573,7 +1598,7 @@
                           <option value="finished" ${m.status === 'finished' ? 'selected' : ''}>จบการแข่งขัน</option>
                           <option value="postponed" ${m.status === 'postponed' ? 'selected' : ''}>เลื่อนการแข่งขัน</option>
                         </select>
-                        <button class="btn btn-login" style="padding: 4px 10px; font-size: 0.8rem;" onclick="saveMatchResult(${m.id})">
+                        <button class="btn-save-score" style="padding: 4px 10px; font-size: 0.8rem;" onclick="saveMatchResult(${match.id || match.item})">
                           บันทึก
                         </button>
                       </div>
