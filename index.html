@@ -13,7 +13,8 @@
  <!-- Firebase App & Realtime Database SDK (Compat v9) -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-
+<!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
   <style>
     /* ==========================================================================
        CSS Variables & Global Reset
@@ -1386,7 +1387,13 @@
       const icon = document.getElementById('themeIcon');
       if (icon) {
         icon.setAttribute('data-lucide', isLightMode ? 'moon' : 'sun');
-        lucide.createIcons();
+        if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+  try {
+    lucide.createIcons();
+  } catch (e) {
+    console.warn("Lucide icons warning:", e);
+  }
+}
       }
     }
 
@@ -1712,10 +1719,21 @@
        6. Initial Boot
        -------------------------------------------------------------------------- */
    window.addEventListener('DOMContentLoaded', () => {
-      populateDropdownOptions();
-      render();
-      initRealtimeSync(); // เปิดการซิงค์แบบเรียลไทม์ทันทีที่หน้าเว็บพร้อม
-    });
+  // 1. เตรียมตัวเลือกใน Dropdown
+  if (typeof populateDropdownOptions === 'function') {
+    try { populateDropdownOptions(); } catch (e) { console.warn(e); }
+  }
+
+  // 2. วาดหน้าจอเริ่มต้น
+  if (typeof render === 'function') {
+    try { render(); } catch (e) { console.error("Render error:", e); }
+  }
+
+  // 3. เริ่มระบบซิงค์ Realtime (ทำงานแน่นอนแม้ Render จะมีข้อผิดพลาดเล็กน้อย)
+  if (typeof initRealtimeSync === 'function') {
+    initRealtimeSync();
+  }
+});
   </script>
 </body>
 </html>
