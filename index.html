@@ -1332,37 +1332,63 @@ function saveMatchResult(matchId) {
       render();
     }
 
-    function resetAllRealResults() {
-      if (!isAdmin) {
-        alert("กรุณาเข้าสู่ระบบด้วย Passcode ก่อนทำรายการ");
-        return;
-      }
+    // ฟังก์ชันรีเซ็ตผลการแข่งขัน ตารางคะแนน และดาวซัลโวทั้งหมด
+function resetAllRealResults() {
+  // 1. ตรวจสอบสิทธิ์ Admin
+  if (typeof isAdmin !== 'undefined' && !isAdmin) {
+    alert("กรุณาเข้าสู่ระบบโหมดผู้ดูแลระบบ (Admin) ก่อนทำรายการ");
+    return;
+  }
 
-      if (!confirm("⚠️ คำเตือน: คุณกำลังจะล้างผลการแข่งขันและตารางคะแนนทั้งหมดเป็น 'ยังไม่เริ่ม' พร้อมลบรายชื่อดาวซัลโวทั้งหมดในทุกอุปกรณ์?\n\nต้องการดำเนินการหรือไม่?")) return;
+  // 2. กล่องยืนยันเพื่อความปลอดภัย
+  const confirmFirst = confirm("⚠️ คำเตือน: คุณต้องการล้างผลการแข่งขัน คะแนน และรายชื่อผู้ทำประตูสูงสุดทั้งหมดใช่หรือไม่?\n(ข้อมูลจะถูกรีเซ็ตกลับเป็นค่าเริ่มต้น)");
+  if (!confirmFirst) return;
 
-      tournamentMatches = tournamentMatches.map(m => ({
-        ...m,
-        scoreA: null,
-        scoreB: null,
-        status: 'upcoming'
-      }));
+  const confirmSecond = confirm("กรุณายืนยันอีกครั้ง: การกระทำนี้จะล้างข้อมูลทั้งบนเครื่องนี้และบนระบบ Cloud Realtime ทันที!");
+  if (!confirmSecond) return;
 
-      topScorersList = [];
-
-      try {
-        localStorage.removeItem(STORAGE_KEY_MATCHES);
-        localStorage.removeItem(STORAGE_KEY_SCORERS);
-      } catch (e) {}
-
-      // ล้างข้อมูลบน Firebase ทันที
-      if (firebaseDB) {
-        firebaseDB.ref("matches").set(tournamentMatches);
-        firebaseDB.ref("scorers").set([]);
-      }
-
-      alert("✅ รีเซ็ตตารางคะแนน ผลการแข่งขัน และดาวซัลโวเรียบร้อยแล้วทุกอุปกรณ์!");
-      render();
+  try {
+    // 3. รีเซ็ตข้อมูลแมตช์ในหน่วยความจำ (In-Memory)
+    if (typeof tournamentMatches !== 'undefined' && Array.isArray(tournamentMatches)) {
+      tournamentMatches.forEach(m => {
+        m.scoreA = null;
+        m.scoreB = null;
+        m.status = 'upcoming';
+      });
     }
+
+    // 4. รีเซ็ตรายชื่อผู้ทำประตูสูงสุดในหน่วยความจำ
+    if (typeof topScorersList !== 'undefined') {
+      topScorersList = [];
+    }
+
+    // 5. ล้าง Cache ใน LocalStorage
+    localStorage.removeItem("LPHPP_MATCHES_CACHE");
+    localStorage.removeItem("LPHPP_SCORERS_CACHE");
+    localStorage.removeItem("SCORERS_STORAGE_KEY");
+
+    // 6. ล้างข้อมูลบน Firebase Realtime Database
+    if (typeof firebaseDB !== 'undefined' && firebaseDB) {
+      // ลบผลสกอร์ทุกแมตช์บน Cloud
+      firebaseDB.ref("match_results").remove()
+        .then(() => console.log("Cloud match_results cleared"))
+        .catch(err => console.warn("Cloud match reset error:", err));
+
+      // ลบรายชื่อดาวซัลโวบน Cloud
+      firebaseDB.ref("scorers").remove()
+        .then(() => console.log("Cloud scorers cleared"))
+        .catch(err => console.warn("Cloud scorers reset error:", err));
+    }
+
+    // 7. สั่งวาดหน้าจอใหม่ทันที
+    render();
+
+    alert("✅ รีเซ็ตผลการแข่งขันและรายชื่อผู้ทำประตูสูงสุดทั้งหมดเรียบร้อยแล้ว");
+  } catch (error) {
+    console.error("Reset error:", error);
+    alert("เกิดข้อผิดพลาดขณะรีเซ็ต: " + error.message);
+  }
+}
 
     function handleAdminLogin() {
       const input = document.getElementById('adminPasscodeInput');
@@ -1581,28 +1607,33 @@ function saveMatchResult(matchId) {
 })()}
                       <div class="team-name away">${m.teamB}</div>
                     </div>
-                    <div class="match-bottom">
-                      <span><i data-lucide="clock" style="width: 14px; height: 14px; vertical-align: middle;"></i> ${m.timeStr} น.</span>
-                      <span><i data-lucide="map-pin" style="width: 14px; height: 14px; vertical-align: middle;"></i> ${m.venue || 'สนามกีฬา LPHPP'}</span>
-                    </div>
+                   <!-- ข้อมูลวันเวลาและสถานที่เดิม -->
+        <div class="match-footer">
+          <span><i data-lucide="clock"></i> ${match.time || ''} น.</span>
+          <span><i data-lucide="map-pin"></i> ${match.venue || 'สนามกีฬา LPHPP'}</span>
+        </div>
 
-                    ${isAdmin ? `
-                      <div class="admin-edit-bar">
-                        <span style="font-weight: 700; color: var(--accent-gold);">แก้ไขผล:</span>
-                        <input type="number" id="scoreA_${m.id}" class="score-input" placeholder="0" value="${m.scoreA !== null ? m.scoreA : ''}" />
-                        <span>:</span>
-                        <input type="number" id="scoreB_${m.id}" class="score-input" placeholder="0" value="${m.scoreB !== null ? m.scoreB : ''}" />
-                        <select id="status_${m.id}" class="status-select">
-                          <option value="upcoming" ${m.status === 'upcoming' ? 'selected' : ''}>ยังไม่เริ่ม</option>
-                          <option value="live" ${m.status === 'live' ? 'selected' : ''}>กำลังแข่ง (Live)</option>
-                          <option value="finished" ${m.status === 'finished' ? 'selected' : ''}>จบการแข่งขัน</option>
-                          <option value="postponed" ${m.status === 'postponed' ? 'selected' : ''}>เลื่อนการแข่งขัน</option>
-                        </select>
-                        <button class="btn-save-score" style="padding: 4px 10px; font-size: 0.8rem;" onclick="saveMatchResult(${match.id || match.item})">
-                          บันทึก
-                        </button>
-                      </div>
-                    ` : ''}
+        <!-- 👇 นำโค้ดส่วนนี้ไปวางต่อท้าย เพื่อแสดงกล่องแก้ไขเมื่อเป็น Admin 👇 -->
+        ${(typeof isAdmin !== 'undefined' && isAdmin) ? `
+          <div class="admin-edit-row" style="margin-top: 12px; padding-top: 10px; border-top: 1px dashed rgba(255,255,255,0.15); display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span style="font-size: 12px; color: #fbbf24; font-weight: 600;">แก้ไขผล:</span>
+            <input type="number" id="scoreA_${match.id || match.item}" value="${match.scoreA !== null && match.scoreA !== undefined ? match.scoreA : ''}" placeholder="0" style="width: 48px; padding: 4px 6px; text-align: center; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.2); border-radius: 4px; color: #fff; font-weight: bold;">
+            <span style="color: #94a3b8;">:</span>
+            <input type="number" id="scoreB_${match.id || match.item}" value="${match.scoreB !== null && match.scoreB !== undefined ? match.scoreB : ''}" placeholder="0" style="width: 48px; padding: 4px 6px; text-align: center; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.2); border-radius: 4px; color: #fff; font-weight: bold;">
+            
+            <select id="status_${match.id || match.item}" style="padding: 4px 8px; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.2); border-radius: 4px; color: #fff; font-size: 12px;">
+              <option value="upcoming" ${match.status === 'upcoming' ? 'selected' : ''}>ยังไม่เริ่ม</option>
+              <option value="live" ${match.status === 'live' ? 'selected' : ''}>กำลังแข่ง</option>
+              <option value="finished" ${match.status === 'finished' ? 'selected' : ''}>จบการแข่งขัน</option>
+              <option value="postponed" ${match.status === 'postponed' ? 'selected' : ''}>เลื่อนการแข่งขัน</option>
+            </select>
+
+            <button type="button" class="btn-save-score" onclick="saveMatchResult(${match.id || match.item})" style="background: #2563eb; color: #fff; border: none; border-radius: 4px; padding: 4px 12px; font-size: 12px; font-weight: bold; cursor: pointer;">
+              บันทึก
+            </button>
+          </div>
+        ` : ''}
+      </div> <!-- ปิดการ์ดแมตช์ -->
                   </article>
                 `;
               }).join('')}
