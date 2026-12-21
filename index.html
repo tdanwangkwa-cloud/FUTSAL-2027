@@ -1394,7 +1394,7 @@ function addScorerRecord(e) {
   if (typeof render === 'function') {
     render();
   }
-} // ปิดฟังก์ชัน addScorerRecord ตรงนี้อย่างถูกต้อง
+} // ปิดฟังก์ชัน addScorerRecord ตรงนี้อย่างสมบูรณ์
 
 /* ========================================================
    2. ฟังก์ชันแสดงตารางผู้ทำประตูสูงสุด (คะแนนเท่ากัน = อันดับเดียวกัน)
@@ -1494,20 +1494,6 @@ function renderTopScorersTable() {
     </div>
   `;
 }
-
-      try {
-        localStorage.setItem(STORAGE_KEY_SCORERS, JSON.stringify(topScorersList));
-      } catch (e) {}
-
-      // ส่งข้อมูลรายชื่อดาวซัลโวขึ้น Firebase
-      if (firebaseDB) {
-        firebaseDB.ref("scorers").set(topScorersList).catch(err => console.warn("Firebase scorers set error:", err));
-      }
-
-      nameEl.value = '';
-      goalsEl.value = '';
-      alert("✅ บันทึกรายชื่อผู้ทำประตูเรียบร้อยแล้ว (ซิงค์ทุกอุปกรณ์)");
-      render();
 
     function removeScorerRecord(id) {
       if (!isAdmin) return;
