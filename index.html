@@ -415,12 +415,12 @@
   padding: 10px 0;
 }
 
-/* ⭐ ขยายขนาดชื่อทีมขึ้นอีก 1 เท่า (จาก ~0.95rem เป็น 1.85rem) ⭐ */
+/* ⭐ ปรับขนาดชื่อทีมเหลือ 0.8 เท่า (จาก 1.85rem เป็น 1.48rem) ⭐ */
 .team-name {
   flex: 1;
   font-weight: 700 !important;
-  font-size: 1.85rem !important; /* ขยายขนาดตัวอักษรใหญ่ขึ้น 1 เท่า */
-  line-height: 1.25 !important;
+  font-size: 1.48rem !important; /* ลดลงเหลือ 0.8 เท่าของขนาดที่ขยายไว้ */
+  line-height: 1.3 !important;
   color: #ffffff !important;
   word-break: break-word;
   letter-spacing: -0.01em;
@@ -429,11 +429,11 @@
 .team-name.home { text-align: left; }
 .team-name.away { text-align: right; }
 
-/* กล่องแสดงสกอร์และ VS ปรับให้สมดุลกับชื่อทีมที่ใหญ่ขึ้น */
+/* กล่องแสดงสกอร์และ VS */
 .match-score-box {
-  min-width: 84px;
+  min-width: 78px;
   text-align: center;
-  padding: 6px 14px;
+  padding: 6px 12px;
   background: #0b1120;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 10px;
@@ -442,14 +442,14 @@
 
 .score-display {
   font-weight: 800;
-  font-size: 1.6rem;
+  font-size: 1.45rem;
   color: #f87171;
   letter-spacing: 0.05em;
 }
 
 .vs-label {
   font-weight: 700;
-  font-size: 1.15rem;
+  font-size: 1.1rem;
   color: #64748b;
 }
 
@@ -545,7 +545,7 @@
     grid-template-columns: 1fr !important;
   }
   .team-name {
-    font-size: 1.45rem !important; /* ปรับขนาดให้เหมาะกับจอมือถือ */
+    font-size: 1.2rem !important; /* ปรับขนาดสำหรับจอมือถือ */
   }
 }
     /* Admin Editor Controls inside Card */
