@@ -1516,7 +1516,41 @@
                     </div>
                     <div class="match-main">
                       <div class="team-name home">${m.teamA}</div>
-                      <div class="score-box ${isLive ? 'live' : ''} ${isPostponed ? 'postponed' : ''}">${scoreText}</div>
+                      ${(() => {
+  // ตรวจสอบค่าสกอร์ที่มีอยู่จริง รองรับทั้ง scoreA/scoreB หรือ homeScore/awayScore
+  const sA = (match.scoreA !== undefined && match.scoreA !== null && match.scoreA !== '') 
+              ? match.scoreA 
+              : (match.homeScore !== undefined && match.homeScore !== null ? match.homeScore : null);
+  const sB = (match.scoreB !== undefined && match.scoreB !== null && match.scoreB !== '') 
+              ? match.scoreB 
+              : (match.awayScore !== undefined && match.awayScore !== null ? match.awayScore : null);
+
+  // 1. กรณีแมตช์ถูกเลื่อนการแข่งขัน
+  if (match.status === 'เลื่อนการแข่งขัน' || match.status === 'postponed') {
+    return `
+      <div class="match-score-badge postponed" style="background: rgba(245, 158, 11, 0.15); border: 1px solid #f59e0b; color: #fbbf24; padding: 6px 16px; border-radius: 8px; font-weight: 700; font-size: 15px; letter-spacing: 0.5px;">
+        เลื่อนแข่ง
+      </div>
+    `;
+  }
+
+  // 2. กรณีแมตช์กำลังแข่ง (Live) หรือ จบการแข่งขันแล้ว (Finished) และมีผลสกอร์
+  if (sA !== null && sB !== null && (match.status === 'กำลังแข่ง' || match.status === 'จบการแข่งขัน' || match.status === 'live' || match.status === 'finished')) {
+    const isLive = match.status === 'กำลังแข่ง' || match.status === 'live';
+    return `
+      <div class="match-score-badge ${isLive ? 'live-score' : 'final-score'}" style="background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; color: #f87171; padding: 6px 18px; border-radius: 8px; font-weight: 800; font-size: 18px; letter-spacing: 2px;">
+        ${sA} - ${sB}
+      </div>
+    `;
+  }
+
+  // 3. กรณีแมตช์ยังไม่เริ่ม (Upcoming) ให้แสดงป้าย VS สวยงาม
+  return `
+    <div class="match-score-badge upcoming" style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.15); color: var(--text-muted, #94a3b8); padding: 4px 16px; border-radius: 8px; font-weight: 700; font-size: 14px; letter-spacing: 1px;">
+      VS
+    </div>
+  `;
+})()}
                       <div class="team-name away">${m.teamB}</div>
                     </div>
                     <div class="match-bottom">
