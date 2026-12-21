@@ -366,10 +366,10 @@
   background: #111a2e !important; /* สีพื้นหลังน้ำเงินเข้มชัดเจน */
   border: 1px solid rgba(255, 255, 255, 0.12) !important; /* เส้นขอบคมชัด */
   border-radius: 12px !important;
-  padding: 16px !important;
+  padding: 18px 20px !important;
   display: flex !important;
   flex-direction: column !important;
-  gap: 12px !important;
+  gap: 14px !important;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
   transition: transform 0.15s ease, border-color 0.15s ease;
   box-sizing: border-box;
@@ -384,20 +384,20 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 0.85rem;
-  padding-bottom: 8px;
+  font-size: 0.95rem;
+  padding-bottom: 10px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .match-badge {
   color: #94a3b8;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .status-badge {
-  padding: 4px 10px;
+  padding: 4px 12px;
   border-radius: 20px;
-  font-size: 0.75rem;
+  font-size: 0.85rem;
   font-weight: 600;
 }
 
@@ -411,40 +411,52 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
-  padding: 6px 0;
+  gap: 16px;
+  padding: 10px 0;
 }
 
+/* ⭐ ขยายขนาดชื่อทีมขึ้นอีก 1 เท่า (จาก ~0.95rem เป็น 1.85rem) ⭐ */
 .team-name {
   flex: 1;
-  font-weight: 600;
-  font-size: 0.95rem;
-  color: #f8fafc;
+  font-weight: 700 !important;
+  font-size: 1.85rem !important; /* ขยายขนาดตัวอักษรใหญ่ขึ้น 1 เท่า */
+  line-height: 1.25 !important;
+  color: #ffffff !important;
   word-break: break-word;
+  letter-spacing: -0.01em;
 }
 
 .team-name.home { text-align: left; }
 .team-name.away { text-align: right; }
 
+/* กล่องแสดงสกอร์และ VS ปรับให้สมดุลกับชื่อทีมที่ใหญ่ขึ้น */
 .match-score-box {
-  min-width: 68px;
+  min-width: 84px;
   text-align: center;
-  padding: 4px 10px;
+  padding: 6px 14px;
   background: #0b1120;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  flex-shrink: 0;
 }
 
 .score-display {
-  font-weight: 700;
-  font-size: 1.1rem;
+  font-weight: 800;
+  font-size: 1.6rem;
   color: #f87171;
+  letter-spacing: 0.05em;
 }
 
 .vs-label {
-  font-weight: 600;
-  font-size: 0.85rem;
+  font-weight: 700;
+  font-size: 1.15rem;
   color: #64748b;
+}
+
+.postponed-label {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #fdba74;
 }
 
 /* ส่วนแสดงวันเวลาและสถานที่ */
@@ -452,15 +464,15 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 0.8rem;
-  color: #64748b;
-  padding-top: 4px;
+  font-size: 0.95rem;
+  color: #94a3b8;
+  padding-top: 6px;
 }
 
 .match-footer-info span {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
 }
 
 /* แถบแอดมินแก้ไขผล */
@@ -468,28 +480,28 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding-top: 10px;
-  margin-top: 4px;
+  padding-top: 12px;
+  margin-top: 6px;
   border-top: 1px dashed rgba(255, 255, 255, 0.15);
   flex-wrap: wrap;
 }
 
 .admin-label {
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   color: #fbbf24;
   font-weight: 600;
 }
 
 .admin-score-input {
-  width: 48px;
-  height: 32px;
+  width: 52px;
+  height: 34px;
   background: #1e293b;
   border: 1px solid #475569;
   border-radius: 6px;
   color: #ffffff;
   text-align: center;
-  font-weight: 600;
-  font-size: 0.95rem;
+  font-weight: 700;
+  font-size: 1.05rem;
 }
 
 .admin-score-input:focus {
@@ -498,23 +510,23 @@
 }
 
 .admin-status-select {
-  height: 32px;
+  height: 34px;
   background: #1e293b;
   border: 1px solid #475569;
   border-radius: 6px;
   color: #ffffff;
-  font-size: 0.8rem;
-  padding: 0 6px;
+  font-size: 0.85rem;
+  padding: 0 8px;
 }
 
 .btn-save-match {
-  height: 32px;
-  padding: 0 14px;
+  height: 34px;
+  padding: 0 16px;
   background: #2563eb;
   color: #ffffff;
   border: none;
   border-radius: 6px;
-  font-size: 0.85rem;
+  font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
   transition: background 0.15s ease;
@@ -531,6 +543,9 @@
 @media (max-width: 900px) {
   .matches-grid {
     grid-template-columns: 1fr !important;
+  }
+  .team-name {
+    font-size: 1.45rem !important; /* ปรับขนาดให้เหมาะกับจอมือถือ */
   }
 }
     /* Admin Editor Controls inside Card */
