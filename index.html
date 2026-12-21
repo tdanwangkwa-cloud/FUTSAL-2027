@@ -1533,10 +1533,11 @@ function resetAllRealResults() {
               <div class="week-subtitle">${first.dateStr || ''} (${matches.length} คู่)</div>
             </div>
             <div class="matches-grid">
-             ${matchesInWeek.map(match => {
+             ${matches.map(m => {
                 const isFin = m.status === 'finished';
                 const isLive = m.status === 'live';
                 const isPostponed = m.status === 'postponed';
+                const match = m; // ประกาศเผื่อไว้ให้โค้ดด้านล่างที่เรียก match. สามารถใช้งานได้ด้วย
 
                 let statusClass = 'upcoming';
                 let statusText = 'ยังไม่เริ่ม';
