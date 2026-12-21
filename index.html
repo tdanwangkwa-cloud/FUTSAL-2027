@@ -31,6 +31,7 @@
       --accent-blue: #2563eb;
       --accent-gold: #f59e0b;
       --accent-green: #10b981;
+      --accent-orange: #f97316;
       --font-main: 'Kanit', 'Inter', sans-serif;
       --radius-sm: 8px;
       --radius-md: 12px;
@@ -437,6 +438,12 @@
       color: #cbd5e1;
     }
 
+    .status-badge.postponed {
+      background: rgba(249, 115, 22, 0.2);
+      color: #fb923c;
+      border: 1px solid var(--accent-orange);
+    }
+
     @keyframes pulse {
       0%, 100% { opacity: 1; }
       50% { opacity: 0.6; }
@@ -475,6 +482,14 @@
       border-color: var(--accent-red);
     }
 
+    .score-box.postponed {
+      color: #fb923c;
+      border-color: var(--accent-orange);
+      font-size: 0.95rem;
+      letter-spacing: 0;
+      padding: 8px 12px;
+    }
+
     .match-bottom {
       display: flex;
       justify-content: space-between;
@@ -483,6 +498,48 @@
       color: var(--text-muted);
       border-top: 1px solid rgba(255, 255, 255, 0.05);
       padding-top: 10px;
+    }
+
+    /* Admin Editor Controls inside Card */
+    .admin-edit-bar {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.15);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      background: rgba(0, 0, 0, 0.2);
+      padding: 8px;
+      border-radius: var(--radius-sm);
+    }
+
+    .score-input {
+      width: 50px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      text-align: center;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 4px;
+      border-radius: 4px;
+      outline: none;
+    }
+
+    .score-input:focus {
+      border-color: var(--border-focus);
+    }
+
+    .status-select {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 4px 8px;
+      font-size: 0.85rem;
+      border-radius: 4px;
+      outline: none;
     }
 
     /* Standings Table */
@@ -543,6 +600,47 @@
       animation: pulse 1.5s infinite;
     }
 
+    /* Top Scorers Form */
+    .scorer-form {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)) auto;
+      gap: 12px;
+      align-items: flex-end;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: left;
+    }
+
+    .form-group label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .form-input {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-family: var(--font-main);
+      outline: none;
+    }
+
+    .form-input:focus {
+      border-color: var(--border-focus);
+    }
+
     @media (max-width: 1024px) {
       .dashboard-layout {
         grid-template-columns: 1fr;
@@ -576,7 +674,7 @@
       </div>
 
       <div class="header-actions">
-        <div id="adminControlsArea" style="display: inline-flex; gap: 8px;">
+        <div id="adminControlsArea" style="display: inline-flex; gap: 8px; align-items: center;">
           <input type="password" id="adminPasscodeInput" class="passcode-input" placeholder="Passcode" />
           <button class="btn btn-login" onclick="handleAdminLogin()">
             <i data-lucide="lock" style="width: 16px; height: 16px;"></i> Login
@@ -668,6 +766,7 @@
     let isAdmin = false;
     let currentLanguage = 'th';
     let isLightMode = false;
+    let selectedScorerCategory = 'all';
 
     let currentFilters = {
       selectedTeam: 'all',
@@ -679,7 +778,6 @@
     const STORAGE_KEY_SCORERS = 'lphpp_futsal_top_scorers';
 
     // รายชื่อทีมแบ่งตามสายอย่างเป็นทางการ (อิงตามไฟล์แม่บท LPHPP Futsal 2027_Rev.04)
-    // เปลี่ยนชื่อ "เด็กจเร" เป็น "Dump Club" เรียบร้อยแล้ว
     const TOURNAMENT_GROUPS = {
       "Group A (ชายทั่วไป)": ["สังเคราะห์แสง (SA2)", "Dump Club", "Camp Boss FC", "Powerhouse", "สันเขื่อน FC", "นกหัวม่วงมาเลย์"],
       "Group B (ชายทั่วไป)": ["RT & VCB FC", "RT PPSC United", "All Star E&M", "ANDRITZ", "Fuel 888"],
@@ -689,7 +787,7 @@
       "รุ่นทีมหญิง (Women)": ["singha sao fc", "Lady Process FC", "ธิดาสนาม", "ล้างหน้าไก่ Lady (SA2)"]
     };
 
-    // ฐานข้อมูลตารางการแข่งขัน Rev.04 ครบทั้ง 76 แมตช์ตามเอกสารทางการ
+    // ฐานข้อมูลตารางการแข่งขัน Rev.04 ครบทั้ง 76 แมตช์
     const INITIAL_MATCHES = [
       // Week 1 (Sunday 29 Nov 26)
       { id: 1, matchNo: 1, week: 1, dateStr: "Sun 29 Nov 26", timeStr: "17.30 - 18.20", group: "A1", teamA: "สังเคราะห์แสง (SA2)", teamB: "นกหัวม่วงมาเลย์", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
@@ -809,11 +907,11 @@
     let tournamentMatches = [...INITIAL_MATCHES];
     let topScorersList = [];
 
-    // Smart Merge & Load Data
+    // Smart Merge & Load Matches
     try {
-      const saved = localStorage.getItem(STORAGE_KEY_MATCHES);
-      if (saved) {
-        const parsed = JSON.parse(saved);
+      const savedMatches = localStorage.getItem(STORAGE_KEY_MATCHES);
+      if (savedMatches) {
+        const parsed = JSON.parse(savedMatches);
         if (Array.isArray(parsed) && parsed.length > 0) {
           tournamentMatches = tournamentMatches.map(m => {
             const found = parsed.find(p => p.id === m.id || p.matchNo === m.matchNo);
@@ -823,6 +921,17 @@
       }
     } catch (e) {
       console.warn("Match load error:", e);
+    }
+
+    // Load Top Scorers
+    try {
+      const savedScorers = localStorage.getItem(STORAGE_KEY_SCORERS);
+      if (savedScorers) {
+        const parsed = JSON.parse(savedScorers);
+        if (Array.isArray(parsed)) topScorersList = parsed;
+      }
+    } catch (e) {
+      console.warn("Scorers load error:", e);
     }
 
     /* --------------------------------------------------------------------------
@@ -847,6 +956,7 @@
       });
 
       tournamentMatches.forEach(match => {
+        // แมตช์ที่เลื่อนการแข่งขัน (postponed) หรือยังไม่เริ่ม จะไม่นำมาคำนวณคะแนน
         if (!match || (match.status !== 'finished' && match.status !== 'live')) return;
         if (match.scoreA === null || match.scoreB === null) return;
 
@@ -975,15 +1085,106 @@
     }
 
     /* --------------------------------------------------------------------------
-       4. Reset & Admin Controls
+       4. Match Result Updates & Top Scorers Admin Logic
        -------------------------------------------------------------------------- */
+    function saveMatchResult(matchId) {
+      if (!isAdmin) return;
+      const scoreAInput = document.getElementById(`scoreA_${matchId}`);
+      const scoreBInput = document.getElementById(`scoreB_${matchId}`);
+      const statusSelect = document.getElementById(`status_${matchId}`);
+
+      if (!statusSelect) return;
+
+      const newStatus = statusSelect.value;
+      const rawA = scoreAInput ? scoreAInput.value.trim() : '';
+      const rawB = scoreBInput ? scoreBInput.value.trim() : '';
+
+      const matchIdx = tournamentMatches.findIndex(m => m.id === matchId);
+      if (matchIdx !== -1) {
+        tournamentMatches[matchIdx].status = newStatus;
+        tournamentMatches[matchIdx].scoreA = (rawA !== '' && !isNaN(rawA)) ? Number(rawA) : null;
+        tournamentMatches[matchIdx].scoreB = (rawB !== '' && !isNaN(rawB)) ? Number(rawB) : null;
+
+        try {
+          localStorage.setItem(STORAGE_KEY_MATCHES, JSON.stringify(tournamentMatches));
+        } catch (e) {}
+
+        alert(`✅ อัปเดตผลแมตช์ที่ #${tournamentMatches[matchIdx].matchNo} เรียบร้อยแล้ว`);
+        render();
+      }
+    }
+
+    function addScorerRecord(e) {
+      if (e) e.preventDefault();
+      if (!isAdmin) return;
+
+      const nameEl = document.getElementById('scorerNameInput');
+      const teamEl = document.getElementById('scorerTeamSelect');
+      const catEl = document.getElementById('scorerCategorySelect');
+      const goalsEl = document.getElementById('scorerGoalsInput');
+
+      if (!nameEl || !teamEl || !catEl || !goalsEl) return;
+
+      const name = nameEl.value.trim();
+      const team = teamEl.value;
+      const category = catEl.value;
+      const goals = parseInt(goalsEl.value, 10);
+
+      if (!name) {
+        alert("กรุณาระบุชื่อนักกีฬา");
+        return;
+      }
+      if (isNaN(goals) || goals < 1) {
+        alert("กรุณาระบุจำนวนประตูให้ถูกต้อง (อย่างน้อย 1 ประตู)");
+        return;
+      }
+
+      // ตรวจสอบว่ามีรายชื่อเดิมในรุ่นเดียวกันหรือไม่ (Auto-merge)
+      const existing = topScorersList.find(s => s.name.toLowerCase() === name.toLowerCase() && s.category === category);
+      if (existing) {
+        existing.goals += goals;
+        existing.team = team;
+      } else {
+        topScorersList.push({
+          id: Date.now(),
+          name,
+          team,
+          category,
+          goals
+        });
+      }
+
+      // จัดเรียงลำดับจำนวนประตูสูงสุด
+      topScorersList.sort((a, b) => b.goals - a.goals);
+
+      try {
+        localStorage.setItem(STORAGE_KEY_SCORERS, JSON.stringify(topScorersList));
+      } catch (e) {}
+
+      nameEl.value = '';
+      goalsEl.value = '';
+      alert("✅ บันทึกรายชื่อผู้ทำประตูเรียบร้อยแล้ว");
+      render();
+    }
+
+    function removeScorerRecord(id) {
+      if (!isAdmin) return;
+      if (!confirm("ต้องการลบรายชื่อผู้ทำประตูนี้ใช่หรือไม่?")) return;
+
+      topScorersList = topScorersList.filter(s => s.id !== id);
+      try {
+        localStorage.setItem(STORAGE_KEY_SCORERS, JSON.stringify(topScorersList));
+      } catch (e) {}
+      render();
+    }
+
     function resetAllRealResults() {
       if (!isAdmin) {
         alert("กรุณาเข้าสู่ระบบด้วย Passcode ก่อนทำรายการ");
         return;
       }
 
-      if (!confirm("⚠️ คำเตือน: คุณกำลังจะล้างผลการแข่งขันและตารางคะแนนทั้งหมดเป็น 'ยังไม่เริ่ม' พร้อมลบรายชื่อดาวซัลโว?\n\nต้องการดำเนินการหรือไม่?")) return;
+      if (!confirm("⚠️ คำเตือน: คุณกำลังจะล้างผลการแข่งขันและตารางคะแนนทั้งหมดเป็น 'ยังไม่เริ่ม' พร้อมลบรายชื่อดาวซัลโวทั้งหมด?\n\nต้องการดำเนินการหรือไม่?")) return;
 
       tournamentMatches = tournamentMatches.map(m => ({
         ...m,
@@ -999,7 +1200,7 @@
         localStorage.removeItem(STORAGE_KEY_SCORERS);
       } catch (e) {}
 
-      alert("✅ รีเซ็ตตารางคะแนนและผลการแข่งขันเรียบร้อยแล้ว!");
+      alert("✅ รีเซ็ตตารางคะแนน ผลการแข่งขัน และดาวซัลโวเรียบร้อยแล้ว!");
       render();
     }
 
@@ -1008,13 +1209,41 @@
       if (!input) return;
       if (input.value === 'LPHPP2027') {
         isAdmin = true;
-        alert("เข้าสู่ระบบ Admin สำเร็จ! คุณสามารถจัดการระบบได้ทันที");
+        alert("เข้าสู่ระบบ Admin สำเร็จ! คุณสามารถจัดการผลการแข่งและดาวซัลโวได้ทันที");
         document.getElementById('adminResetContainer').style.display = 'block';
-        input.value = '';
+        
+        // แสดงป้าย Admin Badge แทนช่อง Login
+        const ctrlArea = document.getElementById('adminControlsArea');
+        if (ctrlArea) {
+          ctrlArea.innerHTML = `
+            <span style="background: rgba(16, 185, 129, 0.2); color: #34d399; padding: 6px 12px; border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 700; border: 1px solid rgba(16, 185, 129, 0.4);">
+              👑 ADMIN ACTIVE
+            </span>
+            <button class="btn" onclick="handleAdminLogout()" title="ออกจากระบบแอดมิน">
+              <i data-lucide="log-out" style="width: 15px; height: 15px;"></i> Logout
+            </button>
+          `;
+        }
         render();
       } else {
         alert("รหัสผ่าน Passcode ไม่ถูกต้อง");
       }
+    }
+
+    function handleAdminLogout() {
+      isAdmin = false;
+      document.getElementById('adminResetContainer').style.display = 'none';
+      const ctrlArea = document.getElementById('adminControlsArea');
+      if (ctrlArea) {
+        ctrlArea.innerHTML = `
+          <input type="password" id="adminPasscodeInput" class="passcode-input" placeholder="Passcode" />
+          <button class="btn btn-login" onclick="handleAdminLogin()">
+            <i data-lucide="lock" style="width: 16px; height: 16px;"></i> Login
+          </button>
+        `;
+      }
+      alert("ออกจากระบบ Admin เรียบร้อยแล้ว");
+      render();
     }
 
     function toggleTheme() {
@@ -1115,9 +1344,28 @@
               ${matches.map(m => {
                 const isFin = m.status === 'finished';
                 const isLive = m.status === 'live';
-                const statusClass = isFin ? 'finished' : (isLive ? 'live' : 'upcoming');
-                const statusText = isFin ? 'จบการแข่งขัน' : (isLive ? 'กำลังแข่ง' : 'ยังไม่เริ่ม');
-                const scoreText = (m.scoreA !== null && m.scoreB !== null) ? `${m.scoreA} - ${m.scoreB}` : 'VS';
+                const isPostponed = m.status === 'postponed';
+
+                let statusClass = 'upcoming';
+                let statusText = 'ยังไม่เริ่ม';
+
+                if (isFin) {
+                  statusClass = 'finished';
+                  statusText = 'จบการแข่งขัน';
+                } else if (isLive) {
+                  statusClass = 'live';
+                  statusText = 'กำลังแข่ง';
+                } else if (isPostponed) {
+                  statusClass = 'postponed';
+                  statusText = 'เลื่อนการแข่งขัน';
+                }
+
+                let scoreText = 'VS';
+                if (isPostponed) {
+                  scoreText = 'เลื่อนแข่ง';
+                } else if (m.scoreA !== null && m.scoreB !== null) {
+                  scoreText = `${m.scoreA} - ${m.scoreB}`;
+                }
 
                 return `
                   <article class="match-card">
@@ -1127,13 +1375,31 @@
                     </div>
                     <div class="match-main">
                       <div class="team-name home">${m.teamA}</div>
-                      <div class="score-box ${isLive ? 'live' : ''}">${scoreText}</div>
+                      <div class="score-box ${isLive ? 'live' : ''} ${isPostponed ? 'postponed' : ''}">${scoreText}</div>
                       <div class="team-name away">${m.teamB}</div>
                     </div>
                     <div class="match-bottom">
                       <span><i data-lucide="clock" style="width: 14px; height: 14px; vertical-align: middle;"></i> ${m.timeStr} น.</span>
                       <span><i data-lucide="map-pin" style="width: 14px; height: 14px; vertical-align: middle;"></i> ${m.venue || 'สนามกีฬา LPHPP'}</span>
                     </div>
+
+                    ${isAdmin ? `
+                      <div class="admin-edit-bar">
+                        <span style="font-weight: 700; color: var(--accent-gold);">แก้ไขผล:</span>
+                        <input type="number" id="scoreA_${m.id}" class="score-input" placeholder="0" value="${m.scoreA !== null ? m.scoreA : ''}" />
+                        <span>:</span>
+                        <input type="number" id="scoreB_${m.id}" class="score-input" placeholder="0" value="${m.scoreB !== null ? m.scoreB : ''}" />
+                        <select id="status_${m.id}" class="status-select">
+                          <option value="upcoming" ${m.status === 'upcoming' ? 'selected' : ''}>ยังไม่เริ่ม</option>
+                          <option value="live" ${m.status === 'live' ? 'selected' : ''}>กำลังแข่ง (Live)</option>
+                          <option value="finished" ${m.status === 'finished' ? 'selected' : ''}>จบการแข่งขัน</option>
+                          <option value="postponed" ${m.status === 'postponed' ? 'selected' : ''}>เลื่อนการแข่งขัน</option>
+                        </select>
+                        <button class="btn btn-login" style="padding: 4px 10px; font-size: 0.8rem;" onclick="saveMatchResult(${m.id})">
+                          บันทึก
+                        </button>
+                      </div>
+                    ` : ''}
                   </article>
                 `;
               }).join('')}
@@ -1201,30 +1467,111 @@
     }
 
     function renderScorersView(container) {
+      const teams = getAllUniqueTeams();
+      const filteredScorers = topScorersList.filter(s => {
+        if (selectedScorerCategory === 'all') return true;
+        return s.category === selectedScorerCategory;
+      });
+
+      let adminFormHtml = '';
+      if (isAdmin) {
+        adminFormHtml = `
+          <form class="scorer-form" onsubmit="addScorerRecord(event)">
+            <div class="form-group">
+              <label>ชื่อนักกีฬา</label>
+              <input type="text" id="scorerNameInput" class="form-input" placeholder="ระบุชื่อ-นามสกุล หรือชื่อเล่น" required />
+            </div>
+            <div class="form-group">
+              <label>สังกัดทีม</label>
+              <select id="scorerTeamSelect" class="form-input" required>
+                ${teams.map(t => `<option value="${t}">${t}</option>`).join('')}
+              </select>
+            </div>
+            <div class="form-group">
+              <label>รุ่นการแข่งขัน</label>
+              <select id="scorerCategorySelect" class="form-input" required>
+                <option value="ชายทั่วไป">ชายทั่วไป (Open Men)</option>
+                <option value="อาวุโส">รุ่นอาวุโส (Senior)</option>
+                <option value="หญิง">รุ่นทีมหญิง (Women)</option>
+              </select>
+            </div>
+            <div class="form-group" style="max-width: 100px;">
+              <label>จำนวนประตู</label>
+              <input type="number" id="scorerGoalsInput" class="form-input" min="1" placeholder="1" required />
+            </div>
+            <button type="submit" class="btn btn-login" style="height: 42px;">
+              <i data-lucide="plus-circle" style="width: 16px; height: 16px;"></i> เพิ่ม / อัปเดต
+            </button>
+          </form>
+        `;
+      }
+
       container.innerHTML = `
-        <div class="table-container" style="padding: 24px; text-align: center;">
-          <h3 style="margin-bottom: 8px;">🔥 ตารางอันดับผู้ทำประตูสูงสุด (Top Scorers)</h3>
-          <p style="color: var(--text-muted); font-size: 0.95rem;">ระบบจัดอันดับอัตโนมัติเมื่อมีการอัปเดตผลการแข่งขัน</p>
-          <div style="margin-top: 20px;">
-            <table class="custom-table">
-              <thead>
-                <tr>
-                  <th>อันดับ</th>
-                  <th>ชื่อนักกีฬา</th>
-                  <th>ทีม</th>
-                  <th>สายการแข่งขัน</th>
-                  <th>จำนวนประตู</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>
-                </tr>
-              </tbody>
-            </table>
+        <div class="table-container" style="padding: 24px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
+            <div>
+              <h2 style="font-size: 1.4rem; font-weight: 700; display: flex; align-items: center; gap: 8px;">
+                <i data-lucide="flame" style="color: var(--accent-red);"></i> ตารางอันดับผู้ทำประตูสูงสุด (Top Scorers)
+              </h2>
+              <p style="color: var(--text-muted); font-size: 0.9rem;">ทำเนียบดาวซัลโวการแข่งขัน LPHPP Futsal 2027</p>
+            </div>
+
+            <!-- หมวดหมู่ตัวกรองรุ่นดาวซัลโว -->
+            <div style="display: inline-flex; gap: 6px; background: var(--bg-primary); padding: 4px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+              <button class="btn" style="padding: 4px 10px; font-size: 0.85rem; ${selectedScorerCategory === 'all' ? 'background: var(--accent-blue); color: #fff;' : ''}" onclick="filterScorersCategory('all')">ทั้งหมด</button>
+              <button class="btn" style="padding: 4px 10px; font-size: 0.85rem; ${selectedScorerCategory === 'ชายทั่วไป' ? 'background: var(--accent-blue); color: #fff;' : ''}" onclick="filterScorersCategory('ชายทั่วไป')">ชายทั่วไป</button>
+              <button class="btn" style="padding: 4px 10px; font-size: 0.85rem; ${selectedScorerCategory === 'อาวุโส' ? 'background: var(--accent-blue); color: #fff;' : ''}" onclick="filterScorersCategory('อาวุโส')">อาวุโส</button>
+              <button class="btn" style="padding: 4px 10px; font-size: 0.85rem; ${selectedScorerCategory === 'หญิง' ? 'background: var(--accent-blue); color: #fff;' : ''}" onclick="filterScorersCategory('หญิง')">หญิง</button>
+            </div>
           </div>
+
+          ${adminFormHtml}
+
+          <table class="custom-table">
+            <thead>
+              <tr>
+                <th style="width: 70px;">อันดับ</th>
+                <th style="text-align: left;">ชื่อนักกีฬา</th>
+                <th style="text-align: left;">ทีม</th>
+                <th>รุ่นการแข่งขัน</th>
+                <th style="width: 120px;">จำนวนประตู</th>
+                ${isAdmin ? '<th style="width: 80px;">จัดการ</th>' : ''}
+              </tr>
+            </thead>
+            <tbody>
+              ${filteredScorers.length === 0 ? `
+                <tr>
+                  <td colspan="${isAdmin ? 6 : 5}" style="padding: 40px; color: var(--text-muted);">
+                    ยังไม่มีข้อมูลผู้ทำประตูในหมวดนี้
+                  </td>
+                </tr>
+              ` : filteredScorers.map((s, idx) => `
+                <tr>
+                  <td style="font-weight: 700; color: ${idx === 0 ? 'var(--accent-gold)' : (idx === 1 ? '#94a3b8' : (idx === 2 ? '#b45309' : 'inherit'))}; font-size: 1.1rem;">
+                    ${idx + 1}
+                  </td>
+                  <td style="text-align: left; font-weight: 600;">${s.name}</td>
+                  <td style="text-align: left; color: var(--text-sub);">${s.team}</td>
+                  <td><span class="match-tag">${s.category}</span></td>
+                  <td style="font-size: 1.25rem; font-weight: 800; color: var(--accent-gold);">${s.goals}</td>
+                  ${isAdmin ? `
+                    <td>
+                      <button class="btn btn-danger" style="padding: 4px 8px; font-size: 0.75rem;" onclick="removeScorerRecord(${s.id})">
+                        <i data-lucide="trash-2" style="width: 14px; height: 14px;"></i>
+                      </button>
+                    </td>
+                  ` : ''}
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
         </div>
       `;
+    }
+
+    function filterScorersCategory(cat) {
+      selectedScorerCategory = cat;
+      render();
     }
 
     /* --------------------------------------------------------------------------
