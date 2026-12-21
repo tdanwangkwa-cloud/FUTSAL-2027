@@ -1396,12 +1396,25 @@ function addScorerRecord(e) {
   }
 } // ปิดฟังก์ชัน addScorerRecord ตรงนี้อย่างสมบูรณ์
 
+    function removeScorerRecord(id) {
+      if (!isAdmin) return;
+      if (!confirm("ต้องการลบรายชื่อผู้ทำประตูนี้ใช่หรือไม่?")) return;
+
+      topScorersList = topScorersList.filter(s => s.id !== id);
+      try {
+        localStorage.setItem(STORAGE_KEY_SCORERS, JSON.stringify(topScorersList));
+      } catch (e) {}
+
+      if (firebaseDB) {
+        firebaseDB.ref("scorers").set(topScorersList).catch(err => console.warn("Firebase delete error:", err));
+      }
+      render();
+    }
 /* ========================================================
    2. ฟังก์ชันแสดงตารางผู้ทำประตูสูงสุด (คะแนนเท่ากัน = อันดับเดียวกัน)
-   (เป็นฟังก์ชันอิสระ อยู่นอก addScorerRecord)
 ======================================================== */
 function renderTopScorersTable() {
-  // 1. ดึงข้อมูลจาก topScorersList (หรือ topScorersData)
+  // 1. ดึงข้อมูลจาก topScorersList
   let rawList = [];
   if (typeof topScorersList !== 'undefined' && Array.isArray(topScorersList)) {
     rawList = topScorersList;
@@ -1411,12 +1424,12 @@ function renderTopScorersTable() {
 
   let list = [...rawList];
 
-  // กรองตามรุ่นที่เลือก (ชายทั่วไป, อาวุโส, หญิง)
+  // กรองตามรุ่นการแข่งขันที่เลือก (ชายทั่วไป, อาวุโส, หญิง)
   if (typeof selectedScorerCategory !== 'undefined' && selectedScorerCategory !== 'all') {
     list = list.filter(item => item.category === selectedScorerCategory);
   }
 
-  // 2. จัดเรียงตามจำนวนประตูจากมากไปน้อย (เท่ากันเรียงตามชื่อไทย)
+  // 2. จัดเรียงตามจำนวนประตูจากมากไปน้อย (เท่ากันเรียงตามชื่อภาษาไทย)
   list.sort((a, b) => {
     const goalsA = Number(a.goals) || 0;
     const goalsB = Number(b.goals) || 0;
@@ -1467,7 +1480,7 @@ function renderTopScorersTable() {
         ${(typeof isAdmin !== 'undefined' && isAdmin) ? `
           <td style="text-align: center; width: 110px;">
             <button type="button" onclick="editScorer(${scorer.id || index})" class="btn-sm" style="background:#334155; color:#fff; border:none; padding:4px 8px; border-radius:4px; cursor:pointer;">แก้ไข</button>
-            <button type="button" onclick="deleteScorer(${scorer.id || index})" class="btn-sm" style="background:#dc2626; color:#fff; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; margin-left:4px;">ลบ</button>
+            <button type="button" onclick="removeScorerRecord(${scorer.id || index})" class="btn-sm" style="background:#dc2626; color:#fff; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; margin-left:4px;">ลบ</button>
           </td>
         ` : ''}
       </tr>
@@ -1494,22 +1507,6 @@ function renderTopScorersTable() {
     </div>
   `;
 }
-
-    function removeScorerRecord(id) {
-      if (!isAdmin) return;
-      if (!confirm("ต้องการลบรายชื่อผู้ทำประตูนี้ใช่หรือไม่?")) return;
-
-      topScorersList = topScorersList.filter(s => s.id !== id);
-      try {
-        localStorage.setItem(STORAGE_KEY_SCORERS, JSON.stringify(topScorersList));
-      } catch (e) {}
-
-      if (firebaseDB) {
-        firebaseDB.ref("scorers").set(topScorersList).catch(err => console.warn("Firebase delete error:", err));
-      }
-      render();
-    }
-
     // ฟังก์ชันรีเซ็ตผลการแข่งขัน ตารางคะแนน และดาวซัลโวทั้งหมด
 function resetAllRealResults() {
   // 1. ตรวจสอบสิทธิ์ Admin
