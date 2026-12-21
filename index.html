@@ -635,7 +635,7 @@
         <div class="filter-group">
           <label class="filter-label" for="weekSelectFilter">วันที่แข่งขัน / สัปดาห์</label>
           <select id="weekSelectFilter" class="filter-select" onchange="handleWeekSelect(this.value)">
-            <option value="all">ทุกวันแข่งขัน (20 สัปดาห์)</option>
+            <option value="all">ทุกวันแข่งขัน (19 สัปดาห์)</option>
           </select>
         </div>
 
@@ -662,7 +662,7 @@
   <!-- JavaScript Core Logic -->
   <script>
     /* --------------------------------------------------------------------------
-       1. Global State & Official Structure (Rev.04)
+       1. Global State & Official Structure (Rev.04 - Official Master)
        -------------------------------------------------------------------------- */
     let activeTab = 'matches';
     let isAdmin = false;
@@ -678,44 +678,132 @@
     const STORAGE_KEY_MATCHES = 'lphpp_futsal_matches_rev04';
     const STORAGE_KEY_SCORERS = 'lphpp_futsal_top_scorers';
 
-    // รายชื่อทีมแบ่งตามสายอย่างเป็นทางการ
+    // รายชื่อทีมแบ่งตามสายอย่างเป็นทางการ (อิงตามไฟล์แม่บท LPHPP Futsal 2027_Rev.04)
+    // เปลี่ยนชื่อ "เด็กจเร" เป็น "Dump Club" เรียบร้อยแล้ว
     const TOURNAMENT_GROUPS = {
-      "Group A (ชายทั่วไป)": ["สังเคราะห์แสง", "Dump Cup", "โก๋แก่", "Powerhouse", "สันเขื่อน FC"],
-      "Group B (ชายทั่วไป)": ["RT & VCB FC", "RT PPSC United", "บอส แอนด์ แบงค์ ชูการ์ สปิริต", "A-TEAM", "เด็กสมบูรณ์"],
-      "Group C (ชายทั่วไป)": ["บักหล้าครับ", "ลุงนา", "Lions Club", "เสือดำ", "PPSC Futsal Club"],
-      "Group D (ชายทั่วไป)": ["QC & Lab", "SEUA TUNG FC", "ซุปเปอร์มด FC", "PTTGC FC", "R-United"],
-      "รุ่นอาวุโส (Senior)": ["SIMPLE MAN UNITED", "VCB อาวุโสโอเค", "Senior Process", "SOLID TEAM"],
-      "รุ่นทีมหญิง (Women)": ["LPHPP Women", "PPSC Girls", "GC Ladies"]
+      "Group A (ชายทั่วไป)": ["สังเคราะห์แสง (SA2)", "Dump Club", "Camp Boss FC", "Powerhouse", "สันเขื่อน FC", "นกหัวม่วงมาเลย์"],
+      "Group B (ชายทั่วไป)": ["RT & VCB FC", "RT PPSC United", "All Star E&M", "ANDRITZ", "Fuel 888"],
+      "Group C (ชายทั่วไป)": ["บักหล้าครับ", "ลุงนา", "ANDRITZ family", "ล้างหน้าไก่ Junior", "Process X Friend"],
+      "Group D (ชายทั่วไป)": ["QC & Lab", "SEUA TUNG FC", "เสือหมอบ", "Inspector", "Engineering FC"],
+      "รุ่นอาวุโส (Senior)": ["SIMPLE MAN UNITED", "VCB อาวุโสโอเค", "Senior Process", "โก๋แก่", "SOLID TEAM", "ล้างหน้าไก่ Senior"],
+      "รุ่นทีมหญิง (Women)": ["singha sao fc", "Lady Process FC", "ธิดาสนาม", "ล้างหน้าไก่ Lady (SA2)"]
     };
 
-    // ฐานข้อมูลตารางการแข่งขัน Rev.04 (ตัวอย่างแมตช์จริงและผลคะแนนล่าสุด)
+    // ฐานข้อมูลตารางการแข่งขัน Rev.04 ครบทั้ง 76 แมตช์ตามเอกสารทางการ
     const INITIAL_MATCHES = [
-      // Week 1
-      { id: 1, matchNo: 1, week: 1, dateStr: "Sun 29 Nov 26", timeStr: "17.30 - 18.20", group: "A", teamA: "สังเคราะห์แสง", teamB: "Dump Cup", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
-      { id: 2, matchNo: 2, week: 1, dateStr: "Sun 29 Nov 26", timeStr: "18.30 - 19.20", group: "A", teamA: "โก๋แก่", teamB: "Powerhouse", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
-      { id: 3, matchNo: 3, week: 1, dateStr: "Sun 29 Nov 26", timeStr: "19.30 - 20.20", group: "อาวุโส", teamA: "SIMPLE MAN UNITED", teamB: "VCB อาวุโสโอเค", scoreA: 14, scoreB: 0, status: "finished", venue: "สนามกีฬา LPHPP" },
-      { id: 4, matchNo: 4, week: 1, dateStr: "Sun 29 Nov 26", timeStr: "20.30 - 21.20", group: "B", teamA: "RT & VCB FC", teamB: "RT PPSC United", scoreA: 0, scoreB: 3, status: "finished", venue: "สนามกีฬา LPHPP" },
+      // Week 1 (Sunday 29 Nov 26)
+      { id: 1, matchNo: 1, week: 1, dateStr: "Sun 29 Nov 26", timeStr: "17.30 - 18.20", group: "A1", teamA: "สังเคราะห์แสง (SA2)", teamB: "นกหัวม่วงมาเลย์", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 2, matchNo: 2, week: 1, dateStr: "Sun 29 Nov 26", timeStr: "18.30 - 19.20", group: "A2", teamA: "Dump Club", teamB: "Camp Boss FC", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 3, matchNo: 3, week: 1, dateStr: "Sun 29 Nov 26", timeStr: "19.30 - 20.20", group: "อาวุโส1", teamA: "SIMPLE MAN UNITED", teamB: "VCB อาวุโสโอเค", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 4, matchNo: 4, week: 1, dateStr: "Sun 29 Nov 26", timeStr: "20.30 - 21.20", group: "B1", teamA: "RT & VCB FC", teamB: "RT PPSC United", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
 
-      // Week 2
-      { id: 5, matchNo: 5, week: 2, dateStr: "Sun 06 Dec 26", timeStr: "17.30 - 18.20", group: "C", teamA: "บักหล้าครับ", teamB: "ลุงนา", scoreA: 5, scoreB: 0, status: "finished", venue: "สนามกีฬา LPHPP" },
-      { id: 6, matchNo: 6, week: 2, dateStr: "Sun 06 Dec 26", timeStr: "18.30 - 19.20", group: "D", teamA: "QC & Lab", teamB: "SEUA TUNG FC", scoreA: 0, scoreB: 1, status: "finished", venue: "สนามกีฬา LPHPP" },
-      { id: 7, matchNo: 7, week: 2, dateStr: "Sun 06 Dec 26", timeStr: "19.30 - 20.20", group: "อาวุโส", teamA: "Senior Process", teamB: "SOLID TEAM", scoreA: 1, scoreB: 3, status: "finished", venue: "สนามกีฬา LPHPP" },
-      { id: 8, matchNo: 8, week: 2, dateStr: "Sun 06 Dec 26", timeStr: "20.30 - 21.20", group: "A", teamA: "Powerhouse", teamB: "สันเขื่อน FC", scoreA: 4, scoreB: 1, status: "finished", venue: "สนามกีฬา LPHPP" },
+      // Week 2 (Sunday 06 Dec 26)
+      { id: 5, matchNo: 5, week: 2, dateStr: "Sun 06 Dec 26", timeStr: "17.30 - 18.20", group: "C1", teamA: "บักหล้าครับ", teamB: "ลุงนา", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 6, matchNo: 6, week: 2, dateStr: "Sun 06 Dec 26", timeStr: "18.30 - 19.20", group: "D1", teamA: "QC & Lab", teamB: "SEUA TUNG FC", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 7, matchNo: 7, week: 2, dateStr: "Sun 06 Dec 26", timeStr: "19.30 - 20.20", group: "อาวุโส2", teamA: "Senior Process", teamB: "โก๋แก่", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 8, matchNo: 8, week: 2, dateStr: "Sun 06 Dec 26", timeStr: "20.30 - 21.20", group: "A3", teamA: "Powerhouse", teamB: "สันเขื่อน FC", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
 
-      // Week 10
-      { id: 39, matchNo: 39, week: 10, dateStr: "Sun 31 Jan 27", timeStr: "19.30 - 20.20", group: "อาวุโส", teamA: "SIMPLE MAN UNITED", teamB: "SOLID TEAM", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      // Week 3 (Sunday 13 Dec 26)
+      { id: 9, matchNo: 9, week: 3, dateStr: "Sun 13 Dec 26", timeStr: "17.30 - 18.20", group: "C2", teamA: "ANDRITZ family", teamB: "ล้างหน้าไก่ Junior", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 10, matchNo: 10, week: 3, dateStr: "Sun 13 Dec 26", timeStr: "18.30 - 19.20", group: "B2", teamA: "All Star E&M", teamB: "ANDRITZ", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 11, matchNo: 11, week: 3, dateStr: "Sun 13 Dec 26", timeStr: "19.30 - 20.20", group: "อาวุโส3", teamA: "SOLID TEAM", teamB: "ล้างหน้าไก่ Senior", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 12, matchNo: 12, week: 3, dateStr: "Sun 13 Dec 26", timeStr: "20.30 - 21.20", group: "D2", teamA: "เสือหมอบ", teamB: "Inspector", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
 
-      // Week 18 (QF)
-      { id: 69, matchNo: 69, week: 18, dateStr: "Sun 28 Mar 27", timeStr: "17.30 - 18.20", group: "QF1", teamA: "อันดับ 1 สาย A", teamB: "อันดับ 2 สาย B", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
-      { id: 70, matchNo: 70, week: 18, dateStr: "Sun 28 Mar 27", timeStr: "18.30 - 19.20", group: "QF2", teamA: "อันดับ 1 สาย B", teamB: "อันดับ 2 สาย A", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
-      { id: 71, matchNo: 71, week: 18, dateStr: "Sun 28 Mar 27", timeStr: "19.30 - 20.20", group: "QF3", teamA: "อันดับ 1 สาย C", teamB: "อันดับ 2 สาย D", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
-      { id: 72, matchNo: 72, week: 18, dateStr: "Sun 28 Mar 27", timeStr: "20.30 - 21.20", group: "QF4", teamA: "อันดับ 1 สาย D", teamB: "อันดับ 2 สาย C", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      // Week 4 (Sunday 20 Dec 26)
+      { id: 13, matchNo: 13, week: 4, dateStr: "Sun 20 Dec 26", timeStr: "17.30 - 18.20", group: "A5", teamA: "Dump Club", teamB: "Powerhouse", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 14, matchNo: 14, week: 4, dateStr: "Sun 20 Dec 26", timeStr: "18.30 - 19.20", group: "B3", teamA: "RT & VCB FC", teamB: "Fuel 888", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 15, matchNo: 15, week: 4, dateStr: "Sun 20 Dec 26", timeStr: "19.30 - 20.20", group: "อาวุโส4", teamA: "SIMPLE MAN UNITED", teamB: "โก๋แก่", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 16, matchNo: 16, week: 4, dateStr: "Sun 20 Dec 26", timeStr: "20.30 - 21.20", group: "A4", teamA: "สังเคราะห์แสง (SA2)", teamB: "Camp Boss FC", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
 
-      // Week 20 (Final - Saturday)
-      { id: 73, matchNo: 73, week: 20, dateStr: "Sat 10 Apr 27", timeStr: "17.30 - 18.20", group: "ชิงชนะเลิศ (หญิง)", teamA: "อันดับ 1 ทีมหญิง", teamB: "อันดับ 2 ทีมหญิง", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
-      { id: 74, matchNo: 74, week: 20, dateStr: "Sat 10 Apr 27", timeStr: "18.30 - 19.20", group: "ชิงชนะเลิศ (อาวุโส)", teamA: "อันดับ 1 อาวุโส", teamB: "อันดับ 2 อาวุโส", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
-      { id: 75, matchNo: 75, week: 20, dateStr: "Sat 10 Apr 27", timeStr: "19.30 - 20.20", group: "ชิงอันดับ 3 (ชาย)", teamA: "ผู้แพ้ SF1", teamB: "ผู้แพ้ SF2", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
-      { id: 76, matchNo: 76, week: 20, dateStr: "Sat 10 Apr 27", timeStr: "20.30 - 21.20", group: "ชิงชนะเลิศ (ชาย)", teamA: "ผู้ชนะ SF1", teamB: "ผู้ชนะ SF2", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" }
+      // Week 5 (Sunday 10 Jan 27)
+      { id: 17, matchNo: 17, week: 5, dateStr: "Sun 10 Jan 27", timeStr: "17.30 - 18.20", group: "D3", teamA: "QC & Lab", teamB: "Engineering FC", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 18, matchNo: 18, week: 5, dateStr: "Sun 10 Jan 27", timeStr: "18.30 - 19.20", group: "A6", teamA: "สันเขื่อน FC", teamB: "นกหัวม่วงมาเลย์", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 19, matchNo: 19, week: 5, dateStr: "Sun 10 Jan 27", timeStr: "19.30 - 20.20", group: "อาวุโส5", teamA: "VCB อาวุโสโอเค", teamB: "ล้างหน้าไก่ Senior", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 20, matchNo: 20, week: 5, dateStr: "Sun 10 Jan 27", timeStr: "20.30 - 21.20", group: "C3", teamA: "บักหล้าครับ", teamB: "Process X Friend", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+
+      // Week 6 (Sunday 17 Jan 27)
+      { id: 21, matchNo: 21, week: 6, dateStr: "Sun 17 Jan 27", timeStr: "17.30 - 18.20", group: "B4", teamA: "RT PPSC United", teamB: "ANDRITZ", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 22, matchNo: 22, week: 6, dateStr: "Sun 17 Jan 27", timeStr: "18.30 - 19.20", group: "C4", teamA: "ลุงนา", teamB: "ล้างหน้าไก่ Junior", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 23, matchNo: 23, week: 6, dateStr: "Sun 17 Jan 27", timeStr: "19.30 - 20.20", group: "อาวุโส6", teamA: "Senior Process", teamB: "SOLID TEAM", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 24, matchNo: 24, week: 6, dateStr: "Sun 17 Jan 27", timeStr: "20.30 - 21.20", group: "D4", teamA: "Inspector", teamB: "SEUA TUNG FC", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+
+      // Week 7 (Sunday 24 Jan 27)
+      { id: 25, matchNo: 25, week: 7, dateStr: "Sun 24 Jan 27", timeStr: "17.30 - 18.20", group: "B5", teamA: "All Star E&M", teamB: "Fuel 888", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 26, matchNo: 26, week: 7, dateStr: "Sun 24 Jan 27", timeStr: "18.30 - 19.20", group: "C5", teamA: "ANDRITZ family", teamB: "Process X Friend", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 27, matchNo: 27, week: 7, dateStr: "Sun 24 Jan 27", timeStr: "19.30 - 20.20", group: "อาวุโส7", teamA: "SIMPLE MAN UNITED", teamB: "ล้างหน้าไก่ Senior", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 28, matchNo: 28, week: 7, dateStr: "Sun 24 Jan 27", timeStr: "20.30 - 21.20", group: "A7", teamA: "สังเคราะห์แสง (SA2)", teamB: "Powerhouse", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+
+      // Week 8 (Sunday 31 Jan 27)
+      { id: 29, matchNo: 29, week: 8, dateStr: "Sun 31 Jan 27", timeStr: "17.30 - 18.20", group: "A8", teamA: "Dump Club", teamB: "สันเขื่อน FC", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 30, matchNo: 30, week: 8, dateStr: "Sun 31 Jan 27", timeStr: "18.30 - 19.20", group: "D5", teamA: "เสือหมอบ", teamB: "Engineering FC", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 31, matchNo: 31, week: 8, dateStr: "Sun 31 Jan 27", timeStr: "19.30 - 20.20", group: "อาวุโส8", teamA: "โก๋แก่", teamB: "SOLID TEAM", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 32, matchNo: 32, week: 8, dateStr: "Sun 31 Jan 27", timeStr: "20.30 - 21.20", group: "A9", teamA: "Camp Boss FC", teamB: "นกหัวม่วงมาเลย์", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+
+      // Week 9 (Sunday 07 Feb 27)
+      { id: 33, matchNo: 33, week: 9, dateStr: "Sun 07 Feb 27", timeStr: "17.30 - 18.20", group: "B6", teamA: "RT & VCB FC", teamB: "ANDRITZ", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 34, matchNo: 34, week: 9, dateStr: "Sun 07 Feb 27", timeStr: "18.30 - 19.20", group: "A10", teamA: "สังเคราะห์แสง (SA2)", teamB: "Dump Club", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 35, matchNo: 35, week: 9, dateStr: "Sun 07 Feb 27", timeStr: "19.30 - 20.20", group: "อาวุโส9", teamA: "VCB อาวุโสโอเค", teamB: "Senior Process", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 36, matchNo: 36, week: 9, dateStr: "Sun 07 Feb 27", timeStr: "20.30 - 21.20", group: "C6", teamA: "บักหล้าครับ", teamB: "ล้างหน้าไก่ Junior", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+
+      // Week 10 (Sunday 14 Feb 27)
+      { id: 37, matchNo: 37, week: 10, dateStr: "Sun 14 Feb 27", timeStr: "17.30 - 18.20", group: "D6", teamA: "QC & Lab", teamB: "Inspector", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 38, matchNo: 38, week: 10, dateStr: "Sun 14 Feb 27", timeStr: "18.30 - 19.20", group: "A11", teamA: "Camp Boss FC", teamB: "Powerhouse", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 39, matchNo: 39, week: 10, dateStr: "Sun 14 Feb 27", timeStr: "19.30 - 20.20", group: "อาวุโส10", teamA: "SIMPLE MAN UNITED", teamB: "SOLID TEAM", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 40, matchNo: 40, week: 10, dateStr: "Sun 14 Feb 27", timeStr: "20.30 - 21.20", group: "B7", teamA: "RT PPSC United", teamB: "All Star E&M", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+
+      // Week 11 (Sunday 21 Feb 27)
+      { id: 41, matchNo: 41, week: 11, dateStr: "Sun 21 Feb 27", timeStr: "17.30 - 18.20", group: "D7", teamA: "SEUA TUNG FC", teamB: "เสือหมอบ", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 42, matchNo: 42, week: 11, dateStr: "Sun 21 Feb 27", timeStr: "18.30 - 19.20", group: "A12", teamA: "สังเคราะห์แสง (SA2)", teamB: "สันเขื่อน FC", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 43, matchNo: 43, week: 11, dateStr: "Sun 21 Feb 27", timeStr: "19.30 - 20.20", group: "อาวุโส11", teamA: "ล้างหน้าไก่ Senior", teamB: "Senior Process", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 44, matchNo: 44, week: 11, dateStr: "Sun 21 Feb 27", timeStr: "20.30 - 21.20", group: "C7", teamA: "ลุงนา", teamB: "ANDRITZ family", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+
+      // Week 12 (Sunday 28 Feb 27)
+      { id: 45, matchNo: 45, week: 12, dateStr: "Sun 28 Feb 27", timeStr: "17.30 - 18.20", group: "C8", teamA: "Process X Friend", teamB: "ล้างหน้าไก่ Junior", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 46, matchNo: 46, week: 12, dateStr: "Sun 28 Feb 27", timeStr: "18.30 - 19.20", group: "D8", teamA: "Engineering FC", teamB: "Inspector", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 47, matchNo: 47, week: 12, dateStr: "Sun 28 Feb 27", timeStr: "19.30 - 20.20", group: "อาวุโส12", teamA: "โก๋แก่", teamB: "VCB อาวุโสโอเค", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 48, matchNo: 48, week: 12, dateStr: "Sun 28 Feb 27", timeStr: "20.30 - 21.20", group: "B8", teamA: "Fuel 888", teamB: "ANDRITZ", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+
+      // Week 13 (Sunday 07 Mar 27)
+      { id: 49, matchNo: 49, week: 13, dateStr: "Sun 07 Mar 27", timeStr: "17.30 - 18.20", group: "B9", teamA: "RT & VCB FC", teamB: "All Star E&M", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 50, matchNo: 50, week: 13, dateStr: "Sun 07 Mar 27", timeStr: "18.30 - 19.20", group: "C9", teamA: "บักหล้าครับ", teamB: "ANDRITZ family", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 51, matchNo: 51, week: 13, dateStr: "Sun 07 Mar 27", timeStr: "19.30 - 20.20", group: "อาวุโส13", teamA: "SIMPLE MAN UNITED", teamB: "Senior Process", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 52, matchNo: 52, week: 13, dateStr: "Sun 07 Mar 27", timeStr: "20.30 - 21.20", group: "A13", teamA: "Dump Club", teamB: "นกหัวม่วงมาเลย์", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+
+      // Week 14 (Monday 08 Mar 27)
+      { id: 53, matchNo: 53, week: 14, dateStr: "Mon 08 Mar 27", timeStr: "17.30 - 18.20", group: "หญิง1", teamA: "singha sao fc", teamB: "Lady Process FC", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 54, matchNo: 54, week: 14, dateStr: "Mon 08 Mar 27", timeStr: "18.30 - 19.20", group: "อาวุโส14", teamA: "SOLID TEAM", teamB: "VCB อาวุโสโอเค", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 55, matchNo: 55, week: 14, dateStr: "Mon 08 Mar 27", timeStr: "19.30 - 20.20", group: "หญิง2", teamA: "ธิดาสนาม", teamB: "ล้างหน้าไก่ Lady (SA2)", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 56, matchNo: 56, week: 14, dateStr: "Mon 08 Mar 27", timeStr: "20.30 - 21.20", group: "อาวุโส15", teamA: "ล้างหน้าไก่ Senior", teamB: "โก๋แก่", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+
+      // Week 15 (Sunday 14 Mar 27)
+      { id: 57, matchNo: 57, week: 15, dateStr: "Sun 14 Mar 27", timeStr: "17.30 - 18.20", group: "A14", teamA: "Camp Boss FC", teamB: "สันเขื่อน FC", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 58, matchNo: 58, week: 15, dateStr: "Sun 14 Mar 27", timeStr: "18.30 - 19.20", group: "B10", teamA: "RT PPSC United", teamB: "Fuel 888", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 59, matchNo: 59, week: 15, dateStr: "Sun 14 Mar 27", timeStr: "19.30 - 20.20", group: "หญิง3", teamA: "singha sao fc", teamB: "ธิดาสนาม", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 60, matchNo: 60, week: 15, dateStr: "Sun 14 Mar 27", timeStr: "20.30 - 21.20", group: "D9", teamA: "QC & Lab", teamB: "เสือหมอบ", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+
+      // Week 16 (Sunday 21 Mar 27)
+      { id: 61, matchNo: 61, week: 16, dateStr: "Sun 21 Mar 27", timeStr: "17.30 - 18.20", group: "A15", teamA: "Powerhouse", teamB: "นกหัวม่วงมาเลย์", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 62, matchNo: 62, week: 16, dateStr: "Sun 21 Mar 27", timeStr: "18.30 - 19.20", group: "C10", teamA: "ลุงนา", teamB: "Process X Friend", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 63, matchNo: 63, week: 16, dateStr: "Sun 21 Mar 27", timeStr: "19.30 - 20.20", group: "หญิง4", teamA: "Lady Process FC", teamB: "ล้างหน้าไก่ Lady (SA2)", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 64, matchNo: 64, week: 16, dateStr: "Sun 21 Mar 27", timeStr: "20.30 - 21.20", group: "D10", teamA: "SEUA TUNG FC", teamB: "Engineering FC", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+
+      // Week 17 (Sunday 28 Mar 27 & Sunday 04 Apr 27)
+      { id: 65, matchNo: 65, week: 17, dateStr: "Sun 28 Mar 27", timeStr: "17.30 - 18.20", group: "หญิง5", teamA: "Lady Process FC", teamB: "ธิดาสนาม", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 66, matchNo: 66, week: 17, dateStr: "Sun 28 Mar 27", timeStr: "18.30 - 19.20", group: "หญิง6", teamA: "singha sao fc", teamB: "ล้างหน้าไก่ Lady (SA2)", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 67, matchNo: 67, week: 17, dateStr: "Sun 04 Apr 27", timeStr: "17.30 - 18.20", group: "QF-A", teamA: "อันดับ 1 สาย A", teamB: "อันดับ 2 สาย B", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 68, matchNo: 68, week: 17, dateStr: "Sun 04 Apr 27", timeStr: "18.30 - 19.20", group: "QF-B", teamA: "อันดับ 1 สาย B", teamB: "อันดับ 2 สาย A", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 69, matchNo: 69, week: 17, dateStr: "Sun 04 Apr 27", timeStr: "20.30 - 21.20", group: "QF-C", teamA: "อันดับ 1 สาย C", teamB: "อันดับ 2 สาย D", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 70, matchNo: 70, week: 17, dateStr: "Sun 04 Apr 27", timeStr: "17.30 - 18.20", group: "QF-D", teamA: "อันดับ 1 สาย D", teamB: "อันดับ 2 สาย C", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+
+      // Week 18 (Sunday 25 Apr 27 - รอบรองชนะเลิศชาย)
+      { id: 71, matchNo: 71, week: 18, dateStr: "Sun 25 Apr 27", timeStr: "17.30 - 18.20", group: "SF1 (AB)", teamA: "ผู้ชนะ QF-A", teamB: "ผู้ชนะ QF-B", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 72, matchNo: 72, week: 18, dateStr: "Sun 25 Apr 27", timeStr: "18.30 - 19.20", group: "SF2 (CD)", teamA: "ผู้ชนะ QF-C", teamB: "ผู้ชนะ QF-D", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+
+      // Week 19 (Saturday 01 May 27 - รอบชิงชนะเลิศ)
+      { id: 73, matchNo: 73, week: 19, dateStr: "Sat 01 May 27", timeStr: "17.30 - 18.20", group: "ชิงชนะเลิศ (หญิง)", teamA: "อันดับ 1 ทีมหญิง", teamB: "อันดับ 2 ทีมหญิง", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 74, matchNo: 74, week: 19, dateStr: "Sat 01 May 27", timeStr: "18.30 - 19.20", group: "ชิงอันดับ 3 (ชาย)", teamA: "ผู้แพ้ SF1", teamB: "ผู้แพ้ SF2", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 75, matchNo: 75, week: 19, dateStr: "Sat 01 May 27", timeStr: "19.30 - 20.20", group: "ชิงชนะเลิศ (อาวุโส)", teamA: "อันดับ 1 อาวุโส", teamB: "อันดับ 2 อาวุโส", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 76, matchNo: 76, week: 19, dateStr: "Sat 01 May 27", timeStr: "20.30 - 21.20", group: "ชิงชนะเลิศ (ชาย)", teamA: "ผู้ชนะ SF1", teamB: "ผู้ชนะ SF2", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" }
     ];
 
     let tournamentMatches = [...INITIAL_MATCHES];
@@ -727,7 +815,6 @@
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          // ผสานผลสกอร์เข้ากับตารางแม่บท Rev.04 เพื่อไม่ให้วัน/เวลาผิดพลาด
           tournamentMatches = tournamentMatches.map(m => {
             const found = parsed.find(p => p.id === m.id || p.matchNo === m.matchNo);
             return found ? { ...m, scoreA: found.scoreA, scoreB: found.scoreB, status: found.status } : m;
@@ -744,7 +831,6 @@
     function calculateStandings() {
       const standingsByGroup = {};
 
-      // เริ่มต้นตารางคะแนนจากรายชื่อทีมที่เป็นทางการทุกสาย
       Object.entries(TOURNAMENT_GROUPS).forEach(([groupName, teams]) => {
         standingsByGroup[groupName] = teams.map(team => ({
           team,
@@ -760,12 +846,10 @@
         }));
       });
 
-      // ประมวลผลแมตช์ที่ 'finished' หรือ 'live'
       tournamentMatches.forEach(match => {
         if (!match || (match.status !== 'finished' && match.status !== 'live')) return;
         if (match.scoreA === null || match.scoreB === null) return;
 
-        // ค้นหากลุ่มของทีม
         Object.entries(standingsByGroup).forEach(([groupName, rows]) => {
           const rowA = rows.find(r => r.team === match.teamA);
           const rowB = rows.find(r => r.team === match.teamB);
@@ -806,7 +890,10 @@
         });
       });
 
-      // จัดเรียงคะแนนตามกฎ: แต้ม > ผลต่างประตูได้เสีย > ประตูได้
+      // กฎการจัดอันดับตามเอกสาร Rev.04:
+      // 1. คะแนน (Points)
+      // 2. ผลต่างประตูได้เสีย (Goal Difference)
+      // 3. ประตูได้ (Goals For)
       Object.keys(standingsByGroup).forEach(groupName => {
         standingsByGroup[groupName].sort((a, b) => {
           if (b.points !== a.points) return b.points - a.points;
@@ -896,7 +983,7 @@
         return;
       }
 
-      if (!confirm("⚠️ คำเตือน: คุณกำลังจะล้างผลการแข่งขันและตารางคะแนนทั้งหมดเป็น 'ยังไม่เริ่ม' พร้อมลบรายชื่อดาวซัลโว?\\n\\nต้องการดำเนินการหรือไม่?")) return;
+      if (!confirm("⚠️ คำเตือน: คุณกำลังจะล้างผลการแข่งขันและตารางคะแนนทั้งหมดเป็น 'ยังไม่เริ่ม' พร้อมลบรายชื่อดาวซัลโว?\n\nต้องการดำเนินการหรือไม่?")) return;
 
       tournamentMatches = tournamentMatches.map(m => ({
         ...m,
@@ -959,12 +1046,12 @@
       }
 
       if (weekSelect && weekSelect.options.length <= 1) {
-        let weeksHtml = '<option value="all">ทุกวันแข่งขัน (20 สัปดาห์)</option>';
-        for (let w = 1; w <= 20; w++) {
+        let weeksHtml = '<option value="all">ทุกวันแข่งขัน (19 สัปดาห์)</option>';
+        for (let w = 1; w <= 19; w++) {
           let label = `Week ${w}`;
-          if (w === 18) label += ' (QF - รอบ 8 ทีม)';
-          if (w === 19) label += ' (SF - รอบรองชนะเลิศ)';
-          if (w === 20) label += ' (Final - เสาร์ 10 เม.ย. 27)';
+          if (w === 17) label += ' (รอบคัดเลือก & QF)';
+          if (w === 18) label += ' (SF - รอบรองชนะเลิศชาย)';
+          if (w === 19) label += ' (Final - เสาร์ 01 พ.ค. 27)';
           weeksHtml += `<option value="${w}">${label}</option>`;
         }
         weekSelect.innerHTML = weeksHtml;
@@ -1011,9 +1098,9 @@
         const matches = grouped[wKey];
         const first = matches[0] || {};
         let weekTitle = `Week ${wKey}`;
-        if (wKey == 18) weekTitle += ' — รอบก่อนรองชนะเลิศ (QF)';
-        if (wKey == 19) weekTitle += ' — รอบรองชนะเลิศ (SF)';
-        if (wKey == 20) weekTitle += ' — รอบชิงชนะเลิศ (Finals)';
+        if (wKey == 17) weekTitle += ' — หญิงนัดตกค้าง & รอบก่อนรองชนะเลิศ (QF)';
+        if (wKey == 18) weekTitle += ' — รอบรองชนะเลิศชาย (SF)';
+        if (wKey == 19) weekTitle += ' — รอบชิงชนะเลิศทุกรุ่น (Finals - เสาร์ 01 พ.ค. 27)';
 
         html += `
           <section class="week-section">
