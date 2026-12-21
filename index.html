@@ -351,161 +351,188 @@
     /* ==========================================================================
        Match Cards Styling
        ========================================================================== */
-    .week-header {
-      background: var(--bg-secondary);
-      border-left: 4px solid var(--accent-gold);
-      padding: 12px 18px;
-      border-radius: var(--radius-sm);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      margin-top: 8px;
-    }
+/* ========================================================
+   1. สไตล์การ์ดแมตช์ (มีกรอบและสีพื้นหลังชัดเจน)
+======================================================== */
+.matches-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, 1fr) !important;
+  gap: 16px !important;
+  width: 100%;
+  margin-top: 12px;
+}
 
-    .week-title {
-      font-size: 1.25rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+.match-card {
+  background: #111a2e !important; /* สีพื้นหลังน้ำเงินเข้มชัดเจน */
+  border: 1px solid rgba(255, 255, 255, 0.12) !important; /* เส้นขอบคมชัด */
+  border-radius: 12px !important;
+  padding: 16px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+  box-sizing: border-box;
+}
 
-    .week-subtitle {
-      font-size: 0.9rem;
-      color: var(--text-muted);
-    }
+.match-card:hover {
+  border-color: rgba(56, 189, 248, 0.4) !important;
+}
 
-    /* จัดการ์ดแมตช์แข่งขันเป็น 2 คอลัมน์ (2x2 สำหรับ 4 คู่ต่อสัปดาห์) */
-    .matches-grid {
-      display: grid !important;
-      grid-template-columns: repeat(2, 1fr) !important;
-      gap: 16px !important;
-      width: 100%;
-    }
+/* ส่วนหัวการ์ด: เลขคู่ + สาย และป้ายสถานะ */
+.match-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.85rem;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
 
-    /* การ์ดแต่ละใบต้องกว้างพอดีคอลัมน์ของตัวเอง ไม่ขยายเต็มจอ */
-    .match-card {
-      width: 100%;
-      box-sizing: border-box;
-    }
+.match-badge {
+  color: #94a3b8;
+  font-weight: 500;
+}
 
-    /* เมื่อเปิดบนมือถือหรือจอเล็กกว่า 900px ให้เรียงแถวเดี่ยวเพื่อให้อ่านง่าย */
-    @media (max-width: 900px) {
-      .matches-grid {
-        grid-template-columns: 1fr !important;
-      }
-    }
+.status-badge {
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
 
+.status-badge.upcoming { background: #1e293b; color: #94a3b8; }
+.status-badge.live { background: #ef4444; color: #ffffff; animation: pulse 1.5s infinite; }
+.status-badge.finished { background: #065f46; color: #34d399; }
+.status-badge.postponed { background: #7c2d12; color: #fdba74; }
 
-    .match-card:hover {
-      border-color: rgba(59, 130, 246, 0.4);
-      transform: translateY(-2px);
-    }
+/* ส่วนแถวคู่แข่งขันและสกอร์ */
+.match-teams-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+}
 
-    .match-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.85rem;
-      color: var(--text-muted);
-    }
+.team-name {
+  flex: 1;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: #f8fafc;
+  word-break: break-word;
+}
 
-    .match-tag {
-      background: rgba(255, 255, 255, 0.08);
-      padding: 3px 8px;
-      border-radius: 4px;
-      font-weight: 600;
-      color: var(--text-sub);
-    }
+.team-name.home { text-align: left; }
+.team-name.away { text-align: right; }
 
-    .status-badge {
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 600;
-    }
+.match-score-box {
+  min-width: 68px;
+  text-align: center;
+  padding: 4px 10px;
+  background: #0b1120;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+}
 
-    .status-badge.finished {
-      background: rgba(16, 185, 129, 0.15);
-      color: #34d399;
-      border: 1px solid rgba(16, 185, 129, 0.3);
-    }
+.score-display {
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: #f87171;
+}
 
-    .status-badge.live {
-      background: rgba(239, 68, 68, 0.2);
-      color: #f87171;
-      border: 1px solid var(--accent-red);
-      animation: pulse 1.5s infinite;
-    }
+.vs-label {
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: #64748b;
+}
 
-    .status-badge.upcoming {
-      background: rgba(148, 163, 184, 0.15);
-      color: #cbd5e1;
-    }
+/* ส่วนแสดงวันเวลาและสถานที่ */
+.match-footer-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8rem;
+  color: #64748b;
+  padding-top: 4px;
+}
 
-    .status-badge.postponed {
-      background: rgba(249, 115, 22, 0.2);
-      color: #fb923c;
-      border: 1px solid var(--accent-orange);
-    }
+.match-footer-info span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
 
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.6; }
-    }
+/* แถบแอดมินแก้ไขผล */
+.admin-quick-edit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 10px;
+  margin-top: 4px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.15);
+  flex-wrap: wrap;
+}
 
-    .match-main {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 12px;
-      text-align: center;
-    }
+.admin-label {
+  font-size: 0.8rem;
+  color: #fbbf24;
+  font-weight: 600;
+}
 
-    .team-name {
-      font-size: 1.15rem;
-      font-weight: 600;
-      word-break: break-word;
-    }
+.admin-score-input {
+  width: 48px;
+  height: 32px;
+  background: #1e293b;
+  border: 1px solid #475569;
+  border-radius: 6px;
+  color: #ffffff;
+  text-align: center;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
 
-    .team-name.home { text-align: right; }
-    .team-name.away { text-align: left; }
+.admin-score-input:focus {
+  outline: none;
+  border-color: #38bdf8;
+}
 
-    .score-box {
-      background: rgba(10, 17, 36, 0.8);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-sm);
-      padding: 6px 14px;
-      font-size: 1.4rem;
-      font-weight: 800;
-      letter-spacing: 2px;
-      min-width: 80px;
-    }
+.admin-status-select {
+  height: 32px;
+  background: #1e293b;
+  border: 1px solid #475569;
+  border-radius: 6px;
+  color: #ffffff;
+  font-size: 0.8rem;
+  padding: 0 6px;
+}
 
-    .score-box.live {
-      color: #f87171;
-      border-color: var(--accent-red);
-    }
+.btn-save-match {
+  height: 32px;
+  padding: 0 14px;
+  background: #2563eb;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
 
-    .score-box.postponed {
-      color: #fb923c;
-      border-color: var(--accent-orange);
-      font-size: 0.95rem;
-      letter-spacing: 0;
-      padding: 8px 12px;
-    }
+.btn-save-match:hover {
+  background: #1d4ed8;
+}
 
-    .match-bottom {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      border-top: 1px solid rgba(255, 255, 255, 0.05);
-      padding-top: 10px;
-    }
+.btn-save-match:active {
+  transform: scale(0.97);
+}
 
+@media (max-width: 900px) {
+  .matches-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
     /* Admin Editor Controls inside Card */
     .admin-edit-bar {
       margin-top: 10px;
@@ -1209,62 +1236,72 @@
        4. Match Result Updates & Top Scorers Admin Logic
        -------------------------------------------------------------------------- */
 // ฟังก์ชันบันทึกผลการแข่งขันสำหรับ Admin (บันทึกทั้ง Local และส่งขึ้น Firebase ทันที)
-function saveMatchResult(matchId) {
-  const scoreAInput = document.getElementById(`scoreA_${matchId}`);
-  const scoreBInput = document.getElementById(`scoreB_${matchId}`);
-  const statusSelect = document.getElementById(`status_${matchId}`);
-
-  if (!scoreAInput || !scoreBInput || !statusSelect) {
-    console.error("ไม่พบฟิลด์กรอกข้อมูลของแมตช์ ID:", matchId);
-    return;
-  }
-
-  const scoreAVal = scoreAInput.value.trim();
-  const scoreBVal = scoreBInput.value.trim();
-  const statusVal = statusSelect.value;
-
-  // ค้นหาแมตช์ในอาร์เรย์ข้อมูลหลัก
-  const matchIndex = tournamentMatches.findIndex(m => m.id === matchId || m.item === matchId);
-  if (matchIndex === -1) return;
-
-  // เตรียมข้อมูลผลสกอร์
-  const updatedData = {
-    scoreA: scoreAVal !== '' ? parseInt(scoreAVal, 10) : null,
-    scoreB: scoreBVal !== '' ? parseInt(scoreBVal, 10) : null,
-    status: statusVal,
-    updatedAt: new Date().toISOString()
-  };
-
-  // 1. อัปเดตข้อมูลในเครื่องปัจจุบันทันที
-  tournamentMatches[matchIndex].scoreA = updatedData.scoreA;
-  tournamentMatches[matchIndex].scoreB = updatedData.scoreB;
-  tournamentMatches[matchIndex].status = updatedData.status;
-
-  // บันทึกลง Local Storage กันเหนียว
+window.saveMatchResult = function(matchId) {
   try {
-    localStorage.setItem("LPHPP_MATCHES_CACHE", JSON.stringify(tournamentMatches));
-  } catch (e) {
-    console.warn("LocalStorage error:", e);
-  }
+    const inputA = document.getElementById(`scoreA-${matchId}`);
+    const inputB = document.getElementById(`scoreB-${matchId}`);
+    const selectStatus = document.getElementById(`status-${matchId}`);
 
-  // วาดหน้าจอเครื่องตัวเองใหม่ทันที
-  render();
+    if (!inputA || !inputB || !selectStatus) {
+      console.error(`ไม่พบ Input สำหรับ Match ID: ${matchId}`);
+      alert(`เกิดข้อผิดพลาด: ไม่พบช่องกรอกข้อมูลของคู่ #${matchId}`);
+      return;
+    }
 
-  // 2. ส่งข้อมูลขึ้น Firebase Realtime Database (จุดสำคัญที่ทำให้เครื่องอื่นอัปเดตตาม!)
-  if (typeof firebaseDB !== 'undefined' && firebaseDB) {
-    // บันทึกเจาะจงรายแมตช์ที่พาธ match_results/{matchId}
-    firebaseDB.ref(`match_results/${matchId}`).set(updatedData)
-      .then(() => {
-        console.log(`📡 ซิงค์ผลแมตช์ #${matchId} ขึ้น Cloud สำเร็จ:`, updatedData);
-      })
-      .catch(err => {
-        console.error("Firebase match sync error:", err);
-        alert("เกิดข้อผิดพลาดในการซิงค์ขึ้น Cloud: " + err.message);
+    const scoreA = parseInt(inputA.value, 10) || 0;
+    const scoreB = parseInt(inputB.value, 10) || 0;
+    const status = selectStatus.value;
+
+    // 1. อัปเดตข้อมูลใน Array ท้องถิ่น
+    let targetMatch = null;
+    if (typeof tournamentMatches !== 'undefined' && Array.isArray(tournamentMatches)) {
+      targetMatch = tournamentMatches.find(m => Number(m.id) === Number(matchId));
+    } else if (typeof matchesData !== 'undefined' && Array.isArray(matchesData)) {
+      targetMatch = matchesData.find(m => Number(m.id) === Number(matchId));
+    }
+
+    if (targetMatch) {
+      targetMatch.scoreA = scoreA;
+      targetMatch.scoreB = scoreB;
+      targetMatch.status = status;
+    }
+
+    // 2. ซิงค์ไปยัง Firebase Realtime Database
+    if (typeof firebase !== 'undefined' && firebase.database) {
+      const db = firebase.database();
+      db.ref(`match_results/${matchId}`).set({
+        scoreA: scoreA,
+        scoreB: scoreB,
+        status: status,
+        updatedAt: Date.now()
+      }).then(() => {
+        console.log(`✅ ซิงค์ผลคู่ #${matchId} ขึ้น Cloud สำเร็จ`);
+      }).catch((err) => {
+        console.error("❌ บันทึกขึ้น Cloud ล้มเหลว:", err);
       });
-  } else {
-    console.warn("Firebase ยังไม่ได้เชื่อมต่อ ไม่สามารถซิงค์ไปยังเครื่องอื่นได้");
+    }
+
+    // 3. บันทึกสำรองลง LocalStorage
+    try {
+      let localResults = JSON.parse(localStorage.getItem('lphpp_match_results') || '{}');
+      localResults[matchId] = { scoreA, scoreB, status };
+      localStorage.setItem('lphpp_match_results', JSON.stringify(localResults));
+    } catch (e) {
+      console.warn("ไม่สามารถบันทึกลง LocalStorage:", e);
+    }
+
+    // 4. วาดหน้าจอใหม่ทันที
+    if (typeof render === 'function') {
+      render();
+    }
+
+    // แสดงแจ้งเตือนสั้นๆ ที่คอนโซล
+    console.log(`บันทึกคู่ #${matchId} สำเร็จ: ${scoreA} - ${scoreB} (${status})`);
+  } catch (error) {
+    console.error("เกิดข้อผิดพลาดใน saveMatchResult:", error);
+    alert("เกิดข้อผิดพลาดขณะบันทึกผล กรุณาเปิด F12 Console เพื่อดูรายละเอียด");
   }
-}
+};
 
     function addScorerRecord(e) {
       if (e) e.preventDefault();
@@ -1552,49 +1589,45 @@ function resetAllRealResults() {
     else if (isPostponed) { statusClass = 'postponed'; statusText = 'เลื่อนการแข่งขัน'; }
 
     return `
-      <div class="match-card" id="match-card-${match.id}">
-        <!-- ส่วนหัวการ์ด: รหัสคู่ + สาย + สถานะ -->
-        <div class="match-card-header">
-          <span class="match-badge">#${match.id} • ${match.group || ''}</span>
-          <span class="status-badge ${statusClass}">${statusText}</span>
-        </div>
+    <div class="match-card" id="match-card-${match.id}">
+    <div class="match-card-header">
+      <span class="match-badge">#${match.id} • ${match.group || ''}</span>
+      <span class="status-badge ${statusClass}">${statusText}</span>
+    </div>
 
-        <!-- ส่วนชื่อทีมและสกอร์ -->
-        <div class="match-teams-row">
-          <div class="team-name home ${isFin && Number(match.scoreA) > Number(match.scoreB) ? 'winner' : ''}">${match.teamA}</div>
-          <div class="match-score-box">
-            ${isFin || isLive 
-              ? `<span class="score-display">${match.scoreA ?? 0} - ${match.scoreB ?? 0}</span>`
-              : (isPostponed ? `<span class="postponed-label">เลื่อนแข่ง</span>` : `<span class="vs-label">VS</span>`)
-            }
-          </div>
-          <div class="team-name away ${isFin && Number(match.scoreB) > Number(match.scoreA) ? 'winner' : ''}">${match.teamB}</div>
-        </div>
-
-        <!-- ส่วนเวลาและสถานที่ (ใส่ match.time เพื่อไม่ให้ขึ้นแค่คำว่า น. ว่างๆ) -->
-        <div class="match-footer-info">
-          <span><i data-lucide="clock"></i> ${match.time || '17.30 - 18.20'} น.</span>
-          <span><i data-lucide="map-pin"></i> ${match.venue || 'สนามกีฬา LPHPP'}</span>
-        </div>
-
-        <!-- แถบแอดมินสำหรับแก้ไขผล (แสดงเฉพาะเมื่อล็อกอินแอดมิน) -->
-        ${(typeof isAdmin !== 'undefined' && isAdmin) ? `
-          <div class="admin-quick-edit">
-            <span class="admin-label">แก้ไขผล:</span>
-            <input type="number" min="0" id="scoreA-${match.id}" value="${match.scoreA ?? 0}" class="admin-score-input" />
-            <span class="admin-sep">:</span>
-            <input type="number" min="0" id="scoreB-${match.id}" value="${match.scoreB ?? 0}" class="admin-score-input" />
-            <select id="status-${match.id}" class="admin-status-select">
-              <option value="upcoming" ${match.status === 'upcoming' ? 'selected' : ''}>ยังไม่เริ่ม</option>
-              <option value="live" ${match.status === 'live' ? 'selected' : ''}>กำลังแข่ง</option>
-              <option value="finished" ${match.status === 'finished' ? 'selected' : ''}>จบการแข่งขัน</option>
-              <option value="postponed" ${match.status === 'postponed' ? 'selected' : ''}>เลื่อนการแข่งขัน</option>
-            </select>
-            <button class="btn-save-match" onclick="saveMatchResult(${match.id})">บันทึก</button>
-          </div>
-        ` : ''}
+    <div class="match-teams-row">
+      <div class="team-name home">${match.teamA}</div>
+      <div class="match-score-box">
+        ${isFin || isLive 
+          ? `<span class="score-display">${match.scoreA ?? 0} - ${match.scoreB ?? 0}</span>`
+          : (isPostponed ? `<span class="postponed-label">เลื่อนแข่ง</span>` : `<span class="vs-label">VS</span>`)
+        }
       </div>
-    `;
+      <div class="team-name away">${match.teamB}</div>
+    </div>
+
+    <div class="match-footer-info">
+      <span><i data-lucide="clock"></i> ${match.time || '17.30 - 18.20'} น.</span>
+      <span><i data-lucide="map-pin"></i> ${match.venue || 'สนามกีฬา LPHPP'}</span>
+    </div>
+
+    ${(typeof isAdmin !== 'undefined' && isAdmin) ? `
+      <div class="admin-quick-edit">
+        <span class="admin-label">แก้ไขผล:</span>
+        <input type="number" min="0" id="scoreA-${match.id}" value="${match.scoreA ?? 0}" class="admin-score-input" />
+        <span class="admin-sep" style="color:#94a3b8; font-weight:bold;">:</span>
+        <input type="number" min="0" id="scoreB-${match.id}" value="${match.scoreB ?? 0}" class="admin-score-input" />
+        <select id="status-${match.id}" class="admin-status-select">
+          <option value="upcoming" ${match.status === 'upcoming' ? 'selected' : ''}>ยังไม่เริ่ม</option>
+          <option value="live" ${match.status === 'live' ? 'selected' : ''}>กำลังแข่ง</option>
+          <option value="finished" ${match.status === 'finished' ? 'selected' : ''}>จบการแข่งขัน</option>
+          <option value="postponed" ${match.status === 'postponed' ? 'selected' : ''}>เลื่อนการแข่งขัน</option>
+        </select>
+        <button type="button" class="btn-save-match" onclick="saveMatchResult(${match.id})">บันทึก</button>
+      </div>
+    ` : ''}
+  </div>
+`;
   }).join('')}
 </div> <!-- ปิด matches-grid แค่ตัวเดียวตรงนี้ -->
           </section>
