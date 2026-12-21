@@ -376,23 +376,27 @@
       color: var(--text-muted);
     }
 
+    /* จัดการ์ดแมตช์แข่งขันเป็น 2 คอลัมน์ (2x2 สำหรับ 4 คู่ต่อสัปดาห์) */
     .matches-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
-      gap: 16px;
+      display: grid !important;
+      grid-template-columns: repeat(2, 1fr) !important;
+      gap: 16px !important;
+      width: 100%;
     }
 
+    /* การ์ดแต่ละใบต้องกว้างพอดีคอลัมน์ของตัวเอง ไม่ขยายเต็มจอ */
     .match-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-md);
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      box-shadow: var(--shadow-card);
-      transition: transform 0.2s ease, border-color 0.2s ease;
+      width: 100%;
+      box-sizing: border-box;
     }
+
+    /* เมื่อเปิดบนมือถือหรือจอเล็กกว่า 900px ให้เรียงแถวเดี่ยวเพื่อให้อ่านง่าย */
+    @media (max-width: 900px) {
+      .matches-grid {
+        grid-template-columns: 1fr !important;
+      }
+    }
+
 
     .match-card:hover {
       border-color: rgba(59, 130, 246, 0.4);
@@ -1000,23 +1004,25 @@
       { id: 63, matchNo: 63, week: 16, dateStr: "Sun 21 Mar 27", timeStr: "19.30 - 20.20", group: "หญิง4", teamA: "Lady Process FC", teamB: "ล้างหน้าไก่ Lady (SA2)", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
       { id: 64, matchNo: 64, week: 16, dateStr: "Sun 21 Mar 27", timeStr: "20.30 - 21.20", group: "D10", teamA: "SEUA TUNG FC", teamB: "Engineering FC", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
 
-      // Week 17 (Sunday 28 Mar 27 & Sunday 04 Apr 27)
+      // Week 17 (Sunday 28 Mar 27)
       { id: 65, matchNo: 65, week: 17, dateStr: "Sun 28 Mar 27", timeStr: "17.30 - 18.20", group: "หญิง5", teamA: "Lady Process FC", teamB: "ธิดาสนาม", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
       { id: 66, matchNo: 66, week: 17, dateStr: "Sun 28 Mar 27", timeStr: "18.30 - 19.20", group: "หญิง6", teamA: "singha sao fc", teamB: "ล้างหน้าไก่ Lady (SA2)", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
-      { id: 67, matchNo: 67, week: 17, dateStr: "Sun 04 Apr 27", timeStr: "17.30 - 18.20", group: "QF-A", teamA: "อันดับ 1 สาย A", teamB: "อันดับ 2 สาย B", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
-      { id: 68, matchNo: 68, week: 17, dateStr: "Sun 04 Apr 27", timeStr: "18.30 - 19.20", group: "QF-B", teamA: "อันดับ 1 สาย B", teamB: "อันดับ 2 สาย A", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
-      { id: 69, matchNo: 69, week: 17, dateStr: "Sun 04 Apr 27", timeStr: "20.30 - 21.20", group: "QF-C", teamA: "อันดับ 1 สาย C", teamB: "อันดับ 2 สาย D", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
-      { id: 70, matchNo: 70, week: 17, dateStr: "Sun 04 Apr 27", timeStr: "17.30 - 18.20", group: "QF-D", teamA: "อันดับ 1 สาย D", teamB: "อันดับ 2 สาย C", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
 
-      // Week 18 (Sunday 25 Apr 27 - รอบรองชนะเลิศชาย)
-      { id: 71, matchNo: 71, week: 18, dateStr: "Sun 25 Apr 27", timeStr: "17.30 - 18.20", group: "SF1 (AB)", teamA: "ผู้ชนะ QF-A", teamB: "ผู้ชนะ QF-B", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
-      { id: 72, matchNo: 72, week: 18, dateStr: "Sun 25 Apr 27", timeStr: "18.30 - 19.20", group: "SF2 (CD)", teamA: "ผู้ชนะ QF-C", teamB: "ผู้ชนะ QF-D", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      // Week 18 ( Sunday 04 Apr 27)
+      { id: 67, matchNo: 67, week: 18, dateStr: "Sun 04 Apr 27", timeStr: "17.30 - 18.20", group: "QF-A", teamA: "รอผลจับฉลาก", teamB: "รอผลจับฉลาก", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 68, matchNo: 68, week: 18, dateStr: "Sun 04 Apr 27", timeStr: "18.30 - 19.20", group: "QF-B", teamA: "รอผลจับฉลาก", teamB: "รอผลจับฉลาก", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 69, matchNo: 69, week: 18, dateStr: "Sun 04 Apr 27", timeStr: "20.30 - 21.20", group: "QF-C", teamA: "รอผลจับฉลาก", teamB: "รอผลจับฉลาก", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 70, matchNo: 70, week: 18, dateStr: "Sun 04 Apr 27", timeStr: "17.30 - 18.20", group: "QF-D", teamA: "รอผลจับฉลาก", teamB: "รอผลจับฉลาก", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
 
-      // Week 19 (Saturday 01 May 27 - รอบชิงชนะเลิศ)
-      { id: 73, matchNo: 73, week: 19, dateStr: "Sat 01 May 27", timeStr: "17.30 - 18.20", group: "ชิงชนะเลิศ (หญิง)", teamA: "อันดับ 1 ทีมหญิง", teamB: "อันดับ 2 ทีมหญิง", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
-      { id: 74, matchNo: 74, week: 19, dateStr: "Sat 01 May 27", timeStr: "18.30 - 19.20", group: "ชิงอันดับ 3 (ชาย)", teamA: "ผู้แพ้ SF1", teamB: "ผู้แพ้ SF2", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
-      { id: 75, matchNo: 75, week: 19, dateStr: "Sat 01 May 27", timeStr: "19.30 - 20.20", group: "ชิงชนะเลิศ (อาวุโส)", teamA: "อันดับ 1 อาวุโส", teamB: "อันดับ 2 อาวุโส", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
-      { id: 76, matchNo: 76, week: 19, dateStr: "Sat 01 May 27", timeStr: "20.30 - 21.20", group: "ชิงชนะเลิศ (ชาย)", teamA: "ผู้ชนะ SF1", teamB: "ผู้ชนะ SF2", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" }
+      // Week 19 (Sunday 25 Apr 27 - รอบรองชนะเลิศชาย)
+      { id: 71, matchNo: 71, week: 19, dateStr: "Sun 25 Apr 27", timeStr: "17.30 - 18.20", group: "SF1 (AB)", teamA: "ผู้ชนะ QF-A", teamB: "ผู้ชนะ QF-B", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 72, matchNo: 72, week: 19, dateStr: "Sun 25 Apr 27", timeStr: "18.30 - 19.20", group: "SF2 (CD)", teamA: "ผู้ชนะ QF-C", teamB: "ผู้ชนะ QF-D", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+
+      // Week 20 (Saturday 01 May 27 - รอบชิงชนะเลิศ)
+      { id: 73, matchNo: 73, week: 20, dateStr: "Sat 01 May 27", timeStr: "17.30 - 18.20", group: "ชิงชนะเลิศ (หญิง)", teamA: "อันดับ 1 ทีมหญิง", teamB: "อันดับ 2 ทีมหญิง", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 74, matchNo: 74, week: 20, dateStr: "Sat 01 May 27", timeStr: "18.30 - 19.20", group: "ชิงอันดับ 3 (ชาย)", teamA: "ผู้แพ้ SF1", teamB: "ผู้แพ้ SF2", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 75, matchNo: 75, week: 20, dateStr: "Sat 01 May 27", timeStr: "19.30 - 20.20", group: "ชิงชนะเลิศ (อาวุโส)", teamA: "อันดับ 1 อาวุโส", teamB: "อันดับ 2 อาวุโส", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 76, matchNo: 76, week: 20, dateStr: "Sat 01 May 27", timeStr: "20.30 - 21.20", group: "ชิงชนะเลิศ (ชาย)", teamA: "ผู้ชนะ SF1", teamB: "ผู้ชนะ SF2", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" }
     ];
 
     let tournamentMatches = [...INITIAL_MATCHES];
@@ -1533,112 +1539,64 @@ function resetAllRealResults() {
               <div class="week-subtitle">${first.dateStr || ''} (${matches.length} คู่)</div>
             </div>
             <div class="matches-grid">
-             ${matches.map(m => {
-                const isFin = m.status === 'finished';
-                const isLive = m.status === 'live';
-                const isPostponed = m.status === 'postponed';
-                const match = m; // ประกาศเผื่อไว้ให้โค้ดด้านล่างที่เรียก match. สามารถใช้งานได้ด้วย
+  ${matches.map(m => {
+    const match = m;
+    const isFin = match.status === 'finished';
+    const isLive = match.status === 'live';
+    const isPostponed = match.status === 'postponed';
 
-                let statusClass = 'upcoming';
-                let statusText = 'ยังไม่เริ่ม';
+    let statusClass = 'upcoming';
+    let statusText = 'ยังไม่เริ่ม';
+    if (isFin) { statusClass = 'finished'; statusText = 'จบการแข่งขัน'; }
+    else if (isLive) { statusClass = 'live'; statusText = 'กำลังแข่ง'; }
+    else if (isPostponed) { statusClass = 'postponed'; statusText = 'เลื่อนการแข่งขัน'; }
 
-                if (isFin) {
-                  statusClass = 'finished';
-                  statusText = 'จบการแข่งขัน';
-                } else if (isLive) {
-                  statusClass = 'live';
-                  statusText = 'กำลังแข่ง';
-                } else if (isPostponed) {
-                  statusClass = 'postponed';
-                  statusText = 'เลื่อนการแข่งขัน';
-                }
-
-                let scoreText = 'VS';
-                if (isPostponed) {
-                  scoreText = 'เลื่อนแข่ง';
-                } else if (m.scoreA !== null && m.scoreB !== null) {
-                  scoreText = `${m.scoreA} - ${m.scoreB}`;
-                }
-
-                return `
-                  <article class="match-card">
-                    <div class="match-top">
-                      <span class="match-tag">#${m.matchNo} • สาย ${m.group}</span>
-                      <span class="status-badge ${statusClass}">${statusText}</span>
-                    </div>
-                    <div class="match-main">
-                      <div class="team-name home">${m.teamA}</div>
-                      ${(() => {
-  // ดึงตัวแปรแมตช์อัตโนมัติ (รองรับทั้งชื่อ match, m, หรือ item)
-  const currentMatch = (typeof match !== 'undefined') ? match : ((typeof m !== 'undefined') ? m : ((typeof item !== 'undefined') ? item : null));
-  if (!currentMatch) return '<div class="match-score-badge upcoming">VS</div>';
-
-  const sA = (currentMatch.scoreA !== undefined && currentMatch.scoreA !== null && currentMatch.scoreA !== '') 
-              ? currentMatch.scoreA 
-              : (currentMatch.homeScore !== undefined && currentMatch.homeScore !== null ? currentMatch.homeScore : null);
-  const sB = (currentMatch.scoreB !== undefined && currentMatch.scoreB !== null && currentMatch.scoreB !== '') 
-              ? currentMatch.scoreB 
-              : (currentMatch.awayScore !== undefined && currentMatch.awayScore !== null ? currentMatch.awayScore : null);
-
-  // 1. กรณีเลื่อนการแข่งขัน
-  if (currentMatch.status === 'เลื่อนการแข่งขัน' || currentMatch.status === 'postponed') {
     return `
-      <div class="match-score-badge postponed" style="background: rgba(245, 158, 11, 0.15); border: 1px solid #f59e0b; color: #fbbf24; padding: 4px 14px; border-radius: 8px; font-weight: 700; font-size: 14px;">
-        เลื่อนแข่ง
-      </div>
-    `;
-  }
+      <div class="match-card" id="match-card-${match.id}">
+        <!-- ส่วนหัวการ์ด: รหัสคู่ + สาย + สถานะ -->
+        <div class="match-card-header">
+          <span class="match-badge">#${match.id} • ${match.group || ''}</span>
+          <span class="status-badge ${statusClass}">${statusText}</span>
+        </div>
 
-  // 2. มีสกอร์ (กำลังแข่ง หรือ จบแล้ว)
-  if (sA !== null && sB !== null && (currentMatch.status === 'กำลังแข่ง' || currentMatch.status === 'จบการแข่งขัน' || currentMatch.status === 'live' || currentMatch.status === 'finished')) {
-    const isLive = currentMatch.status === 'กำลังแข่ง' || currentMatch.status === 'live';
-    return `
-      <div class="match-score-badge ${isLive ? 'live-score' : 'final-score'}" style="background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; color: #f87171; padding: 4px 16px; border-radius: 8px; font-weight: 800; font-size: 18px; letter-spacing: 2px;">
-        ${sA} - ${sB}
-      </div>
-    `;
-  }
+        <!-- ส่วนชื่อทีมและสกอร์ -->
+        <div class="match-teams-row">
+          <div class="team-name home ${isFin && Number(match.scoreA) > Number(match.scoreB) ? 'winner' : ''}">${match.teamA}</div>
+          <div class="match-score-box">
+            ${isFin || isLive 
+              ? `<span class="score-display">${match.scoreA ?? 0} - ${match.scoreB ?? 0}</span>`
+              : (isPostponed ? `<span class="postponed-label">เลื่อนแข่ง</span>` : `<span class="vs-label">VS</span>`)
+            }
+          </div>
+          <div class="team-name away ${isFin && Number(match.scoreB) > Number(match.scoreA) ? 'winner' : ''}">${match.teamB}</div>
+        </div>
 
-  // 3. ยังไม่เริ่มแข่ง
-  return `
-    <div class="match-score-badge upcoming" style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.15); color: #94a3b8; padding: 4px 14px; border-radius: 8px; font-weight: 700; font-size: 13px;">
-      VS
-    </div>
-  `;
-})()}
-                      <div class="team-name away">${m.teamB}</div>
-                    </div>
-                   <!-- ข้อมูลวันเวลาและสถานที่เดิม -->
-        <div class="match-footer">
-          <span><i data-lucide="clock"></i> ${match.time || ''} น.</span>
+        <!-- ส่วนเวลาและสถานที่ (ใส่ match.time เพื่อไม่ให้ขึ้นแค่คำว่า น. ว่างๆ) -->
+        <div class="match-footer-info">
+          <span><i data-lucide="clock"></i> ${match.time || '17.30 - 18.20'} น.</span>
           <span><i data-lucide="map-pin"></i> ${match.venue || 'สนามกีฬา LPHPP'}</span>
         </div>
 
-        <!-- 👇 นำโค้ดส่วนนี้ไปวางต่อท้าย เพื่อแสดงกล่องแก้ไขเมื่อเป็น Admin 👇 -->
+        <!-- แถบแอดมินสำหรับแก้ไขผล (แสดงเฉพาะเมื่อล็อกอินแอดมิน) -->
         ${(typeof isAdmin !== 'undefined' && isAdmin) ? `
-          <div class="admin-edit-row" style="margin-top: 12px; padding-top: 10px; border-top: 1px dashed rgba(255,255,255,0.15); display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-            <span style="font-size: 12px; color: #fbbf24; font-weight: 600;">แก้ไขผล:</span>
-            <input type="number" id="scoreA_${match.id || match.item}" value="${match.scoreA !== null && match.scoreA !== undefined ? match.scoreA : ''}" placeholder="0" style="width: 48px; padding: 4px 6px; text-align: center; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.2); border-radius: 4px; color: #fff; font-weight: bold;">
-            <span style="color: #94a3b8;">:</span>
-            <input type="number" id="scoreB_${match.id || match.item}" value="${match.scoreB !== null && match.scoreB !== undefined ? match.scoreB : ''}" placeholder="0" style="width: 48px; padding: 4px 6px; text-align: center; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.2); border-radius: 4px; color: #fff; font-weight: bold;">
-            
-            <select id="status_${match.id || match.item}" style="padding: 4px 8px; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.2); border-radius: 4px; color: #fff; font-size: 12px;">
+          <div class="admin-quick-edit">
+            <span class="admin-label">แก้ไขผล:</span>
+            <input type="number" min="0" id="scoreA-${match.id}" value="${match.scoreA ?? 0}" class="admin-score-input" />
+            <span class="admin-sep">:</span>
+            <input type="number" min="0" id="scoreB-${match.id}" value="${match.scoreB ?? 0}" class="admin-score-input" />
+            <select id="status-${match.id}" class="admin-status-select">
               <option value="upcoming" ${match.status === 'upcoming' ? 'selected' : ''}>ยังไม่เริ่ม</option>
               <option value="live" ${match.status === 'live' ? 'selected' : ''}>กำลังแข่ง</option>
               <option value="finished" ${match.status === 'finished' ? 'selected' : ''}>จบการแข่งขัน</option>
               <option value="postponed" ${match.status === 'postponed' ? 'selected' : ''}>เลื่อนการแข่งขัน</option>
             </select>
-
-            <button type="button" class="btn-save-score" onclick="saveMatchResult(${match.id || match.item})" style="background: #2563eb; color: #fff; border: none; border-radius: 4px; padding: 4px 12px; font-size: 12px; font-weight: bold; cursor: pointer;">
-              บันทึก
-            </button>
+            <button class="btn-save-match" onclick="saveMatchResult(${match.id})">บันทึก</button>
           </div>
         ` : ''}
-      </div> <!-- ปิดการ์ดแมตช์ -->
-                  </article>
-                `;
-              }).join('')}
-            </div>
+      </div>
+    `;
+  }).join('')}
+</div> <!-- ปิด matches-grid แค่ตัวเดียวตรงนี้ -->
           </section>
         `;
       });
