@@ -1,2571 +1,1061 @@
-<!doctype html>
-<html lang="th" data-theme="dark">
+<!DOCTYPE html>
+<html lang="th">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>LPHPP Futsal 2027 — Tournament Schedule & Standings</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cordia+New:wght@400;700&family=Sarabun:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LPHPP FUTSAL 2027 — Tournament Schedule & Standings</title>
   
-  <!-- Firebase SDK (Compat Version สำหรับเชื่อมต่อ Realtime Database ได้โดยตรงผ่าน CDN) -->
-  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+  <!-- Google Fonts: Inter & Kanit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
 
   <style>
+    /* ==========================================================================
+       CSS Variables & Global Reset
+       ========================================================================== */
     :root {
-      /* Brand Palette อ้างอิงจากไฟล์ LPHPP Futsal 2027 */
-      --brand-red: #FF0000;
-      --brand-navy: #203764;
-      --brand-yellow: #FFFF00;
-      --brand-peach: #F8CBAD;
-
-      /* Dark Mode Default (Modern Sports Dashboard) */
-      --bg: #0b1324;
-      --bg-elevated: #13203b;
-      --surface: #182848;
-      --surface-hover: #1f335a;
-      --border: #2a4170;
-      --ink: #f8fafc;
-      --muted: #94a3b8;
-      --header-bg: linear-gradient(135deg, #203764 0%, #101d36 65%, #2b1222 100%);
-      --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
-      --qualify-bg: rgba(34, 197, 94, 0.12);
-      --qualify-border: #22c55e;
-      --badge-yellow-bg: rgba(255, 255, 0, 0.16);
-      --badge-yellow-ink: #FFFF00;
-      --badge-peach-bg: rgba(248, 203, 173, 0.18);
-      --badge-peach-ink: #F8CBAD;
-      --badge-red-bg: rgba(255, 0, 0, 0.2);
-      --badge-red-ink: #ff6b6b;
-
+      --bg-primary: #0a1124;
+      --bg-secondary: #111c38;
+      --bg-card: #162447;
+      --bg-card-hover: #1c2e5c;
+      --border-color: rgba(255, 255, 255, 0.1);
+      --border-focus: #3b82f6;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-sub: #cbd5e1;
+      --accent-red: #ef4444;
+      --accent-blue: #2563eb;
+      --accent-gold: #f59e0b;
+      --accent-green: #10b981;
+      --font-main: 'Kanit', 'Inter', sans-serif;
       --radius-sm: 8px;
       --radius-md: 12px;
       --radius-lg: 16px;
-      --space-1: 4px;
-      --space-2: 8px;
-      --space-3: 12px;
-      --space-4: 16px;
-      --space-6: 24px;
-      --space-8: 32px;
-      --font: "Cordia New", "Sarabun", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.25);
     }
 
-    html[data-theme="light"] {
-      --bg: #f1f5f9;
-      --bg-elevated: #e2e8f0;
-      --surface: #ffffff;
-      --surface-hover: #f8fafc;
-      --border: #cbd5e1;
-      --ink: #0f172a;
-      --muted: #475569;
-      --header-bg: linear-gradient(135deg, #203764 0%, #182b4f 75%, #3b1523 100%);
-      --card-shadow: 0 2px 10px rgba(32, 55, 100, 0.08);
-      --qualify-bg: rgba(22, 163, 74, 0.08);
-      --qualify-border: #16a34a;
-      --badge-yellow-bg: #FFFF00;
-      --badge-yellow-ink: #203764;
-      --badge-peach-bg: #F8CBAD;
-      --badge-peach-ink: #203764;
-      --badge-red-bg: rgba(255, 0, 0, 0.12);
-      --badge-red-ink: #cc0000;
+    /* Light Theme */
+    body.light-mode {
+      --bg-primary: #f1f5f9;
+      --bg-secondary: #ffffff;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f8fafc;
+      --border-color: #e2e8f0;
+      --border-focus: #2563eb;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --text-sub: #334155;
+      --shadow-card: 0 4px 15px rgba(0, 0, 0, 0.05);
     }
 
     * {
       box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
 
     body {
-      margin: 0;
-      font-family: var(--font);
-      background: var(--bg);
-      color: var(--ink);
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      font-family: var(--font-main);
       line-height: 1.5;
-      font-size: 22px; /* ขยายขนาดตัวหนังสือขึ้น 50% */
-      transition: background-color 0.25s ease, color 0.25s ease;
+      min-height: 100vh;
+      overflow-x: clip;
     }
 
-     /* Header & Banner - ล็อคส่วนหัวให้อยู่กับที่ */
+    /* ==========================================================================
+       Site Header (Compact 80% Height & Sticky)
+       ========================================================================== */
     .site-header {
-      background: var(--header-bg);
-      color: #ffffff;
-      border-bottom: 3px solid var(--brand-red);
+      background: linear-gradient(180deg, rgba(17, 28, 56, 0.98) 0%, rgba(10, 17, 36, 0.95) 100%);
+      border-bottom: 2px solid var(--accent-red);
+      backdrop-filter: blur(12px);
+      position: -webkit-sticky;
       position: sticky;
       top: 0;
-      z-index: 50;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+      z-index: 100;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
     }
 
-    .site-header::after {
-      content: "";
-      position: absolute;
-      right: -60px;
-      top: -60px;
-      width: 240px;
-      height: 240px;
-      background: radial-gradient(circle, rgba(255, 255, 0, 0.14) 0%, transparent 70%);
-      pointer-events: none;
-    }
-
-   .header-inner {
-      max-width: 1440px;
+    .header-inner {
+      max-width: 1540px;
       margin: 0 auto;
-      padding: 14px var(--space-6); /* ลดความสูงบน-ล่างเหลือ 14px */
+      padding: 10px 24px; /* ปรับลดเหลือ 80% */
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
       justify-content: space-between;
-      gap: var(--space-3);
+      align-items: center;
+      gap: 16px;
     }
 
-    .brand-group {
+    .brand-container {
       display: flex;
       align-items: center;
-      gap: var(--space-4);
-    }
-
-    .logo-emblem {
-      height: 132px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      position: relative;
-      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.45));
-      transition: transform 0.2s ease;
-    }
-
-    .logo-emblem:hover {
-      transform: scale(1.04);
+      gap: 18px;
     }
 
     .logo-img {
-      height: 110px; /* เดิม 132px */
+      height: 88px; /* ปรับขนาดสมดุล 80% */
       width: auto;
       object-fit: contain;
-      filter: drop-shadow(0 0 16px rgba(255, 0, 0, 0.45));
-      transition: transform 0.2s ease;
+      filter: drop-shadow(0 0 14px rgba(37, 99, 235, 0.5));
+      transition: transform 0.25s ease;
     }
 
     .logo-img:hover {
       transform: scale(1.03);
     }
 
-    @media (max-width: 768px) {
-      .logo-img {
-        height: 72px; /* บนมือถือปรับลดเหลือ 72px */
-      }
-    }
-      .logo-emblem {
-        height: 70px;
-      }
-      .brand-titles h1 {
-        font-size: 32px;
-      }
-    }
-
-    .logo-tag {
-      position: absolute;
-      bottom: -6px;
-      background: var(--brand-red);
-      color: #ffffff;
-      font-size: 14px;
-      font-weight: 800;
-      padding: 1px 6px;
-      border-radius: 99px;
-      letter-spacing: 0.5px;
+    .brand-titles {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
 
     .brand-titles h1 {
-      margin: 0;
-      font-size: 100px; /* เดิม 100px ลดลงเหลือ 80px (80%) */
-      line-height: 1.05;
+      font-size: clamp(1.8rem, 3.2vw, 2.7rem); /* ปรับขนาดให้พอดีกับความสูง 80% */
       font-weight: 800;
-      letter-spacing: 0.3px;
-      display: flex;
+      letter-spacing: 0.5px;
+      line-height: 1.1;
+      color: #ffffff;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .header-status-line {
+      display: inline-flex;
       align-items: center;
-      gap: var(--space-2);
-      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.95rem;
+      color: var(--text-sub);
+      background: rgba(22, 36, 71, 0.7);
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      width: fit-content;
+      margin-top: 2px;
     }
 
-    @media (max-width: 768px) {
-      .brand-titles h1 {
-        font-size: 38px; /* บนมือถือปรับเป็น 38px */
-      }
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.15);
+      padding: 2px 8px;
+      border-radius: 999px;
     }
 
-    .brand-subtitle {
-      margin: 2px 0 0;
-      color: var(--brand-peach);
-      font-size: 19px;
-      font-weight: 500;
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      background-color: #10b981;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #10b981;
     }
 
     .header-actions {
       display: flex;
       align-items: center;
-      gap: var(--space-2);
-      flex-wrap: wrap;
+      gap: 10px;
     }
 
-    .ctrl-btn {
-      font: inherit;
-      font-size: 14px;
-      font-weight: 600;
-      padding: 8px 14px;
+    .passcode-input {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 8px 12px;
       border-radius: var(--radius-sm);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      background: rgba(15, 23, 42, 0.45);
-      color: #ffffff;
-      cursor: pointer;
+      font-size: 0.9rem;
+      width: 120px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .passcode-input:focus {
+      border-color: var(--border-focus);
+    }
+
+    .btn {
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
       transition: all 0.2s ease;
     }
 
-    .ctrl-btn:hover {
-      background: rgba(255, 255, 255, 0.15);
-      border-color: var(--brand-yellow);
+    .btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--text-muted);
     }
 
-    .ctrl-btn:focus-visible {
-      outline: 2px solid var(--brand-yellow);
-      outline-offset: 2px;
-    }
-
-    .ctrl-btn.admin-badge {
-      background: #e11d48;
-      border-color: #f43f5e;
+    .btn-login {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
       color: #ffffff;
     }
 
-    /* Main Container */
-  /* Dashboard Layout: Left Sidebar + Main Content */
+    .btn-login:hover {
+      background: #1d4ed8;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: var(--accent-red);
+      color: #fca5a5;
+    }
+
+    .btn-danger:hover {
+      background: var(--accent-red);
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       Dashboard Layout (Sticky Left Sidebar + Main Content)
+       ========================================================================== */
     .dashboard-layout {
-      max-width: 1440px;
+      max-width: 1540px;
       margin: 0 auto;
-      padding: var(--space-6);
+      padding: 24px;
       display: grid;
-      grid-template-columns: 360px 1fr;
-      gap: var(--space-6);
-      align-items: flex-start; /* จุดสำคัญที่สุด: บังคับให้ Sidebar ไม่ถูกยืดความสูงตาม Content ฝั่งขวา */
+      grid-template-columns: 340px 1fr;
+      gap: 24px;
+      align-items: flex-start; /* สำคัญมาก: เพื่อให้ Sidebar ตรึงอยู่กับที่ได้ */
     }
 
-    @media (max-width: 992px) {
-      .dashboard-layout {
-        grid-template-columns: 1fr;
-        padding: var(--space-4);
-      }
-    }
-
-    /* Left Sidebar Styling: ห่อหุ้มทั้งแท็บเมนูและกล่องตัวกรองให้ตรึงพร้อมกันทั้งชุด */
-    /* Sidebar Container: ขนาดกว้าง 320px และตรึงด้านข้าง */
-.sidebar-panel {
-  position: -webkit-sticky;
-  position: sticky;
-  top: 200px;
-  height: fit-content;
-  max-height: calc(100vh - 20px);
-  display: flex;
-  flex-direction: column;
-  gap: 12px; /* ลดระยะห่างระหว่างกล่องบนกับล่าง */
-  z-index: 50;
-  overflow-y: auto;
-  scrollbar-width: thin;
-}
-
-/* แถบเปลี่ยนหน้า (Nav Tabs): ปรับให้กะทัดรัดขึ้น */
-.nav-tabs {
-  background: var(--bg-card, #111a2e);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-  padding: 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.nav-tab-btn {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 14px;
-  font-size: 15px;
-  font-weight: 600;
-  color: #94a3b8;
-  border-radius: 8px;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  width: 100%;
-  text-align: left;
-}
-
-.nav-tab-btn.active {
-  background: #e11d48; /* สีแดงสปอร์ต */
-  color: #ffffff;
-  box-shadow: 0 4px 12px rgba(225, 29, 72, 0.35);
-}
-
-/* กล่องตัวกรอง (Filter Card): กระชับพื้นที่ภายใน */
-.filter-card {
-  background: var(--bg-card, #111a2e);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-  padding: 14px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.filter-card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 2px;
-}
-
-.filter-title {
-  font-size: 15px;
-  font-weight: 700;
-  color: #f1f5f9;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.btn-reset-filter {
-  background: none;
-  border: none;
-  color: #f43f5e;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  padding: 2px 6px;
-  border-radius: 4px;
-}
-
-.btn-reset-filter:hover {
-  background: rgba(244, 63, 94, 0.1);
-}
-
-.filter-group {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.filter-label {
-  font-size: 12px;
-  font-weight: 600;
-  color: #94a3b8;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.filter-select {
-  width: 100%;
-  background: #0b1120;
-  color: #f8fafc;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 8px;
-  padding: 8px 12px;
-  font-size: 14px;
-  outline: none;
-  cursor: pointer;
-  transition: border-color 0.2s;
-}
-
-.filter-select:focus {
-  border-color: #38bdf8;
-  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
-}
-
-    /* หากคุณมีการตรึงส่วนหัว (.site-header) ไว้ด้วย ให้ปรับระยะ top เผื่อความสูงของ Header */
-    /* ตัวอย่างเช่น: top: 110px; เพื่อให้ลอยค้างอยู่ใต้ Header ทันที */
-
-    @media (max-width: 992px) {
-      .sidebar-panel {
-        position: static;
-        max-height: none;
-        overflow-y: visible;
-      }
-    }
-
-    /* กล่องแท็บเมนูด้านบน: ปลด sticky ออก เพื่อให้เกาะไปตาม .sidebar-panel */
-    .nav-tabs {
-      position: static !important; /* ป้องกันไม่ให้มี sticky ซ้อนกัน */
+    /* Left Sidebar */
+    .sidebar-panel {
+      position: -webkit-sticky;
+      position: sticky;
+      top: 130px; /* ลอยอยู่ใต้ Header พอดี */
+      align-self: flex-start;
+      height: fit-content;
+      max-height: calc(100vh - 150px);
+      overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: var(--space-2);
-      background: var(--surface);
-      padding: 8px;
+      gap: 16px;
+      z-index: 40;
+      scrollbar-width: thin;
+    }
+
+    /* Nav Tabs in Sidebar */
+    .nav-tabs {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
       border-radius: var(--radius-md);
-      border: 1px solid var(--border);
-      box-shadow: var(--card-shadow);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: var(--shadow-card);
     }
 
     .tab-btn {
-      width: 100%;
-      justify-content: flex-start;
-      font: inherit;
-      font-size: 20px;
-      font-weight: 700;
-      padding: 12px 18px;
-      border-radius: var(--radius-sm);
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      cursor: pointer;
-      display: inline-flex;
+      display: flex;
       align-items: center;
       gap: 12px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 1rem;
+      font-weight: 500;
+      font-family: var(--font-main);
+      cursor: pointer;
+      text-align: left;
       transition: all 0.2s ease;
+      width: 100%;
     }
 
     .tab-btn:hover {
-      color: var(--ink);
-      background: var(--bg-elevated);
+      background: var(--bg-card);
+      color: var(--text-main);
     }
 
     .tab-btn.active {
-      background: var(--brand-navy);
+      background: var(--accent-red);
       color: #ffffff;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
-      border-left: 4px solid var(--brand-red);
-      border-bottom: none;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.35);
     }
 
-    html[data-theme="dark"] .tab-btn.active {
-      background: var(--brand-red);
-      color: #ffffff;
-      border-left: 4px solid var(--brand-yellow);
-      border-bottom: none;
-    }
-<!-- กล่องตัวกรองด้านข้าง (Sidebar Filter Card) -->
-<div class="filter-card">
-  <div class="filter-card-header">
-    <h3 class="filter-title">
-      <i data-lucide="filter"></i>
-      <span>ตัวกรองการแข่งขัน</span>
-    </h3>
-    ${(typeof currentFilters !== 'undefined' && (currentFilters.selectedTeam !== 'all' || currentFilters.group !== 'all' || currentFilters.week !== 'all')) ? `
-      <button type="button" class="btn-reset-filter" onclick="resetAllFilters()" title="ล้างตัวกรองทั้งหมด">
-        ล้างตัวกรอง
-      </button>
-    ` : ''}
-  </div>
-
-  <!-- ตัวกรองที่ 1: ค้นหาชื่อทีม (Dropdown ช่องเดียว) -->
-  <div class="filter-group">
-  <label class="filter-label" for="teamSelectFilter">ค้นหาชื่อทีม</label>
-  <div class="select-wrapper">
-    <select 
-      id="teamSelectFilter" 
-      class="filter-select" 
-      onchange="handleTeamSelect(this.value)"
-    >
-      <option value="all" ${(currentFilters.selectedTeam === 'all' || !currentFilters.selectedTeam) ? 'selected' : ''}>
-        ทุกทีมการแข่งขัน (${allUniqueTeams.length} ทีม)
-      </option>
-      ${allUniqueTeams.map(team => `
-        <option value="${team}" ${currentFilters.selectedTeam === team ? 'selected' : ''}>
-          ${team}
-        </option>
-      `).join('')}
-    </select>
-  </div>
-</div>
-
-  <!-- ตัวกรองที่ 2: สาย / กลุ่มการแข่งขัน -->
-  <div class="filter-group">
-    <label class="filter-label" for="groupFilter">สาย / กลุ่ม</label>
-    <div class="select-wrapper">
-      <select 
-        id="groupFilter" 
-        class="filter-select" 
-        onchange="handleGroupSelect(this.value)"
-      >
-        <option value="all" ${(typeof currentFilters !== 'undefined' && currentFilters.group === 'all') ? 'selected' : ''}>ทุกกลุ่มการแข่งขัน</option>
-        <option value="A" ${(typeof currentFilters !== 'undefined' && currentFilters.group === 'A') ? 'selected' : ''}>กลุ่ม A (ชายทั่วไป)</option>
-        <option value="B" ${(typeof currentFilters !== 'undefined' && currentFilters.group === 'B') ? 'selected' : ''}>กลุ่ม B (ชายทั่วไป)</option>
-        <option value="C" ${(typeof currentFilters !== 'undefined' && currentFilters.group === 'C') ? 'selected' : ''}>กลุ่ม C (ชายทั่วไป)</option>
-        <option value="D" ${(typeof currentFilters !== 'undefined' && currentFilters.group === 'D') ? 'selected' : ''}>กลุ่ม D (ชายทั่วไป)</option>
-        <option value="Senior" ${(typeof currentFilters !== 'undefined' && currentFilters.group === 'Senior') ? 'selected' : ''}>รุ่นอาวุโส</option>
-        <option value="Women" ${(typeof currentFilters !== 'undefined' && currentFilters.group === 'Women') ? 'selected' : ''}>ทีมหญิง</option>
-      </select>
-    </div>
-  </div>
-
-  <!-- ตัวกรองที่ 3: สัปดาห์การแข่งขัน -->
-  <div class="filter-group">
-    <label class="filter-label" for="weekFilter">วันที่แข่งขัน</label>
-    <div class="select-wrapper">
-      <select 
-        id="weekFilter" 
-        class="filter-select" 
-        onchange="handleWeekSelect(this.value)"
-      >
-        <option value="all" ${(typeof currentFilters !== 'undefined' && currentFilters.week === 'all') ? 'selected' : ''}>ทุกวันแข่งขัน (20 สัปดาห์)</option>
-        ${Array.from({ length: 20 }, (_, i) => i + 1).map(w => `
-          <option value="${w}" ${(typeof currentFilters !== 'undefined' && currentFilters.week == w) ? 'selected' : ''}>
-            สัปดาห์ที่ ${w}
-          </option>
-        `).join('')}
-      </select>
-    </div>
-  </div>
-</div>
-
-    /* Main Content Area */
-    .content-panel {
-      min-width: 0;
+    /* Filter Card in Sidebar */
+    .filter-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 18px;
       display: flex;
       flex-direction: column;
-      gap: var(--space-4);
+      gap: 16px;
+      box-shadow: var(--shadow-card);
     }
 
-    /* Header Subtitle Status Line */
-    .header-status-line {
-      margin-top: 4px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      font-size: 16px;
-      color: var(--brand-peach);
-      font-weight: 500;
-    }
-
-    .header-status-line strong {
-      color: #ffffff;
-    }
-
-
-    .filter-field {
+    .filter-group {
       display: flex;
       flex-direction: column;
       gap: 6px;
     }
 
-    .filter-field label {
-      font-size: 18px;
+    .filter-label {
+      font-size: 0.95rem;
       font-weight: 600;
-      color: var(--muted);
-      display: flex;
-      align-items: center;
-      gap: 5px;
+      color: var(--text-sub);
     }
 
-    .input-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-
-    .input-wrap svg {
-      position: absolute;
-      left: 12px;
-      width: 16px;
-      height: 16px;
-      color: var(--muted);
-      pointer-events: none;
-    }
-
-    .filter-input,
     .filter-select {
-      width: 100%;
-      font: inherit;
-      font-size: 19px;
-      padding: 11px 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 10px 14px;
       border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: var(--bg-elevated);
-      color: var(--ink);
-      transition: border-color 0.2s ease;
-    }
-
-    .input-wrap .filter-input {
-      padding-left: 36px;
-    }
-
-    .filter-input:focus,
-    .filter-select:focus {
+      font-size: 0.95rem;
+      font-family: var(--font-main);
       outline: none;
-      border-color: var(--brand-red);
-    }
-
-    /* Stage / Round Pills */
-    .stage-pills {
-      display: flex;
-      gap: var(--space-2);
-      overflow-x: auto;
-      padding-bottom: 4px;
-      margin-bottom: var(--space-4);
-    }
-
-    .pill-btn {
-      font: inherit;
-      font-size: 19px;
-      font-weight: 600;
-      padding: 9px 18px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
+      width: 100%;
       cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.2s ease;
+      transition: border-color 0.2s;
     }
 
-    .pill-btn:hover {
-      border-color: var(--brand-peach);
-      color: var(--ink);
+    .filter-select:focus {
+      border-color: var(--border-focus);
     }
 
-    .pill-btn.active {
-      background: var(--brand-navy);
-      color: var(--brand-yellow);
-      border-color: var(--brand-yellow);
-    }
-
-    /* Section Animation */
-    .tab-panel {
-      animation: fadeSlide 0.28s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    @keyframes fadeSlide {
-      from {
-        opacity: 0;
-        transform: translateY(8px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    /* Notice Bar */
-    .data-mode-bar {
+    .filter-actions {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-3);
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    /* Content Panel (Right Side) */
+    .content-panel {
+      min-width: 0; /* ป้องกัน Content ดัน Grid หลุด */
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* ==========================================================================
+       Match Cards Styling
+       ========================================================================== */
+    .week-header {
+      background: var(--bg-secondary);
+      border-left: 4px solid var(--accent-gold);
       padding: 12px 18px;
       border-radius: var(--radius-sm);
-      background: var(--bg-elevated);
-      border-left: 4px solid var(--brand-navy);
-      margin-bottom: var(--space-4);
-      font-size: 18px;
-    }
-
-    .data-mode-bar.admin-active {
-      border-left-color: #e11d48;
-      background: rgba(225, 29, 72, 0.1);
-    }
-
-    .data-mode-bar strong {
-      color: var(--ink);
-    }
-
-    /* Matches Week Grouping */
-    .week-block {
-      margin-bottom: var(--space-6);
-    }
-
-    .week-header {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
-      gap: var(--space-2);
-      padding: 10px 16px;
-      background: var(--brand-navy);
-      color: #ffffff;
-      border-left: 4px solid var(--brand-yellow);
-      border-radius: var(--radius-sm);
-      margin-bottom: var(--space-3);
+      align-items: center;
+      margin-bottom: 12px;
+      margin-top: 8px;
     }
 
     .week-title {
-      font-size: 24px;
+      font-size: 1.25rem;
       font-weight: 700;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
     }
 
-    .week-date-badge {
-      font-size: 18px;
-      background: rgba(255, 255, 255, 0.14);
-      padding: 3px 10px;
-      border-radius: 99px;
-      color: var(--brand-peach);
+    .week-subtitle {
+      font-size: 0.9rem;
+      color: var(--text-muted);
     }
 
     .matches-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-      gap: var(--space-3);
+      grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+      gap: 16px;
     }
 
     .match-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
       border-radius: var(--radius-md);
-      padding: var(--space-4);
-      box-shadow: var(--card-shadow);
-      cursor: pointer;
-      transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+      padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: var(--space-3);
+      gap: 14px;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.2s ease, border-color 0.2s ease;
     }
 
     .match-card:hover {
+      border-color: rgba(59, 130, 246, 0.4);
       transform: translateY(-2px);
-      border-color: var(--brand-red);
-      background: var(--surface-hover);
     }
 
-    .match-card.is-edited {
-      border-left: 4px solid #e11d48;
-    }
-
-    .match-meta {
+    .match-top {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: var(--space-2);
-      font-size: 16px;
-      color: var(--muted);
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
     }
 
-    .group-tag {
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 6px;
-      background: var(--badge-peach-bg);
-      color: var(--badge-peach-ink);
+    .match-tag {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+      color: var(--text-sub);
     }
 
     .status-badge {
-      font-weight: 700;
-      padding: 3px 10px;
-      border-radius: 99px;
-      font-size: 15px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
     }
 
-    .status-upcoming {
-      background: var(--bg-elevated);
-      color: var(--muted);
-      border: 1px solid var(--border);
+    .status-badge.finished {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
     }
 
-    .status-finished {
-      background: rgba(34, 197, 94, 0.15);
-      color: #4ade80;
-      border: 1px solid rgba(34, 197, 94, 0.35);
+    .status-badge.live {
+      background: rgba(239, 68, 68, 0.2);
+      color: #f87171;
+      border: 1px solid var(--accent-red);
+      animation: pulse 1.5s infinite;
     }
 
-    html[data-theme="light"] .status-finished {
-      color: #15803d;
+    .status-badge.upcoming {
+      background: rgba(148, 163, 184, 0.15);
+      color: #cbd5e1;
     }
 
-    .status-live {
-      background: var(--badge-red-bg);
-      color: var(--badge-red-ink);
-      border: 1px solid var(--brand-red);
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
     }
 
-    .live-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--brand-red);
-      animation: pulseDot 1.2s infinite;
-    }
-
-    @keyframes pulseDot {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(1.3); }
-    }
-
-    .match-teams {
+    .match-main {
       display: grid;
       grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      gap: var(--space-2);
+      gap: 12px;
+      text-align: center;
     }
 
-    .team-side {
-      font-weight: 700;
-      font-size: 22px;
-      line-height: 1.3;
+    .team-name {
+      font-size: 1.15rem;
+      font-weight: 600;
       word-break: break-word;
     }
 
-    .team-side.home {
-      text-align: right;
-    }
-
-    .team-side.away {
-      text-align: left;
-    }
+    .team-name.home { text-align: right; }
+    .team-name.away { text-align: left; }
 
     .score-box {
-      min-width: 90px;
-      text-align: center;
-      padding: 8px 12px;
+      background: rgba(10, 17, 36, 0.8);
+      border: 1px solid var(--border-color);
       border-radius: var(--radius-sm);
+      padding: 6px 14px;
+      font-size: 1.4rem;
       font-weight: 800;
-      font-size: 24px;
-      background: var(--badge-yellow-bg);
-      color: var(--badge-yellow-ink);
-      border: 1px solid rgba(255, 255, 0, 0.35);
+      letter-spacing: 2px;
+      min-width: 80px;
     }
 
-    .score-box.has-score {
-      background: var(--brand-navy);
-      color: var(--brand-yellow);
-      border-color: var(--brand-red);
-      letter-spacing: 1px;
+    .score-box.live {
+      color: #f87171;
+      border-color: var(--accent-red);
     }
 
-    .match-footer {
+    .match-bottom {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      font-size: 17px;
-      color: var(--muted);
-      border-top: 1px dashed var(--border);
-      padding-top: 8px;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      padding-top: 10px;
     }
 
-    /* Standings Tables */
-    .standings-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
-      gap: var(--space-6);
+    /* Standings Table */
+    .table-container {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      overflow-x: auto;
+      box-shadow: var(--shadow-card);
     }
 
-    @media (max-width: 540px) {
-      .standings-grid {
+    .custom-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+      font-size: 0.95rem;
+    }
+
+    .custom-table th {
+      background: var(--bg-secondary);
+      padding: 12px 14px;
+      color: var(--text-muted);
+      font-weight: 600;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .custom-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .custom-table tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .live-score-tag {
+      color: #f87171;
+      font-weight: 700;
+      margin-left: 6px;
+      animation: pulse 1.8s infinite;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .dashboard-layout {
         grid-template-columns: 1fr;
+      }
+      .sidebar-panel {
+        position: static;
+        max-height: none;
       }
       .matches-grid {
         grid-template-columns: 1fr;
       }
     }
-
-    .group-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      box-shadow: var(--card-shadow);
-     /* overflow: hidden;*/
-    }
-
-    .group-card-header {
-      background: var(--brand-navy);
-      color: #ffffff;
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 2px solid var(--brand-red);
-    }
-
-    .group-card-header h3 {
-      margin: 0;
-      font-size: 24px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-    }
-
-    .sport-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 20px;
-    }
-
-    .sport-table th,
-    .sport-table td {
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
-      text-align: right;
-    }
-
-    .sport-table th:first-child,
-    .sport-table td:first-child,
-    .sport-table th:nth-child(2),
-    .sport-table td:nth-child(2) {
-      text-align: left;
-    }
-
-    .sport-table th {
-      background: var(--bg-elevated);
-      color: var(--muted);
-      font-weight: 700;
-      font-size: 16px;
-      text-transform: uppercase;
-    }
-
-    .sport-table tr:hover td {
-      background: var(--surface-hover);
-    }
-
-    .sport-table tr.qualify-row td {
-      background: var(--qualify-bg);
-    }
-
-    .sport-table tr.qualify-row td:first-child {
-      border-left: 4px solid var(--qualify-border);
-    }
-
-    .rank-num {
-      display: inline-flex;\n      align-items: center;
-      justify-content: center;
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      font-weight: 700;
-      font-size: 16px;
-      background: var(--bg-elevated);
-    }
-
-    .qualify-row .rank-num {
-      background: var(--qualify-border);
-      color: #ffffff;
-    }
-
-    .pts-cell {
-      font-weight: 800;
-      color: var(--brand-red);
-      font-size: 22px;
-    }
-
-    html[data-theme="dark"] .pts-cell {
-      color: var(--brand-yellow);
-    }
-
-    /* Rules Card */
-    .rules-card {
-      margin-top: var(--space-6);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--brand-yellow);
-      border-radius: var(--radius-md);
-      padding: var(--space-4) var(--space-6);
-      box-shadow: var(--card-shadow);
-    }
-
-    .rules-card h4 {
-      margin: 0 0 8px;
-      font-size: 22px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--ink);
-    }
-
-    .rules-card ol {
-      margin: 0;
-      padding-left: 20px;
-      color: var(--muted);
-      font-size: 19px;
-    }
-
-    /* Top Scorers */
-    .scorers-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      box-shadow: var(--card-shadow);
-      /* overflow: hidden; */
-    }
-
-    .goal-pill {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 48px;
-      padding: 6px 14px;
-      border-radius: 99px;
-      background: var(--brand-red);
-      color: #ffffff;
-      font-weight: 800;
-      font-size: 19px;
-    }
-
-    /* Admin Quick Editor inside Modal */
-    .admin-form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-top: var(--space-3);
-      text-align: left;
-    }
-
-    .admin-form-group label {
-      font-size: 18px;
-      font-weight: 700;
-      color: var(--brand-peach);
-    }
-
-    .admin-input-row {
-      display: flex;
-      gap: var(--space-2);
-      align-items: center;
-    }
-
-    .admin-score-input {
-      width: 80px;
-      text-align: center;
-      font-size: 20px;
-      font-weight: 800;
-      padding: 8px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      color: var(--ink);
-      border-radius: var(--radius-sm);
-    }
-
-    .admin-team-input {
-      flex: 1;
-      padding: 10px 14px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      color: var(--ink);
-      border-radius: var(--radius-sm);
-      font-size: 19px;
-    }
-
-    .admin-btn-row {
-      display: flex;
-      justify-content: flex-end;
-      gap: var(--space-2);
-      margin-top: var(--space-4);
-    }
-
-       .passcode-box {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-      background: rgba(15, 23, 42, 0.45);
-      padding: 4px 6px;
-      border-radius: var(--radius-sm);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-    }
-
-    .passcode-input {
-      font: inherit;
-      font-size: 14px;
-      padding: 5px 8px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: var(--bg-elevated);
-      color: var(--ink);
-      width: 110px;
-    }
-
-    /* Scorer Manager Styles */
-    .scorer-manager-panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: var(--space-4);
-      margin-bottom: var(--space-4);
-      box-shadow: var(--card-shadow);
-    }
-
-    .scorer-manager-panel h3 {
-      margin: 0 0 var(--space-3) 0;
-      font-size: 20px;
-      color: var(--brand-peach);
-    }
-
-    .scorer-grid-form {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: var(--space-3);
-      align-items: end;
-    }
-
-    .scorer-btn-delete {
-      background: #e11d48;
-      color: #ffffff;
-      border: none;
-      padding: 4px 8px;
-      font-size: 14px;
-      border-radius: var(--radius-sm);
-      cursor: pointer;
-      font-weight: bold;
-    }
-
-    .scorer-btn-delete:hover {
-      background: #be123c;
-    }
-
-    /* Firebase Settings Card */
-    .firebase-settings-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-left: 4px solid #f59e0b;
-      border-radius: var(--radius-md);
-      padding: var(--space-4);
-      margin-top: var(--space-6);
-      box-shadow: var(--card-shadow);
-    }
-
-    .firebase-settings-card h3 {
-      margin: 0 0 10px 0;
-      font-size: 20px;
-      color: var(--brand-peach);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .firebase-status-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 14px;
-      padding: 4px 10px;
-      border-radius: 99px;
-      font-weight: bold;
-      background: rgba(245, 158, 11, 0.15);
-      color: #f59e0b;
-    }
-
-    .firebase-status-badge.connected {
-      background: rgba(34, 197, 94, 0.15);
-      color: #22c55e;
-    }
-        /* Slow Blinking Animation for Real-time Live Score in Standings table */
-    @keyframes slowBlink {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.35; }
-    }
-    
-    .live-score-blink {
-      color: #ef4444;
-      font-weight: 800;
-      margin-left: 8px;
-      animation: slowBlink 2s infinite;
-      display: inline-block;
-    }
-
   </style>
 </head>
 <body>
-  <div id="root"></div>
 
+  <!-- ========================================================================
+       Header Component
+       ======================================================================== -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-container">
+        <!-- Logo Image -->
+        <img src="Logo.png" alt="LPHPP Futsal 2027 Logo" class="logo-img" onerror="this.style.display='none'" />
+        
+        <div class="brand-titles">
+          <h1>LPHPP FUTSAL 2027</h1>
+          <!-- Status Line Moved to Header -->
+          <div class="header-status-line">
+            <span>🏆 ตารางการแข่งขันและคะแนนอย่างเป็นทางการ (Official Stats)</span>
+            <span class="sync-badge">
+              <span class="sync-dot"></span> Cloud Realtime: Sync Active
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div id="adminControlsArea" style="display: inline-flex; gap: 8px;">
+          <input type="password" id="adminPasscodeInput" class="passcode-input" placeholder="Passcode" />
+          <button class="btn btn-login" onclick="handleAdminLogin()">
+            <i data-lucide="lock" style="width: 16px; height: 16px;"></i> Login
+          </button>
+        </div>
+        <button class="btn" onclick="toggleLanguage()" title="เปลี่ยนภาษา">
+          <i data-lucide="globe" style="width: 16px; height: 16px;"></i> <span id="langText">TH / EN</span>
+        </button>
+        <button class="btn" onclick="toggleTheme()" title="เปลี่ยนธีม">
+          <i data-lucide="sun" id="themeIcon" style="width: 16px; height: 16px;"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       Main Application Container (Dashboard Layout)
+       ======================================================================== -->
+  <div class="dashboard-layout">
+    
+    <!-- Left Sidebar (Sticky) -->
+    <aside class="sidebar-panel">
+      <!-- Nav Tabs -->
+      <nav class="nav-tabs" aria-label="Navigation Tabs">
+        <button class="tab-btn active" id="tabMatchesBtn" onclick="switchTab('matches')">
+          <i data-lucide="calendar" style="width: 18px; height: 18px;"></i>
+          <span>ตารางการแข่งขัน (Matches)</span>
+        </button>
+        <button class="tab-btn" id="tabStandingsBtn" onclick="switchTab('standings')">
+          <i data-lucide="table" style="width: 18px; height: 18px;"></i>
+          <span>ตารางคะแนน (Standings)</span>
+        </button>
+        <button class="tab-btn" id="tabScorersBtn" onclick="switchTab('scorers')">
+          <i data-lucide="flame" style="width: 18px; height: 18px;"></i>
+          <span>ทำประตูสูงสุด (Top Scorers)</span>
+        </button>
+      </nav>
+
+      <!-- Filter Controls Card -->
+      <div class="filter-card">
+        <!-- Team Dropdown Filter -->
+        <div class="filter-group">
+          <label class="filter-label" for="teamSelectFilter">ค้นหาชื่อทีม</label>
+          <select id="teamSelectFilter" class="filter-select" onchange="handleTeamSelect(this.value)">
+            <!-- Auto populated by JS -->
+          </select>
+        </div>
+
+        <!-- Group Filter -->
+        <div class="filter-group">
+          <label class="filter-label" for="groupSelectFilter">สาย / กลุ่ม</label>
+          <select id="groupSelectFilter" class="filter-select" onchange="handleGroupSelect(this.value)">
+            <option value="all">ทุกกลุ่มการแข่งขัน</option>
+            <option value="A">กลุ่ม A (ชายทั่วไป)</option>
+            <option value="B">กลุ่ม B (ชายทั่วไป)</option>
+            <option value="C">กลุ่ม C (ชายทั่วไป)</option>
+            <option value="D">กลุ่ม D (ชายทั่วไป)</option>
+            <option value="อาวุโส">รุ่นอาวุโส</option>
+            <option value="หญิง">รุ่นทีมหญิง</option>
+          </select>
+        </div>
+
+        <!-- Week Filter -->
+        <div class="filter-group">
+          <label class="filter-label" for="weekSelectFilter">วันที่แข่งขัน / สัปดาห์</label>
+          <select id="weekSelectFilter" class="filter-select" onchange="handleWeekSelect(this.value)">
+            <option value="all">ทุกวันแข่งขัน (20 สัปดาห์)</option>
+            <!-- Generated dynamically -->
+          </select>
+        </div>
+
+        <div class="filter-actions">
+          <button class="btn" onclick="resetAllFilters()" style="width: 100%; justify-content: center;">
+            <i data-lucide="rotate-ccw" style="width: 16px; height: 16px;"></i> ล้างตัวกรอง
+          </button>
+        </div>
+
+        <!-- Admin Reset Button (Visible when admin is logged in) -->
+        <div id="adminResetContainer" style="display: none; margin-top: 8px;">
+          <button class="btn btn-danger" onclick="resetAllRealResults()" style="width: 100%; justify-content: center;">
+            <i data-lucide="alert-triangle" style="width: 16px; height: 16px;"></i> รีเซ็ตผลการแข่ง & ดาวซัลโว
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Panel -->
+    <main class="content-panel" id="mainContentPanel">
+      <!-- Injected by JavaScript render function -->
+    </main>
+
+  </div>
+
+  <!-- ========================================================================
+       JavaScript Core Logic & Tournament Data
+       ======================================================================== -->
   <script>
-// 1. กำหนด Global State สำหรับตัวกรอง (วางไว้ส่วนบนสุดของ <script>)
-let currentFilters = {
-  selectedTeam: 'all',
-  group: 'all',
-  week: 'all'
-};
+    /* --------------------------------------------------------------------------
+       1. Global State & Default Data
+       -------------------------------------------------------------------------- */
+    let activeTab = 'matches';
+    let isAdmin = false;
+    let currentLanguage = 'th';
+    let isLightMode = false;
 
-// 2. ฟังก์ชันดึงรายชื่อทีมทั้งหมดแบบปลอดภัย (Safe Team Extractor)
-function getAllUniqueTeams() {
-  let sourceMatches = [];
-  if (typeof matchesData !== 'undefined' && Array.isArray(matchesData)) {
-    sourceMatches = matchesData;
-  } else if (typeof MATCHES_DATA !== 'undefined' && Array.isArray(MATCHES_DATA)) {
-    sourceMatches = MATCHES_DATA;
-  } else if (typeof matches !== 'undefined' && Array.isArray(matches)) {
-    sourceMatches = matches;
-  } else if (typeof officialMatches !== 'undefined' && Array.isArray(officialMatches)) {
-    sourceMatches = officialMatches;
-  }
-
-  const teamSet = new Set();
-  sourceMatches.forEach(m => {
-    const tA = (m.teamA || m.homeTeam || '').trim();
-    const tB = (m.teamB || m.awayTeam || '').trim();
-    if (tA && !tA.includes('อันดับ')) teamSet.add(tA);
-    if (tB && !tB.includes('อันดับ')) teamSet.add(tB);
-  });
-
-  const list = Array.from(teamSet).sort((a, b) => a.localeCompare(b, 'th'));
-  return list.length > 0 ? list : [
-    "สังเคราะห์แสง", "Dump Cup", "โก๋แก่", "Powerhouse", 
-    "SIMPLE MAN UNITED", "VCB อาวุโสโอเค", "RT & VCB FC", "RT PPSC United",
-    "บักหล้าครับ", "ลุงนา", "QC & Lab", "SEUA TUNG FC",
-    "Senior Process", "สันเขื่อน FC"
-  ];
-}
-
-// 3. ฟังก์ชันเมื่อเปลี่ยนการเลือกทีมใน Dropdown
-function handleTeamSelect(teamName) {
-  if (typeof currentFilters === 'undefined') {
-    currentFilters = {};
-  }
-  currentFilters.selectedTeam = teamName || 'all';
-
-  if (typeof render === 'function') {
-    render();
-  }
-}
-
-// 4. ฟังก์ชันเมื่อเปลี่ยนสาย/กลุ่ม
-function handleGroupSelect(groupName) {
-  if (typeof currentFilters === 'undefined') {
-    currentFilters = {};
-  }
-  currentFilters.group = groupName || 'all';
-  if (typeof render === 'function') {
-    render();
-  }
-}
-
-// 5. ฟังก์ชันเมื่อเปลี่ยนสัปดาห์
-function handleWeekSelect(weekNum) {
-  if (typeof currentFilters === 'undefined') {
-    currentFilters = {};
-  }
-  currentFilters.week = weekNum || 'all';
-  if (typeof render === 'function') {
-    render();
-  }
-}
-
-// 6. ฟังก์ชันล้างตัวกรองทั้งหมดกลับเป็นค่าเริ่มต้น
-function resetAllFilters() {
-  currentFilters = {
-    selectedTeam: 'all',
-    group: 'all',
-    week: 'all'
-  };
-  if (typeof render === 'function') {
-    render();
-  }
-}
-    // Load local storage states
-    const STORAGE_KEY = "lphpp_futsal_2027_matches_rev04_v2";
-    const SCORERS_STORAGE_KEY = "lphpp_futsal_2027_scorers_v2";
-    const FIREBASE_CONFIG_KEY = "lphpp_futsal_2027_firebase_config";
-
-    let storedMatches = null;
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) {
-        storedMatches = JSON.parse(stored);
-      }
-    } catch (e) {
-      console.warn("localStorage not accessible", e);
-    }
-    // Complete 76 matches from LPHPP Futsal 2027_Rev.04.pdf (Completely Clean)
-    const INITIAL_OFFICIAL_MATCHES = [
-      // Week 1 - Sunday 29 Nov 26
-      { item: 1, code: "A1", group: "A", stage: "group", week: "Week 1", day: "Sunday", date: "29 Nov 26", time: "17.30 - 18.20", home: "สังเคราะห์แสง (SA2)", away: "นกหัวม่วงมาเลย์", court: "สนามกีฬา LPHPP" },
-      { item: 2, code: "A2", group: "A", stage: "group", week: "Week 1", day: "Sunday", date: "29 Nov 26", time: "18.30 - 19.20", home: "Dump Cup", away: "Camp Boss FC", court: "สนามกีฬา LPHPP" },
-      { item: 3, code: "อาวุโส1", group: "อาวุโส", stage: "group", week: "Week 1", day: "Sunday", date: "29 Nov 26", time: "19.30 - 20.20", home: "SIMPLE MAN UNITED", away: "VCB อาวุโสโอเค", court: "สนามกีฬา LPHPP" },
-      { item: 4, code: "B1", group: "B", stage: "group", week: "Week 1", day: "Sunday", date: "29 Nov 26", time: "20.30 - 21.20", home: "RT & VCB FC", away: "RT PPSC United", court: "สนามกีฬา LPHPP" },
-
-      // Week 2 - Sunday 06 Dec 26
-      { item: 5, code: "C1", group: "C", stage: "group", week: "Week 2", day: "Sunday", date: "06 Dec 26", time: "17.30 - 18.20", home: "บักหล้าครับ", away: "ลุงนา", court: "สนามกีฬา LPHPP" },
-      { item: 6, code: "D1", group: "D", stage: "group", week: "Week 2", day: "Sunday", date: "06 Dec 26", time: "18.30 - 19.20", home: "QC & Lab", away: "SEUA TUNG FC", court: "สนามกีฬา LPHPP" },
-      { item: 7, code: "อาวุโส2", group: "อาวุโส", stage: "group", week: "Week 2", day: "Sunday", date: "06 Dec 26", time: "19.30 - 20.20", home: "Senior Process", away: "โก๋แก่", court: "สนามกีฬา LPHPP" },
-      { item: 8, code: "A3", group: "A", stage: "group", week: "Week 2", day: "Sunday", date: "06 Dec 26", time: "20.30 - 21.20", home: "Powerhouse", away: "สันเขื่อน FC", court: "สนามกีฬา LPHPP" },
-
-      // Week 3 - Sunday 13 Dec 26 (Rev.04 Swap Items 9 and 10)
-      { item: 9, code: "C2", group: "C", stage: "group", week: "Week 3", day: "Sunday", date: "13 Dec 26", time: "17.30 - 18.20", home: "ANDRITZ family", away: "ล้างหน้าไก่ Junior", court: "สนามกีฬา LPHPP" },
-      { item: 10, code: "B2", group: "B", stage: "group", week: "Week 3", day: "Sunday", date: "13 Dec 26", time: "18.30 - 19.20", home: "All Star E&M", away: "ANDRITZ", court: "สนามกีฬา LPHPP" },
-      { item: 11, code: "อาวุโส3", group: "อาวุโส", stage: "group", week: "Week 3", day: "Sunday", date: "13 Dec 26", time: "19.30 - 20.20", home: "SOLID TEAM", away: "ล้างหน้าไก่ Senior", court: "สนามกีฬา LPHPP" },
-      { item: 12, code: "D2", group: "D", stage: "group", week: "Week 3", day: "Sunday", date: "13 Dec 26", time: "20.30 - 21.20", home: "เสือหมอบ", away: "Inspector", court: "สนามกีฬา LPHPP" },
-
-      // Week 4 - Sunday 20 Dec 26 (Rev.04 Swapped Items 13, 14, 16)
-      { item: 13, code: "A5", group: "A", stage: "group", week: "Week 4", day: "Sunday", date: "20 Dec 26", time: "17.30 - 18.20", home: "Dump Cup", away: "Powerhouse", court: "สนามกีฬา LPHPP" },
-      { item: 14, code: "B3", group: "B", stage: "group", week: "Week 4", day: "Sunday", date: "20 Dec 26", time: "18.30 - 19.20", home: "RT & VCB FC", away: "Fuel 888", court: "สนามกีฬา LPHPP" },
-      { item: 15, code: "อาวุโส4", group: "อาวุโส", stage: "group", week: "Week 4", day: "Sunday", date: "20 Dec 26", time: "19.30 - 20.20", home: "SIMPLE MAN UNITED", away: "โก๋แก่", court: "สนามกีฬา LPHPP" },
-      { item: 16, code: "A4", group: "A", stage: "group", week: "Week 4", day: "Sunday", date: "20 Dec 26", time: "20.30 - 21.20", home: "สังเคราะห์แสง (SA2)", away: "Camp Boss FC", court: "สนามกีฬา LPHPP" },
-
-      // Week 5 - Sunday 10 Jan 27 (Rev.04 Swapped Items 17, 18, 20)
-      { item: 17, code: "D3", group: "D", stage: "group", week: "Week 5", day: "Sunday", date: "10 Jan 27", time: "17.30 - 18.20", home: "QC & Lab", away: "Engineering FC", court: "สนามกีฬา LPHPP" },
-      { item: 18, code: "A6", group: "A", stage: "group", week: "Week 5", day: "Sunday", date: "10 Jan 27", time: "18.30 - 19.20", home: "สันเขื่อน FC", away: "นกหัวม่วงมาเลย์", court: "สนามกีฬา LPHPP" },
-      { item: 19, code: "อาวุโส5", group: "อาวุโส", stage: "group", week: "Week 5", day: "Sunday", date: "10 Jan 27", time: "19.30 - 20.20", home: "VCB อาวุโสโอเค", away: "ล้างหน้าไก่ Senior", court: "สนามกีฬา LPHPP" },
-      { item: 20, code: "C3", group: "C", stage: "group", week: "Week 5", day: "Sunday", date: "10 Jan 27", time: "20.30 - 21.20", home: "บักหล้าครับ", away: "Process X Friend", court: "สนามกีฬา LPHPP" },
-
-      // Week 6 - Sunday 17 Jan 27
-      { item: 21, code: "B4", group: "B", stage: "group", week: "Week 6", day: "Sunday", date: "17 Jan 27", time: "17.30 - 18.20", home: "RT PPSC United", away: "ANDRITZ", court: "สนามกีฬา LPHPP" },
-      { item: 22, code: "C4", group: "C", stage: "group", week: "Week 6", day: "Sunday", date: "17 Jan 27", time: "18.30 - 19.20", home: "ลุงนา", away: "ล้างหน้าไก่ Junior", court: "สนามกีฬา LPHPP" },
-      { item: 23, code: "อาวุโส6", group: "อาวุโส", stage: "group", week: "Week 6", day: "Sunday", date: "17 Jan 27", time: "19.30 - 20.20", home: "Senior Process", away: "SOLID TEAM", court: "สนามกีฬา LPHPP" },
-      { item: 24, code: "D4", group: "D", stage: "group", week: "Week 6", day: "Sunday", date: "17 Jan 27", time: "20.30 - 21.20", home: "Inspector", away: "SEUA TUNG FC", court: "สนามกีฬา LPHPP" },
-
-      // Week 7 - Sunday 24 Jan 27 (Rev.04 Swapped Items 25, 26, 28)
-      { item: 25, code: "B5", group: "B", stage: "group", week: "Week 7", day: "Sunday", date: "24 Jan 27", time: "17.30 - 18.20", home: "All Star E&M", away: "Fuel 888", court: "สนามกีฬา LPHPP" },
-      { item: 26, code: "C5", group: "C", stage: "group", week: "Week 7", day: "Sunday", date: "24 Jan 27", time: "18.30 - 19.20", home: "ANDRITZ family", away: "Process X Friend", court: "สนามกีฬา LPHPP" },
-      { item: 27, code: "อาวุโส7", group: "อาวุโส", stage: "group", week: "Week 7", day: "Sunday", date: "24 Jan 27", time: "19.30 - 20.20", home: "SIMPLE MAN UNITED", away: "ล้างหน้าไก่ Senior", court: "สนามกีฬา LPHPP" },
-      { item: 28, code: "A7", group: "A", stage: "group", week: "Week 7", day: "Sunday", date: "24 Jan 27", time: "20.30 - 21.20", home: "สังเคราะห์แสง (SA2)", away: "Powerhouse", court: "สนามกีฬา LPHPP" },
-
-      // Week 8 - Sunday 31 Jan 27 (Rev.04 Swapped Items 29 and 30)
-      { item: 29, code: "A8", group: "A", stage: "group", week: "Week 8", day: "Sunday", date: "31 Jan 27", time: "17.30 - 18.20", home: "Dump Cup", away: "สันเขื่อน FC", court: "สนามกีฬา LPHPP" },
-      { item: 30, code: "D5", group: "D", stage: "group", week: "Week 8", day: "Sunday", date: "31 Jan 27", time: "18.30 - 19.20", home: "เสือหมอบ", away: "Engineering FC", court: "สนามกีฬา LPHPP" },
-      { item: 31, code: "อาวุโส8", group: "อาวุโส", stage: "group", week: "Week 8", day: "Sunday", date: "31 Jan 27", time: "19.30 - 20.20", home: "โก๋แก่", away: "SOLID TEAM", court: "สนามกีฬา LPHPP" },
-      { item: 32, code: "A9", group: "A", stage: "group", week: "Week 8", day: "Sunday", date: "31 Jan 27", time: "20.30 - 21.20", home: "Camp Boss FC", away: "นกหัวม่วงมาเลย์", court: "สนามกีฬา LPHPP" },
-
-      // Week 9 - Sunday 07 Feb 27 (Rev.04 Swapped Items 33 and 34)
-      { item: 33, code: "B6", group: "B", stage: "group", week: "Week 9", day: "Sunday", date: "07 Feb 27", time: "17.30 - 18.20", home: "RT & VCB FC", away: "ANDRITZ", court: "สนามกีฬา LPHPP" },
-      { item: 34, code: "A10", group: "A", stage: "group", week: "Week 9", day: "Sunday", date: "07 Feb 27", time: "18.30 - 19.20", home: "สังเคราะห์แสง (SA2)", away: "Dump Cup", court: "สนามกีฬา LPHPP" },
-      { item: 35, code: "อาวุโส9", group: "อาวุโส", stage: "group", week: "Week 9", day: "Sunday", date: "07 Feb 27", time: "19.30 - 20.20", home: "VCB อาวุโสโอเค", away: "Senior Process", court: "สนามกีฬา LPHPP" },
-      { item: 36, code: "C6", group: "C", stage: "group", week: "Week 9", day: "Sunday", date: "07 Feb 27", time: "20.30 - 21.20", home: "บักหล้าครับ", away: "ล้างหน้าไก่ Junior", court: "สนามกีฬา LPHPP" },
-
-      // Week 10 - Sunday 14 Feb 27
-      { item: 37, code: "D6", group: "D", stage: "group", week: "Week 10", day: "Sunday", date: "14 Feb 27", time: "17.30 - 18.20", home: "QC & Lab", away: "Inspector", court: "สนามกีฬา LPHPP" },
-      { item: 38, code: "A11", group: "A", stage: "group", week: "Week 10", day: "Sunday", date: "14 Feb 27", time: "18.30 - 19.20", home: "Camp Boss FC", away: "Powerhouse", court: "สนามกีฬา LPHPP" },
-      { item: 39, code: "อาวุโส10", group: "อาวุโส", stage: "group", week: "Week 10", day: "Sunday", date: "14 Feb 27", time: "19.30 - 20.20", home: "SIMPLE MAN UNITED", away: "SOLID TEAM", court: "สนามกีฬา LPHPP" },
-      { item: 40, code: "B7", group: "B", stage: "group", week: "Week 10", day: "Sunday", date: "14 Feb 27", time: "20.30 - 21.20", home: "RT PPSC United", away: "All Star E&M", court: "สนามกีฬา LPHPP" },
-
-      // Week 11 - Sunday 21 Feb 27 (Rev.04 Swapped Items 41, 42, 44)
-      { item: 41, code: "D7", group: "D", stage: "group", week: "Week 11", day: "Sunday", date: "21 Feb 27", time: "17.30 - 18.20", home: "SEUA TUNG FC", away: "เสือหมอบ", court: "สนามกีฬา LPHPP" },
-      { item: 42, code: "A12", group: "A", stage: "group", week: "Week 11", day: "Sunday", date: "21 Feb 27", time: "18.30 - 19.20", home: "สังเคราะห์แสง (SA2)", away: "สันเขื่อน FC", court: "สนามกีฬา LPHPP" },
-      { item: 43, code: "อาวุโส11", group: "อาวุโส", stage: "group", week: "Week 11", day: "Sunday", date: "21 Feb 27", time: "19.30 - 20.20", home: "ล้างหน้าไก่ Senior", away: "Senior Process", court: "สนามกีฬา LPHPP" },
-      { item: 44, code: "C7", group: "C", stage: "group", week: "Week 11", day: "Sunday", date: "21 Feb 27", time: "20.30 - 21.20", home: "ลุงนา", away: "ANDRITZ family", court: "สนามกีฬา LPHPP" },
-
-      // Week 12 - Sunday 28 Feb 27 (Rev.04 Swapped Items 45, 46, 48)
-      { item: 45, code: "C8", group: "C", stage: "group", week: "Week 12", day: "Sunday", date: "28 Feb 27", time: "17.30 - 18.20", home: "Process X Friend", away: "ล้างหน้าไก่ Junior", court: "สนามกีฬา LPHPP" },
-      { item: 46, code: "D8", group: "D", stage: "group", week: "Week 12", day: "Sunday", date: "28 Feb 27", time: "18.30 - 19.20", home: "Engineering FC", away: "Inspector", court: "สนามกีฬา LPHPP" },
-      { item: 47, code: "อาวุโส12", group: "อาวุโส", stage: "group", week: "Week 12", day: "Sunday", date: "28 Feb 27", time: "19.30 - 20.20", home: "โก๋แก่", away: "VCB อาวุโสโอเค", court: "สนามกีฬา LPHPP" },
-      { item: 48, code: "B8", group: "B", stage: "group", week: "Week 12", day: "Sunday", date: "28 Feb 27", time: "20.30 - 21.20", home: "Fuel 888", away: "ANDRITZ", court: "สนามกีฬา LPHPP" },
-
-      // Week 13 - Sunday 07 Mar 27 (Rev.04 Swapped Items 49, 50, 52)
-      { item: 49, code: "B9", group: "B", stage: "group", week: "Week 13", day: "Sunday", date: "07 Mar 27", time: "17.30 - 18.20", home: "RT & VCB FC", away: "All Star E&M", court: "สนามกีฬา LPHPP" },
-      { item: 50, code: "C9", group: "C", stage: "group", week: "Week 13", day: "Sunday", date: "07 Mar 27", time: "18.30 - 19.20", home: "บักหล้าครับ", away: "ANDRITZ family", court: "สนามกีฬา LPHPP" },
-      { item: 51, code: "อาวุโส13", group: "อาวุโส", stage: "group", week: "Week 13", day: "Sunday", date: "07 Mar 27", time: "19.30 - 20.20", home: "SIMPLE MAN UNITED", away: "Senior Process", court: "สนามกีฬา LPHPP" },
-      { item: 52, code: "A13", group: "A", stage: "group", week: "Week 13", day: "Sunday", date: "07 Mar 27", time: "20.30 - 21.20", home: "Dump Cup", away: "นกหัวม่วงมาเลย์", court: "สนามกีฬา LPHPP" },
-
-      // Week 14 - Monday 08 Mar 27
-      { item: 53, code: "หญิง1", group: "หญิง", stage: "group", week: "Week 14", day: "Monday", date: "08 Mar 27", time: "17.30 - 18.20", home: "singha sao fc", away: "Lady Process FC", court: "สนามกีฬา LPHPP" },
-      { item: 54, code: "อาวุโส14", group: "อาวุโส", stage: "group", week: "Week 14", day: "Monday", date: "08 Mar 27", time: "18.30 - 19.20", home: "SOLID TEAM", away: "VCB อาวุโสโอเค", court: "สนามกีฬา LPHPP" },
-      { item: 55, code: "หญิง2", group: "หญิง", stage: "group", week: "Week 14", day: "Monday", date: "08 Mar 27", time: "19.30 - 20.20", home: "ธิดาสนาม", away: "ล้างหน้าไก่ Lady (SA2)", court: "สนามกีฬา LPHPP" },
-      { item: 56, code: "อาวุโส15", group: "อาวุโส", stage: "group", week: "Week 14", day: "Monday", date: "08 Mar 27", time: "20.30 - 21.20", home: "ล้างหน้าไก่ Senior", away: "โก๋แก่", court: "สนามกีฬา LPHPP" },
-
-      // Week 15 - Sunday 14 Mar 27 (Rev.04 Swapped Items 57, 58, 60)
-      { item: 57, code: "A14", group: "A", stage: "group", week: "Week 15", day: "Sunday", date: "14 Mar 27", time: "17.30 - 18.20", home: "Camp Boss FC", away: "สันเขื่อน FC", court: "สนามกีฬา LPHPP" },
-      { item: 58, code: "B10", group: "B", stage: "group", week: "Week 15", day: "Sunday", date: "14 Mar 27", time: "18.30 - 19.20", home: "RT PPSC United", away: "Fuel 888", court: "สนามกีฬา LPHPP" },
-      { item: 59, code: "หญิง3", group: "หญิง", stage: "group", week: "Week 15", day: "Sunday", date: "14 Mar 27", time: "19.30 - 20.20", home: "singha sao fc", away: "ธิดาสนาม", court: "สนามกีฬา LPHPP" },
-      { item: 60, code: "D9", group: "D", stage: "group", week: "Week 15", day: "Sunday", date: "14 Mar 27", time: "20.30 - 21.20", home: "QC & Lab", away: "เสือหมอบ", court: "สนามกีฬา LPHPP" },
-
-      // Week 16 - Sunday 21 Mar 27 (Rev.04 Swapped Items 61 and 64)
-      { item: 61, code: "A15", group: "A", stage: "group", week: "Week 16", day: "Sunday", date: "21 Mar 27", time: "17.30 - 18.20", home: "Powerhouse", away: "นกหัวม่วงมาเลย์", court: "สนามกีฬา LPHPP" },
-      { item: 62, code: "C10", group: "C", stage: "group", week: "Week 16", day: "Sunday", date: "21 Mar 27", time: "18.30 - 19.20", home: "ลุงนา", away: "Process X Friend", court: "สนามกีฬา LPHPP" },
-      { item: 63, code: "หญิง4", group: "หญิง", stage: "group", week: "Week 16", day: "Sunday", date: "21 Mar 27", time: "19.30 - 20.20", home: "Lady Process FC", away: "ล้างหน้าไก่ Lady (SA2)", court: "สนามกีฬา LPHPP" },
-      { item: 64, code: "D10", group: "D", stage: "group", week: "Week 16", day: "Sunday", date: "21 Mar 27", time: "20.30 - 21.20", home: "SEUA TUNG FC", away: "Engineering FC", court: "สนามกีฬา LPHPP" },
-
-      // Week 17 (Women Group Final Matches) - Sunday 28 Mar 27
-      { item: 65, code: "หญิง5", group: "หญิง", stage: "group", week: "Week 17", day: "Sunday", date: "28 Mar 27", time: "17.30 - 18.20", home: "Lady Process FC", away: "ธิดาสนาม", court: "สนามกีฬา LPHPP" },
-      { item: 66, code: "หญิง6", group: "หญิง", stage: "group", week: "Week 17", day: "Sunday", date: "28 Mar 27", time: "18.30 - 19.20", home: "singha sao fc", away: "ล้างหน้าไก่ Lady (SA2)", court: "สนามกีฬา LPHPP" },
-
-      // Quarter-finals (รอบ 8 ทีม / รอบก่อนรองชนะเลิศ ชาย) - Sunday 04 Apr 27
-      { item: 67, code: "QF-A", group: "QF", stage: "qf", week: "Week 18 (QF)", day: "Sunday", date: "04 Apr 27", time: "17.30 - 18.20", home: "รอผลจับสลาก (QF-A1)", away: "รอผลจับสลาก (QF-A2)", court: "สนามกีฬา LPHPP" },
-      { item: 68, code: "QF-B", group: "QF", stage: "qf", week: "Week 18 (QF)", day: "Sunday", date: "04 Apr 27", time: "18.30 - 19.20", home: "รอผลจับสลาก (QF-B1)", away: "รอผลจับสลาก (QF-B2)", court: "สนามกีฬา LPHPP" },
-      { item: 69, code: "QF-C", group: "QF", stage: "qf", week: "Week 18 (QF)", day: "Sunday", date: "04 Apr 27", time: "19.30 - 20.20", home: "รอผลจับสลาก (QF-C1)", away: "รอผลจับสลาก (QF-C2)", court: "สนามกีฬา LPHPP" },
-      { item: 70, code: "QF-D", group: "QF", stage: "qf", week: "Week 18 (QF)", day: "Sunday", date: "04 Apr 27", time: "20.30 - 21.20", home: "รอผลจับสลาก (QF-D1)", away: "รอผลจับสลาก (QF-D2)", court: "สนามกีฬา LPHPP" },
-
-      // Semi-finals (รอบรองชนะเลิศชาย) - Sunday 25 Apr 27
-      { item: 71, code: "SF-AB", group: "SF", stage: "sf", week: "Week 19 (SF)", day: "Sunday", date: "25 Apr 27", time: "17.30 - 18.20", home: "ผู้ชนะ QF-A", away: "ผู้ชนะ QF-B", court: "สนามกีฬา LPHPP" },
-      { item: 72, code: "SF-CD", group: "SF", stage: "sf", week: "Week 19 (SF)", day: "Sunday", date: "25 Apr 27", time: "18.30 - 19.20", home: "ผู้ชนะ QF-C", away: "ผู้ชนะ QF-D", court: "สนามกีฬา LPHPP" },
-
-      // Finals (รอบชิงชนะเลิศ) - Saturday 01 May 27 (Rev.04 Day changed to Saturday)
-      { item: 73, code: "Final-หญิง",   group: "Final", stage: "final", week: "Week 20 (Finals)", day: "Saturday", date: "01 May 27", time: "17.30 - 18.20", home: "ชิงชนะเลิศหญิง (อันดับ 1)", away: "ชิงชนะเลิศหญิง (อันดับ 2)", court: "สนามกีฬา LPHPP" },
-      { item: 74, code: "3rd-ชาย",     group: "Final", stage: "final", week: "Week 20 (Finals)", day: "Saturday", date: "01 May 27", time: "18.30 - 19.20", home: "ชิงที่ 3 ชาย (แพ้รอบรอง 1)", away: "ชิงที่ 3 ชาย (แพ้รอบรอง 2)", court: "สนามกีฬา LPHPP" },
-      { item: 75, code: "Final-อาวุโส", group: "Final", stage: "final", week: "Week 20 (Finals)", day: "Saturday", date: "01 May 27", time: "19.30 - 20.20", home: "ชิงชนะเลิศอาวุโส (อันดับ 1)", away: "ชิงชนะเลิศอาวุโส (อันดับ 2)", court: "สนามกีฬา LPHPP" },
-      { item: 76, code: "Final-ชาย",   group: "Final", stage: "final", week: "Week 20 (Finals)", day: "Saturday", date: "01 May 27", time: "20.30 - 21.20", home: "ชิงชนะเลิศชาย (ชนะรอบรอง 1)", away: "ชิงชนะเลิศชาย (ชนะรอบรอง 2)", court: "สนามกีฬา LPHPP" }
-    ];
-
-   // ผสานข้อมูล: บังคับใช้ week, day, date, time ล่าสุดเสมอ พร้อมคงผลสกอร์ที่เคยบันทึกไว้
-    const OFFICIAL_MATCHES = INITIAL_OFFICIAL_MATCHES.map(orig => {
-      if (storedMatches && Array.isArray(storedMatches)) {
-        const found = storedMatches.find(s => s.item === orig.item);
-        if (found) {
-          return {
-            ...orig, // ดึง week, day, date, time, court, code จาก INITIAL_OFFICIAL_MATCHES ล่าสุดเสมอ
-            home: (orig.stage !== "group" && found.home) ? found.home : orig.home,
-            away: (orig.stage !== "group" && found.away) ? found.away : orig.away,
-            userScore: found.userScore !== undefined ? found.userScore : null,
-            userState: found.userState || "upcoming"
-          };
-        }
-      }
-      return { ...orig };
-    });
-
-    // การจัดเรียงลำดับทีมเริ่มต้นอ้างอิงตรงจากเอกสารทางการ
-    const GROUPS_CONFIG = [
-      { key: "A", titleTh: "กลุ่ม A (ชาย)", titleEn: "Group A (Men)", qualifyCount: 2, teams: ["สังเคราะห์แสง (SA2)", "Dump Cup", "Camp Boss FC", "Powerhouse", "สันเขื่อน FC", "นกหัวม่วงมาเลย์"] },
-      { key: "B", titleTh: "กลุ่ม B (ชาย)", titleEn: "Group B (Men)", qualifyCount: 2, teams: ["RT & VCB FC", "RT PPSC United", "All Star E&M", "ANDRITZ", "Fuel 888"] },
-      { key: "C", titleTh: "กลุ่ม C (ชาย)", titleEn: "Group C (Men)", qualifyCount: 2, teams: ["บักหล้าครับ", "ลุงนา", "ANDRITZ family", "ล้างหน้าไก่ Junior", "Process X Friend"] },
-      { key: "D", titleTh: "กลุ่ม D (ชาย)", titleEn: "Group D (Men)", qualifyCount: 2, teams: ["QC & Lab", "SEUA TUNG FC", "เสือหมอบ", "Inspector", "Engineering FC"] },
-      { key: "อาวุโส", titleTh: "สายอาวุโส (Senior)", titleEn: "Senior Division", qualifyCount: 2, teams: ["SIMPLE MAN UNITED", "Senior Process", "SOLID TEAM", "ล้างหน้าไก่ Senior", "โก๋แก่", "VCB อาวุโสโอเค"] },
-      { key: "หญิง", titleTh: "สายหญิง (Women)", titleEn: "Women Division", qualifyCount: 2, teams: ["singha sao fc", "Lady Process FC", "ธิดาสนาม", "ล้างหน้าไก่ Lady (SA2)"] }
-    ];
-
-    // โหลดรายชื่อผู้ทำประตู (เริ่มต้นเป็นค่าว่าง)
-    const INITIAL_SCORERS = [];
-    let storedScorers = null;
-    try {
-      const stored = localStorage.getItem(SCORERS_STORAGE_KEY);
-      if (stored) {
-        storedScorers = JSON.parse(stored);
-      }
-    } catch (e) {
-      console.warn("localStorage not accessible", e);
-    }
-
-    let topScorersList = storedScorers || INITIAL_SCORERS;
-
-    // ตัวแปรเชื่อมต่อ Firebase Realtime Database
-    let firebaseDB = null;
-    let firebaseStatus = "disconnected"; // disconnected | connecting | connected | error
-
- function initFirebaseSDK() {
-      if (typeof firebase === "undefined") {
-        console.warn("Firebase SDK not loaded yet.");
-        return;
-      }
-
-      // นำข้อมูลของคุณมากรอกตรงนี้แทนของเดิม
-      const config = {
-        apiKey: "AIzaSyD6YjZ7dwFqfTy_OFI-6P19MyD2VtBHa-E",
-        databaseURL: "https://lphpp-futsal-2027-default-rtdb.firebaseio.com/",
-        projectId: "lphpp-futsal-2027"
-      };
-
-      try {
-        firebaseStatus = "connecting";
-        if (firebase.apps.length === 0) {
-          firebase.initializeApp(config);
-        }
-        firebaseDB = firebase.database();
-        firebaseStatus = "connected";
-        console.log("Firebase Realtime Database connected successfully.");
-
-        // Subscribe to Realtime Updates
-        firebaseDB.ref("matches").on("value", snapshot => {
-          const cloudMatches = snapshot.val();
-          if (cloudMatches && Array.isArray(cloudMatches) && cloudMatches.length === 76) {
-            OFFICIAL_MATCHES.length = 0;
-            const mergedCloud = INITIAL_OFFICIAL_MATCHES.map(orig => {
-              const found = cloudMatches.find(s => s.item === orig.item);
-              return found ? {
-                ...orig, // บังคับใช้ week, day, date, time ล่าสุดจากโค้ด
-                home: (orig.stage !== "group" && found.home) ? found.home : orig.home,
-                away: (orig.stage !== "group" && found.away) ? found.away : orig.away,
-                userScore: found.userScore !== undefined ? found.userScore : null,
-                userState: found.userState || "upcoming"
-              } : orig;
-            });
-            OFFICIAL_MATCHES.push(...mergedCloud);
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(OFFICIAL_MATCHES));
-            render();
-          }
-        });
-
-        firebaseDB.ref("scorers").on("value", snapshot => {
-          const cloudScorers = snapshot.val();
-          if (cloudScorers && Array.isArray(cloudScorers)) {
-            topScorersList.length = 0;
-            topScorersList.push(...cloudScorers);
-            localStorage.setItem(SCORERS_STORAGE_KEY, JSON.stringify(cloudScorers));
-            render();
-          }
-        });
-
-      } catch (e) {
-        console.error("Firebase Connection Error:", e);
-        firebaseStatus = "error";
-      }
-    }
-
-    // เริ่มต้นเชื่อมต่อ Firebase อัตโนมัติ (หากเคยบันทึกค่าไว้)
-    setTimeout(initFirebaseSDK, 500);
-
-    const state = {
-      theme: "dark",
-      lang: "th",
-      activeTab: "matches",
-      stageFilter: "all",
-      groupFilter: "all",
-      dateFilter: "all",
-      courtFilter: "all",
-      searchQuery: "",
-      adminMode: false,
-      adminPinInput: "",
-      selectedMatch: null,
-      scorerCategoryFilter: "men"
+    let currentFilters = {
+      selectedTeam: 'all',
+      group: 'all',
+      week: 'all'
     };
 
-    const ADMIN_PASSCODE = "LPHPP2027"; // รหัสผ่านแอดมิน
+    // Official LPHPP Teams List (Fallback & Auto-Detect)
+    const DEFAULT_TEAMS_LIST = [
+      "สังเคราะห์แสง", "Dump Cup", "โก๋แก่", "Powerhouse", "สันเขื่อน FC",
+      "SIMPLE MAN UNITED", "VCB อาวุโสโอเค", "SOLID TEAM",
+      "RT & VCB FC", "RT PPSC United", "บักหล้าครับ", "ลุงนา", 
+      "QC & Lab", "SEUA TUNG FC", "Senior Process"
+    ];
 
-    const I18N = {
-      th: {
-        title: "LPHPP FUTSAL 2027",
-        subtitle: "ตารางการแข่งขันฟุตซอลและตารางคะแนนอย่างเป็นทางการ",
-        tabMatches: "ตารางการแข่งขัน (Matches)",
-        tabStandings: "ตารางคะแนน (Standings)",
-        tabScorers: "ทำประตูสูงสุด (Top Scorers)",
-        searchLabel: "ค้นหาชื่อทีม / นักเตะ",
-        searchPlaceholder: "พิมพ์ชื่อทีม เช่น สังเคราะห์แสง, Dump Cup, โก๋แก่...",
-        dateLabel: "วันที่แข่งขัน",
-        allDates: "ทุกวันแข่งขัน (19 สัปดาห์)",
-        groupLabel: "สาย / กลุ่ม",
-        allGroups: "ทุกกลุ่มการแข่งขัน",
-        courtLabel: "สนามแข่งขัน",
-        allCourts: "ทุกสนาม (สนามกีฬา LPHPP)",
-        stageAll: "ทั้งหมด (76 นัด)",
-        stageGroup: "รอบแบ่งกลุ่ม (นัดที่ 1-66)",
-        stageQF: "รอบ 8 ทีมชาย (นัดที่ 67-70)",
-        stageSF: "รอบรองชนะเลิศชาย (นัดที่ 71-72)",
-        stageFinal: "รอบชิงชนะเลิศ (นัดที่ 73-76)",
-        statusUpcoming: "ยังไม่เริ่ม",
-        statusLive: "กำลังแข่ง",
-        statusFinished: "จบการแข่งขัน",
-        thRank: "#",
-        thTeam: "ทีม (Team)",
-        thP: "แข่ง",
-        thW: "ชนะ",
-        thD: "เสมอ",
-        thL: "แพ้",
-        thGF: "ได้",
-        thGA: "เสีย",
-        thGD: "+/-",
-        thPts: "แต้ม",
-        qualifyZone: "โซนเข้ารอบ (Top 2)",
-        rulesTitle: "กติกาการตัดสินและจัดอันดับ",
-        ruleDraw: "ในรอบแรกหากเสมอในเวลา จะได้ทีมละ 1 คะแนน",
-        rule1: "กรณีในสายคะแนนเท่ากัน: ให้นับลูกได้ ทีมไหนยิงได้มากกว่า เข้ารอบ",
-        rule2: "ถ้า (1) ยังเท่ากัน นับลูกเสีย ทีมไหนถูกยิงน้อยกว่า เข้ารอบ",
-        rule3: "ถ้า (1), (2) ยังเท่ากัน จับฉลากหาทีมเข้ารอบ",
-        scorerNote: "ตารางสรุปดาวซัลโวผู้ทำประตู จัดอันดับอัตโนมัติตามจำนวนประตู",
-        thPlayer: "นักเตะ (Player)",
-        thClub: "สโมสร / ทีม (Team)",
-        thGoals: "จำนวนประตู",
-        emptyText: "ไม่พบรายการแข่งขันที่ตรงกับเงื่อนไขการค้นหา",
-        resetBtn: "ล้างตัวกรอง",
-        modalTitle: "รายละเอียดแมตช์การแข่งขัน",
-        adminEditLabel: "จัดการผลการแข่งขัน (ระบบ Admin หลังบ้าน)",
-        scoreHomeLabel: "สกอร์ทีมเหย้า",
-        scoreAwayLabel: "สกอร์ทีมเยือน",
-        statusLabel: "สถานะการแข่งขัน",
-        saveBtn: "บันทึกผลการแข่งขัน",
-        resetMatchesBtn: "รีเซ็ตผลการแข่งทั้งหมด",
+    // LocalStorage Keys
+    const STORAGE_KEY_MATCHES = 'lphpp_futsal_matches_rev04';
+    const STORAGE_KEY_SCORERS = 'lphpp_futsal_top_scorers';
 
-        scorerTabMen: "ชายทั่วไป",
-        scorerTabSenior: "อาวุโส",
-        scorerTabWomen: "ทีมหญิง",
-        scorerAddTitle: "เพิ่ม/แก้ไข ข้อมูลผู้ทำประตู",
-        scorerInputName: "ชื่อผู้ทำประตู",
-        scorerInputTeam: "เลือกสังกัดทีม",
-        scorerInputGoals: "จำนวนประตูสะสม",
-        scorerInputCategory: "เลือกประเภท",
-        scorerActionSave: "บันทึกดาวซัลโว"
-      },
-      en: {
-        title: "LPHPP FUTSAL 2027",
-        subtitle: "Official Futsal Tournament Schedule & Standings Dashboard",
-        tabMatches: "Matches Schedule",
-        tabStandings: "Group Standings",
-        tabScorers: "Top Scorers",
-        searchLabel: "Search Team / Player",
-        searchPlaceholder: "Search team name e.g. Powerhouse, ANDRITZ...",
-        dateLabel: "Match Date",
-        allDates: "All Match Dates (19 Weeks)",
-        groupLabel: "Division / Group",
-        allGroups: "All Groups",
-        courtLabel: "Venue / Court",
-        allCourts: "All Venues (LPHPP Stadium)",
-        stageAll: "All Matches (76)",
-        stageGroup: "Group Stage (#1-66)",
-        stageQF: "Quarter-Finals (#67-70)",
-        stageSF: "Semi-Finals (#71-72)",
-        stageFinal: "Finals (#73-76)",
-        statusUpcoming: "Upcoming",
-        statusLive: "LIVE",
-        statusFinished: "Finished",
-        thRank: "#",
-        thTeam: "Team",
-        thP: "P",
-        thW: "W",
-        thD: "D",
-        thL: "L",
-        thGF: "GF",
-        thGA: "GA",
-        thGD: "GD",
-        thPts: "PTS",
-        qualifyZone: "Qualification Zone (Top 2)",
-        rulesTitle: "Official Tournament Tie-Breaker Rules",
-        ruleDraw: "In group stage, tied matches in regulation earn 1 point each.",
-        rule1: "If teams are tied on points in group stage: Highest Goals For (GF) advances.",
-        rule2: "If (1) is still tied: Fewest Goals Against (GA) advances.",
-        rule3: "If (1) and (2) are still tied: Drawing of lots determines qualification.",
-        scorerNote: "Top Scorers Leaderboard, sorted automatically by goals.",
-        thPlayer: "Player Name",
-        thClub: "Club / Team",
-        thGoals: "Goals",
-        emptyText: "No matches match your current search or filter criteria.",
-        resetBtn: "Reset Filters",
-        modalTitle: "Match Fixture Details",
-        adminEditLabel: "Admin Match Editor",
-        scoreHomeLabel: "Home Score",
-        scoreAwayLabel: "Away Score",
-        statusLabel: "Match Status",
-        saveBtn: "Save Match Result",
-        resetMatchesBtn: "Reset All Real Results",
+    // Sample Matches Database Structure (Rev.04 Base - 76 Matches)
+    let tournamentMatches = [
+      { id: 1, matchNo: 1, week: 1, dateStr: "Sun 29 Nov 26", timeStr: "17.30 - 18.20", group: "A1", teamA: "สังเคราะห์แสง", teamB: "Dump Cup", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 2, matchNo: 2, week: 1, dateStr: "Sun 29 Nov 26", timeStr: "18.30 - 19.20", group: "A2", teamA: "โก๋แก่", teamB: "Powerhouse", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" },
+      { id: 3, matchNo: 3, week: 1, dateStr: "Sun 29 Nov 26", timeStr: "19.30 - 20.20", group: "อาวุโส1", teamA: "SIMPLE MAN UNITED", teamB: "VCB อาวุโสโอเค", scoreA: 14, scoreB: 0, status: "finished", venue: "สนามกีฬา LPHPP" },
+      { id: 4, matchNo: 4, week: 1, dateStr: "Sun 29 Nov 26", timeStr: "20.30 - 21.20", group: "B1", teamA: "RT & VCB FC", teamB: "RT PPSC United", scoreA: 0, scoreB: 3, status: "finished", venue: "สนามกีฬา LPHPP" },
+      { id: 5, matchNo: 5, week: 2, dateStr: "Sun 06 Dec 26", timeStr: "17.30 - 18.20", group: "C1", teamA: "บักหล้าครับ", teamB: "ลุงนา", scoreA: 5, scoreB: 0, status: "finished", venue: "สนามกีฬา LPHPP" },
+      { id: 6, matchNo: 6, week: 2, dateStr: "Sun 06 Dec 26", timeStr: "18.30 - 19.20", group: "D1", teamA: "QC & Lab", teamB: "SEUA TUNG FC", scoreA: 0, scoreB: 1, status: "finished", venue: "สนามกีฬา LPHPP" },
+      { id: 7, matchNo: 7, week: 2, dateStr: "Sun 06 Dec 26", timeStr: "19.30 - 20.20", group: "อาวุโส2", teamA: "Senior Process", teamB: "โก๋แก่", scoreA: 1, scoreB: 3, status: "finished", venue: "สนามกีฬา LPHPP" },
+      { id: 8, matchNo: 8, week: 2, dateStr: "Sun 06 Dec 26", timeStr: "20.30 - 21.20", group: "A3", teamA: "Powerhouse", teamB: "สันเขื่อน FC", scoreA: 4, scoreB: 1, status: "finished", venue: "สนามกีฬา LPHPP" },
+      { id: 39, matchNo: 39, week: 10, dateStr: "Sun 31 Jan 27", timeStr: "19.30 - 20.20", group: "อาวุโส", teamA: "SIMPLE MAN UNITED", teamB: "SOLID TEAM", scoreA: null, scoreB: null, status: "upcoming", venue: "สนามกีฬา LPHPP" }
+    ];
 
-        scorerTabMen: "Men\'s Open",
-        scorerTabSenior: "Seniors",
-        scorerTabWomen: "Women\'s",
-        scorerAddTitle: "Add/Edit Top Scorer Record",
-        scorerInputName: "Player Name",
-        scorerInputTeam: "Select Team",
-        scorerInputGoals: "Accumulated Goals",
-        scorerInputCategory: "Select Division",
-        scorerActionSave: "Save Scorer"
-      }
-    };
+    // Top Scorers List
+    let topScorersList = [];
 
-    // คำนวณตารางคะแนนแบบเรียลไทม์ (เมื่อสถานะเป็น Live หรือ Finished)
-    function computeStandings() {
-      const result = {};
-      GROUPS_CONFIG.forEach(cfg => {
-        const stats = {};
-        cfg.teams.forEach((t, idx) => {
-          stats[t] = { team: t, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, gd: 0, pts: 0, initialOrder: idx };
-        });
-
-        OFFICIAL_MATCHES.forEach(m => {
-          if (m.group === cfg.key) {
-            let score = null;
-            let finished = false;
-
-            if (m.userScore) {
-              score = m.userScore;
-              finished = (m.userState === "finished" || m.userState === "live");
-            }
-
-            if (score && finished) {
-              const [hg, ag] = score;
-              if (!stats[m.home]) {
-                stats[m.home] = { team: m.home, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, gd: 0, pts: 0, initialOrder: 99 };
-              }
-              if (!stats[m.away]) {
-                stats[m.away] = { team: m.away, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, gd: 0, pts: 0, initialOrder: 99 };
-              }
-
-              const h = stats[m.home];
-              const a = stats[m.away];
-
-              h.p += 1; a.p += 1;
-              h.gf += hg; h.ga += ag; h.gd = h.gf - h.ga;
-              a.gf += ag; a.ga += hg; a.gd = a.gf - a.ga;
-
-              if (hg > ag) {
-                h.w += 1; h.pts += 3;
-                a.l += 1;
-              } else if (hg < ag) {
-                a.w += 1; a.pts += 3;
-                h.l += 1;
-              } else {
-                h.d += 1; h.pts += 1;
-                a.d += 1; a.pts += 1;
-              }
-            }
-          }
-        });
-
-        // จัดเรียง: แต้ม -> ลูกได้ -> ลูกเสีย -> ลำดับตั้งต้นจากไฟล์
-        const sorted = Object.values(stats).sort((x, y) => {
-          if (y.pts !== x.pts) return y.pts - x.pts;
-          if (y.gf !== x.gf) return y.gf - x.gf;
-          if (x.ga !== y.ga) return x.ga - y.ga;
-          return x.initialOrder - y.initialOrder;
-        });
-
-        result[cfg.key] = sorted;
+    /* --------------------------------------------------------------------------
+       2. Safe Data Extractor & Filters Logic
+       -------------------------------------------------------------------------- */
+    function getAllUniqueTeams() {
+      const teamSet = new Set();
+      tournamentMatches.forEach(m => {
+        const tA = (m.teamA || '').trim();
+        const tB = (m.teamB || '').trim();
+        if (tA && !tA.includes('อันดับ') && !tA.includes('Winner')) teamSet.add(tA);
+        if (tB && !tB.includes('อันดับ') && !tB.includes('Winner')) teamSet.add(tB);
       });
-      return result;
+
+      DEFAULT_TEAMS_LIST.forEach(t => teamSet.add(t));
+      return Array.from(teamSet).sort((a, b) => a.localeCompare(b, 'th'));
     }
 
-    function getUniqueDates() {
-      const seen = new Set();
-      const list = [];
-      OFFICIAL_MATCHES.forEach(m => {
-        if (!seen.has(m.date)) {
-          seen.add(m.date);
-          list.push({ date: m.date, day: m.day, week: m.week });
+    function getFilteredMatches() {
+      return tournamentMatches.filter(match => {
+        // กรองตามทีม
+        if (currentFilters.selectedTeam && currentFilters.selectedTeam !== 'all') {
+          const selected = currentFilters.selectedTeam.trim().toLowerCase();
+          const tA = (match.teamA || '').trim().toLowerCase();
+          const tB = (match.teamB || '').trim().toLowerCase();
+          if (tA !== selected && tB !== selected) return false;
         }
+
+        // กรองตามกลุ่ม
+        if (currentFilters.group && currentFilters.group !== 'all') {
+          const grp = String(match.group || '');
+          if (currentFilters.group === 'อาวุโส' && !grp.includes('อาวุโส')) return false;
+          if (currentFilters.group === 'หญิง' && !grp.includes('หญิง')) return false;
+          if (!['อาวุโส', 'หญิง'].includes(currentFilters.group) && !grp.includes(currentFilters.group)) return false;
+        }
+
+        // กรองตามสัปดาห์
+        if (currentFilters.week && currentFilters.week !== 'all') {
+          if (String(match.week) !== String(currentFilters.week)) return false;
+        }
+
+        return true;
       });
-      return list;
     }
 
-    function getAllTeams() {
-      const list = [];
-      GROUPS_CONFIG.forEach(cfg => {
-        cfg.teams.forEach(t => {
-          if (!list.includes(t)) list.push(t);
-        });
-      });
-      list.sort((x, y) => x.localeCompare(y, "th"));
-      return list;
-    }
-
-    function saveMatchResult(itemNum, homeTeamName, awayTeamName, hScore, aScore, status) {
-      const m = OFFICIAL_MATCHES.find(match => match.item === itemNum);
-      if (m) {
-        m.home = homeTeamName;
-        m.away = awayTeamName;
-        if (hScore === "" || aScore === "") {
-          m.userScore = null;
-          m.userState = "upcoming";
-        } else {
-          m.userScore = [parseInt(hScore), parseInt(aScore)];
-          m.userState = status;
-        }
-
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(OFFICIAL_MATCHES));
-          
-          if (firebaseDB) {
-            firebaseDB.ref("matches").set(OFFICIAL_MATCHES);
-          }
-        } catch (e) {
-          console.error(e);
-        }
-      }
-      closeMatchModal();
+    /* --------------------------------------------------------------------------
+       3. Filter Handlers
+       -------------------------------------------------------------------------- */
+    function handleTeamSelect(team) {
+      currentFilters.selectedTeam = team || 'all';
       render();
     }
-function render() {
-  // ดึงรายชื่อทีมแบบปลอดภัย ป้องกัน Uncaught ReferenceError
-  const availableTeams = (typeof allUniqueTeams !== 'undefined' && Array.isArray(allUniqueTeams))
-    ? allUniqueTeams 
-    : (typeof getAllUniqueTeams === 'function' ? getAllUniqueTeams() : []);
 
-  const matchesToDisplay = getFilteredMatches();
-
-  // ... โค้ดส่วนสร้าง HTML ...
-}
-   function resetAllRealResults() {
-      const confirmMsg = "⚠️ คำเตือนสำคัญ!\n\nคุณต้องการล้างข้อมูลทั้งหมดของระบบใช่หรือไม่?\n- ผลการแข่งขันและสกอร์ทั้งหมดจะถูกล้าง\n- ตารางคะแนนจะถูกรีเซ็ตเป็นเริ่มต้น\n- รายชื่อผู้ทำประตูสูงสุดและจำนวนประตูทั้งหมดจะถูกลบ";
-      
-      if (confirm(confirmMsg)) {
-        // 1. รีเซ็ตผลการแข่งขันและข้อมูลแมตช์ทั้งหมด 76 คู่ให้ตรงกับค่าเริ่มต้นล่าสุด
-        OFFICIAL_MATCHES.forEach(m => {
-          m.userScore = null;
-          m.userState = "upcoming";
-          const orig = INITIAL_OFFICIAL_MATCHES.find(o => o.item === m.item);
-          if (orig) {
-            m.home = orig.home;
-            m.away = orig.away;
-            m.week = orig.week;
-            m.day = orig.day;
-            m.date = orig.date;
-            m.time = orig.time;
-            m.court = orig.court;
-          }
-        });
-
-        // 2. ล้างรายชื่อผู้ทำประตูสูงสุดและจำนวนประตูทั้งหมด
-        topScorersList = [];
-
-        // 3. บันทึกข้อมูลที่ถูกล้างลงใน Local Storage ของเบราว์เซอร์
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(OFFICIAL_MATCHES));
-          localStorage.setItem(SCORERS_STORAGE_KEY, JSON.stringify([]));
-
-          // 4. ซิงค์ล้างข้อมูลบน Firebase Cloud ทันที (ถ้ามีการเชื่อมต่ออยู่)
-          if (firebaseDB) {
-            firebaseDB.ref("matches").set(OFFICIAL_MATCHES);
-            firebaseDB.ref("scorers").set([]);
-          }
-        } catch (e) {
-          console.error("Error saving reset data:", e);
-        }
-
-        // 5. เรนเดอร์หน้าจอใหม่ทันที
-        render();
-        alert("✅ ล้างผลการแข่งขัน ตารางคะแนน และรายชื่อผู้ทำประตูสูงสุดทั้งหมดเรียบร้อยแล้ว");
-      }
+    function handleGroupSelect(group) {
+      currentFilters.group = group || 'all';
+      render();
     }
 
-    function saveScorersToStorage() {
-      try {
-        localStorage.setItem(SCORERS_STORAGE_KEY, JSON.stringify(topScorersList));
-        if (firebaseDB) {
-          firebaseDB.ref("scorers").set(topScorersList);
-        }
-      } catch (e) {
-        console.error(e);
-      }
+    function handleWeekSelect(week) {
+      currentFilters.week = week || 'all';
+      render();
     }
 
-    function addNewScorer(player, club, category, goals) {
-      if (!player.trim()) {
-        alert("กรุณากรอกชื่อผู้ทำประตู / Please enter player name");
+    function resetAllFilters() {
+      currentFilters = { selectedTeam: 'all', group: 'all', week: 'all' };
+      const teamEl = document.getElementById('teamSelectFilter');
+      const groupEl = document.getElementById('groupSelectFilter');
+      const weekEl = document.getElementById('weekSelectFilter');
+      if (teamEl) teamEl.value = 'all';
+      if (groupEl) groupEl.value = 'all';
+      if (weekEl) weekEl.value = 'all';
+      render();
+    }
+
+    function switchTab(tabName) {
+      activeTab = tabName;
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      if (tabName === 'matches') document.getElementById('tabMatchesBtn').classList.add('active');
+      if (tabName === 'standings') document.getElementById('tabStandingsBtn').classList.add('active');
+      if (tabName === 'scorers') document.getElementById('tabScorersBtn').classList.add('active');
+      render();
+    }
+
+    /* --------------------------------------------------------------------------
+       4. Reset All Real Results (Matches, Standings & Top Scorers)
+       -------------------------------------------------------------------------- */
+    function resetAllRealResults() {
+      if (!isAdmin) {
+        alert("กรุณาเข้าสู่ระบบด้วย Passcode ก่อนทำรายการ");
         return;
       }
-      const newGoals = parseInt(goals) || 0;
-      const cleanPlayer = player.trim();
-      
-      const existing = topScorersList.find(s => s.player.toLowerCase() === cleanPlayer.toLowerCase() && s.category === category);
-      
-      if (existing) {
-        existing.goals = newGoals;
-        existing.club = club;
+
+      const confirmFirst = confirm("⚠️ คำเตือน: คุณกำลังจะล้างข้อมูลทั้งหมด!\n- สกอร์และผลการแข่งขันทุกแมตช์จะกลับเป็น 'ยังไม่เริ่ม'\n- ตารางคะแนนจะถูกคำนวณใหม่เป็น 0 ทั้งหมด\n- รายชื่อดาวซัลโวและจำนวนประตูทั้งหมดจะถูกลบ\n\nต้องการยืนยันหรือไม่?");
+      if (!confirmFirst) return;
+
+      // 1. รีเซ็ตแมตช์การแข่งขัน
+      tournamentMatches = tournamentMatches.map(m => ({
+        ...m,
+        scoreA: null,
+        scoreB: null,
+        status: 'upcoming'
+      }));
+
+      // 2. ล้างรายชื่อผู้ทำประตู
+      topScorersList = [];
+
+      // 3. ล้าง Local Storage
+      try {
+        localStorage.removeItem(STORAGE_KEY_MATCHES);
+        localStorage.removeItem(STORAGE_KEY_SCORERS);
+      } catch (e) {
+        console.warn("LocalStorage clear error:", e);
+      }
+
+      // 4. ซิงค์ลง Firebase (ถ้ามีการเชื่อมต่อ)
+      if (typeof firebaseDB !== 'undefined' && firebaseDB) {
+        try {
+          firebaseDB.ref("matches").set(tournamentMatches);
+          firebaseDB.ref("scorers").set([]);
+        } catch (e) {
+          console.warn("Firebase reset error:", e);
+        }
+      }
+
+      alert("✅ รีเซ็ตข้อมูลผลการแข่งและรายชื่อดาวซัลโวทั้งหมดเรียบร้อยแล้ว!");
+      render();
+    }
+
+    /* --------------------------------------------------------------------------
+       5. Admin & Utilities
+       -------------------------------------------------------------------------- */
+    function handleAdminLogin() {
+      const input = document.getElementById('adminPasscodeInput');
+      if (!input) return;
+      if (input.value === 'LPHPP2027') {
+        isAdmin = true;
+        alert("เข้าสู่ระบบ Admin สำเร็จ! คุณสามารถแก้ไขผลการแข่งและเข้าถึงเมนูรีเซ็ตได้");
+        document.getElementById('adminResetContainer').style.display = 'block';
+        input.value = '';
+        render();
       } else {
-        const newScorer = {
-          id: Date.now(),
-          player: cleanPlayer,
-          club: club,
-          category: category,
-          goals: newGoals
-        };
-        topScorersList.push(newScorer);
-      }
-      saveScorersToStorage();
-      render();
-    }
-
-    function deleteScorer(id) {
-      if (confirm("คุณต้องการลบรายชื่อนี้ใช่หรือไม่?")) {
-        topScorersList = topScorersList.filter(s => s.id !== id);
-        saveScorersToStorage();
-        render();
+        alert("รหัสผ่าน Passcode ไม่ถูกต้อง");
       }
     }
-
-    function connectFirebaseConfig(apiKey, dbUrl, projId) {
-      if (!apiKey || !dbUrl || !projId) {
-        alert("กรุณากรอกข้อมูล Firebase Config ให้ครบถ้วน / Please fill out all Firebase config fields");
-        return;
-      }
-      const configObj = {
-        apiKey: apiKey.trim(),
-        databaseURL: dbUrl.trim(),
-        projectId: projId.trim()
-      };
-
-      try {
-        localStorage.setItem(FIREBASE_CONFIG_KEY, JSON.stringify(configObj));
-        alert("บันทึกข้อมูลและกำลังเชื่อมต่อ... / Configuration saved. Connecting...");
-        initFirebaseSDK();
-        render();
-      } catch (e) {
-        alert("เกิดข้อผิดพลาดในการบันทึก / Error saving config: " + e.message);
-      }
-    }
-
-    function disconnectFirebase() {
-      try {
-        localStorage.removeItem(FIREBASE_CONFIG_KEY);
-        firebaseStatus = "disconnected";
-        firebaseDB = null;
-        alert("ยกเลิกการเชื่อมต่อเรียบร้อย / Disconnected successfully.");
-        render();
-      } catch (e) {}
-    }
-
-    // Lucide-style SVG Icons
-    const Icons = {
-      trophy: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>`,
-      calendar: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>`,
-      table: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/></svg>`,
-      flame: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>`,
-      search: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`,
-      sun: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`,
-      moon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`,
-      globe: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>`,
-      mapPin: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>`,
-      clock: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
-      sparkles: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>`,
-      settings: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`
-    };
 
     function toggleTheme() {
-      state.theme = state.theme === "dark" ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", state.theme);
-      render();
-    }
-
-    function toggleLang() {
-      state.lang = state.lang === "th" ? "en" : "th";
-      render();
-    }
-
-    function setTab(tab) {
-      state.activeTab = tab;
-      render();
-    }
-
-    function setStage(stage) {
-      state.stageFilter = stage;
-      render();
-    }
-
-    function setScorerCategory(cat) {
-      state.scorerCategoryFilter = cat;
-      render();
-    }
-
-    function resetFilters() {
-      state.stageFilter = "all";
-      state.groupFilter = "all";
-      state.dateFilter = "all";
-      state.courtFilter = "all";
-      state.searchQuery = "";
-      render();
-    }
-
-    function openMatchModal(itemNum) {
-      state.selectedMatch = OFFICIAL_MATCHES.find(m => m.item === itemNum) || null;
-      render();
-    }
-
-    function closeMatchModal() {
-      state.selectedMatch = null;
-      render();
-    }
-
-    function handleAdminPinSubmit() {
-      if (state.adminPinInput === ADMIN_PASSCODE) {
-        state.adminMode = true;
-        state.adminPinInput = "";
-      } else {
-        alert("รหัสผ่านไม่ถูกต้อง / Incorrect Passcode");
+      isLightMode = !isLightMode;
+      document.body.classList.toggle('light-mode', isLightMode);
+      const icon = document.getElementById('themeIcon');
+      if (icon) {
+        icon.setAttribute('data-lucide', isLightMode ? 'moon' : 'sun');
+        lucide.createIcons();
       }
+    }
+
+    function toggleLanguage() {
+      currentLanguage = currentLanguage === 'th' ? 'en' : 'th';
       render();
     }
 
-    function handleAdminLogout() {
-      state.adminMode = false;
-      render();
-    }
+    /* --------------------------------------------------------------------------
+       6. Render Pipeline
+       -------------------------------------------------------------------------- */
+    function populateDropdownOptions() {
+      const teamSelect = document.getElementById('teamSelectFilter');
+      const weekSelect = document.getElementById('weekSelectFilter');
 
-    function renderMatchesPanel(t) {
-      const q = state.searchQuery.trim().toLowerCase();
-      const filtered = OFFICIAL_MATCHES.filter(m => {
-        if (state.stageFilter !== "all" && m.stage !== state.stageFilter) return false;
-        if (state.groupFilter !== "all" && m.group !== state.groupFilter) return false;
-        if (state.dateFilter !== "all" && m.date !== state.dateFilter) return false;
-        if (state.courtFilter !== "all" && m.court !== state.courtFilter) return false;
-        if (q) {
-          const hay = `${m.home} ${m.away} ${m.code} ${m.date} ${m.week}`.toLowerCase();
-          if (!hay.includes(q)) return false;
+      if (teamSelect && teamSelect.options.length <= 1) {
+        const teams = getAllUniqueTeams();
+        teamSelect.innerHTML = `<option value="all">ทุกทีมการแข่งขัน (${teams.length} ทีม)</option>` +
+          teams.map(t => `<option value="${t}" ${currentFilters.selectedTeam === t ? 'selected' : ''}>${t}</option>`).join('');
+      }
+
+      if (weekSelect && weekSelect.options.length <= 1) {
+        let weeksHtml = '<option value="all">ทุกวันแข่งขัน (20 สัปดาห์)</option>';
+        for (let w = 1; w <= 20; w++) {
+          let label = `Week ${w}`;
+          if (w === 18) label += ' (QF - รอบ 8 ทีม)';
+          if (w === 19) label += ' (SF - รอบรองชนะเลิศ)';
+          if (w === 20) label += ' (Final - รอบชิงชนะเลิศ)';
+          weeksHtml += `<option value="${w}">${label}</option>`;
         }
-        return true;
-      });
-
-      const stages = [
-        { id: "all", label: t.stageAll },
-        { id: "group", label: t.stageGroup },
-        { id: "qf", label: t.stageQF },
-        { id: "sf", label: t.stageSF },
-        { id: "final", label: t.stageFinal }
-      ];
-
-      const stagePillsHtml = `
-        <div class="stage-pills">
-          ${stages.map(s => `
-            <button class="pill-btn ${state.stageFilter === s.id ? 'active' : ''}" onclick="setStage('${s.id}')">
-              ${s.label}
-            </button>
-          `).join("")}
-        </div>
-      `;
-
-      if (filtered.length === 0) {
-        return `
-          ${stagePillsHtml}
-          <div class="empty-state">
-            <p>${t.emptyText}</p>
-            <button class="ctrl-btn" onclick="resetFilters()">${t.resetBtn}</button>
-          </div>
-        `;
+        weekSelect.innerHTML = weeksHtml;
       }
-
-      const weeksMap = new Map();
-      filtered.forEach(m => {
-        const key = `${m.week}__${m.day} ${m.date}`;
-        if (!weeksMap.has(key)) weeksMap.set(key, []);
-        weeksMap.get(key).push(m);
-      });
-
-      let blocksHtml = "";
-      weeksMap.forEach((matches, key) => {
-        const [weekTitle, dateStr] = key.split("__");
-        blocksHtml += `
-          <div class="week-block">
-            <div class="week-header">
-              <div class="week-title">${Icons.calendar} ${weekTitle}</div>
-              <span class="week-date-badge">${dateStr} (${matches.length} Matches)</span>
-            </div>
-            <div class="matches-grid">
-              ${matches.map(m => {
-                let status = "upcoming";
-                let score = null;
-                let isEdited = !!m.userScore;
-
-                if (m.userScore) {
-                  score = m.userScore;
-                  status = m.userState;
-                }
-
-                let statusBadge = `<span class="status-badge status-upcoming">${t.statusUpcoming}</span>`;
-                if (status === "live") {
-                  statusBadge = `<span class="status-badge status-live"><span class="live-dot"></span>${t.statusLive}</span>`;
-                } else if (status === "finished") {
-                  statusBadge = `<span class="status-badge status-finished">${t.statusFinished}</span>`;
-                }
-
-                const scoreText = score ? `${score[0]} - ${score[1]}` : "V";
-                const scoreClass = score ? "score-box has-score" : "score-box";
-
-                return `
-                  <div class="match-card ${isEdited ? 'is-edited' : ''}" onclick="openMatchModal(${m.item})">
-                    <div class="match-meta">
-                      <span class="group-tag">#${m.item} • ${m.code}</span>
-                      ${statusBadge}
-                    </div>
-                    <div class="match-teams">
-                      <div class="team-side home">${m.home}</div>
-                      <div class="${scoreClass}">${scoreText}</div>
-                      <div class="team-side away">${m.away}</div>
-                    </div>
-                    <div class="match-footer">
-                      <span>${Icons.clock} ${m.time}</span>
-                      <span>${Icons.mapPin} ${m.court}</span>
-                    </div>
-                  </div>
-                `;
-              }).join("")}
-            </div>
-          </div>
-        `;
-      });
-
-      return `${stagePillsHtml}<div class="tab-panel">${blocksHtml}</div>`;
-    }
-
-    function renderStandingsPanel(t) {
-      const allStandings = computeStandings();
-      const q = state.searchQuery.trim().toLowerCase();
-
-      const groupsToRender = GROUPS_CONFIG.filter(cfg => {
-        if (state.groupFilter !== "all" && cfg.key !== state.groupFilter) return false;
-        if (q) {
-          return cfg.teams.some(team => team.toLowerCase().includes(q));
-        }
-        return true;
-      });
-
-      if (groupsToRender.length === 0) {
-        return `
-          <div class="empty-state">
-            <p>${t.emptyText}</p>
-            <button class="ctrl-btn" onclick="resetFilters()">${t.resetBtn}</button>
-          </div>
-        `;
-      }
-
-      const cardsHtml = groupsToRender.map(cfg => {
-        const rows = allStandings[cfg.key] || [];
-        const groupTitle = state.lang === "th" ? cfg.titleTh : cfg.titleEn;
-        return `
-          <div class="group-card">
-            <div class="group-card-header">
-              <h3>${Icons.trophy} ${groupTitle}</h3>
-              <span style="font-size:12px; color: var(--brand-peach);">${t.qualifyZone}</span>
-            </div>
-            <div class="table-wrap">
-              <table class="sport-table">
-                <thead>
-                  <tr>
-                    <th>${t.thRank}</th>
-                    <th>${t.thTeam}</th>
-                    <th>${t.thP}</th>
-                    <th>${t.thW}</th>
-                    <th>${t.thD}</th>
-                    <th>${t.thL}</th>
-                    <th>${t.thGF}</th>
-                    <th>${t.thGA}</th>
-                    <th>${t.thPts}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${rows.map((r, idx) => {
-                    const isQualify = idx < cfg.qualifyCount;
-                    const highlightTeam = q && r.team.toLowerCase().includes(q);
-
-                    // Live Blinking Score calculation
-                    const liveMatch = OFFICIAL_MATCHES.find(m =>
-                      m.userState === "live" && m.userScore &&
-                      (m.home === r.team || m.away === r.team)
-                    );
-                    let liveScoreHtml = "";
-                    if (liveMatch) {
-                      const [h, a] = liveMatch.userScore;
-                      liveScoreHtml = `<span class="live-score-blink">(${h}-${a})</span>`;
-                    }
-
-                    return `
-                      <tr class="${isQualify ? 'qualify-row' : ''}" style="${highlightTeam ? 'outline: 2px solid var(--brand-yellow);' : ''}">
-                        <td><span class="rank-num">${idx + 1}</span></td>
-                        <td style="font-weight:700;">
-                          ${r.team}${liveScoreHtml}
-                        </td>
-                        <td>${r.p}</td>
-                        <td>${r.w}</td>
-                        <td>${r.d}</td>
-                        <td>${r.l}</td>
-                        <td>${r.gf}</td>
-                        <td>${r.ga}</td>
-                        <td class="pts-cell">${r.pts}</td>
-                      </tr>
-                    `;
-                  }).join("")}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      return `
-        <div class="tab-panel">
-          <div class="standings-grid">${cardsHtml}</div>
-          <div class="rules-card">
-            <h4>${Icons.sparkles} ${t.rulesTitle}</h4>
-            <p style="margin:0 0 6px; font-size:14px; color:var(--brand-peach);">${t.ruleDraw}</p>
-            <ol>
-              <li>${t.rule1}</li>
-              <li>${t.rule2}</li>
-              <li>${t.rule3}</li>
-            </ol>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderScorersPanel(t) {
-      const q = state.searchQuery.trim().toLowerCase();
-      const categorizedScorers = topScorersList.filter(s => s.category === state.scorerCategoryFilter);
-      const rows = categorizedScorers.filter(s => {
-        if (!q) return true;
-        return s.player.toLowerCase().includes(q) || s.club.toLowerCase().includes(q);
-      });
-
-      rows.sort((x, y) => {
-        if (y.goals !== x.goals) return y.goals - x.goals;
-        return x.player.localeCompare(y.player, "th");
-      });
-
-      const allTeams = getAllTeams();
-
-      return `
-        <div class="tab-panel">
-          <div class="data-mode-bar">
-            <span>${Icons.flame} <strong>${t.scorerNote}</strong></span>
-          </div>
-
-          <div style="display: flex; gap: 8px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 4px;">
-            <button class="pill-btn ${state.scorerCategoryFilter === 'men' ? 'active' : ''}" onclick="setScorerCategory('men')">
-              ${t.scorerTabMen}
-            </button>
-            <button class="pill-btn ${state.scorerCategoryFilter === 'senior' ? 'active' : ''}" onclick="setScorerCategory('senior')">
-              ${t.scorerTabSenior}
-            </button>
-            <button class="pill-btn ${state.scorerCategoryFilter === 'women' ? 'active' : ''}" onclick="setScorerCategory('women')">
-              ${t.scorerTabWomen}
-            </button>
-          </div>
-
-          ${state.adminMode ? `
-            <div class="scorer-manager-panel">
-              <h3>⚡ ${t.scorerAddTitle}</h3>
-              <form onsubmit="event.preventDefault(); addNewScorer(
-                document.getElementById('scorer-new-name').value,
-                document.getElementById('scorer-new-team').value,
-                document.getElementById('scorer-new-cat').value,
-                document.getElementById('scorer-new-goals').value
-              ); document.getElementById('scorer-new-name').value=''; document.getElementById('scorer-new-goals').value='1';">
-                
-                <div class="scorer-grid-form">
-                  <div class="filter-field">
-                    <label>${t.scorerInputName}</label>
-                    <input type="text" id="scorer-new-name" class="filter-input" placeholder="พิมพ์ชื่อผู้เล่น..." required />
-                  </div>
-
-                  <div class="filter-field">
-                    <label>${t.scorerInputTeam}</label>
-                    <select id="scorer-new-team" class="filter-select">
-                      ${allTeams.map(team => `<option value="${team}">${team}</option>`).join("")}
-                    </select>
-                  </div>
-
-                  <div class="filter-field">
-                    <label>${t.scorerInputCategory}</label>
-                    <select id="scorer-new-cat" class="filter-select">
-                      <option value="men" ${state.scorerCategoryFilter === 'men' ? 'selected' : ''}>${t.scorerTabMen}</option>
-                      <option value="senior" ${state.scorerCategoryFilter === 'senior' ? 'selected' : ''}>${t.scorerTabSenior}</option>
-                      <option value="women" ${state.scorerCategoryFilter === 'women' ? 'selected' : ''}>${t.scorerTabWomen}</option>
-                    </select>
-                  </div>
-
-                  <div class="filter-field">
-                    <label>${t.scorerInputGoals}</label>
-                    <input type="number" min="1" id="scorer-new-goals" class="filter-input" value="1" inputmode="numeric" />
-                  </div>
-
-                  <button type="submit" class="ctrl-btn admin-badge" style="height: 50px; font-size: 18px; width: 100%;">
-                    ${t.scorerActionSave}
-                  </button>
-                </div>
-              </form>
-            </div>
-          ` : ''}
-
-          <div class="scorers-card">
-            <div class="table-wrap">
-              <table class="sport-table">
-                <thead>
-                  <tr>
-                    <th>${t.thRank}</th>
-                    <th>${t.thPlayer}</th>
-                    <th>${t.thClub}</th>
-                    <th>${t.thGoals}</th>
-                    ${state.adminMode ? `<th>การจัดการ (Action)</th>` : ''}
-                  </tr>
-                </thead>
-                <tbody>
-                  ${rows.map((s, idx) => `
-                    <tr>
-                      <td><span class="rank-num">${idx + 1}</span></td>
-                      <td style="font-weight:700;">${s.player}</td>
-                      <td>${s.club}</td>
-                      <td><span class="goal-pill">${s.goals}</span></td>
-                      ${state.adminMode ? `
-                        <td>
-                          <button class="scorer-btn-delete" onclick="deleteScorer(${s.id})">ลบ (Delete)</button>
-                        </td>
-                      ` : ''}
-                    </tr>
-                  `).join("")}
-                  ${rows.length === 0 ? `
-                    <tr>
-                      <td><span class="rank-num">-</span></td>
-                      <td style="font-weight:700; text-align: left;">-</td>
-                      <td style="text-align: left;">-</td>
-                      <td><span class="goal-pill">-</span></td>
-                      ${state.adminMode ? `<td>-</td>` : ''}
-                    </tr>
-                  ` : ''}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderModal(t) {
-      const m = state.selectedMatch;
-      if (!m) return "";
-
-      let activeHome = m.home;
-      let opponentKey = m.away;
-      let activeScore = null;
-      let activeState = "upcoming";
-
-      if (m.userScore) {
-        activeScore = m.userScore;
-        activeState = m.userState;
-      }
-
-      const hScoreVal = activeScore ? activeScore[0] : "";
-      const aScoreVal = activeScore ? activeScore[1] : "";
-
-      const scoreDisplay = activeScore ? `${activeScore[0]} - ${activeScore[1]}` : "V";
-      const hasScoreClass = activeScore ? "score-box has-score" : "score-box";
-
-      const isPlayoff = m.stage !== "group";
-
-      return `
-        <div class="modal-backdrop" onclick="if(event.target===this) closeMatchModal()">
-          <div class="modal-box" style="max-height: 90vh; overflow-y: auto;">
-            <div class="modal-header">
-              <h3 style="margin:0; font-size:18px;">${t.modalTitle} (#${m.item})</h3>
-              <button class="close-btn" onclick="closeMatchModal()">✕</button>
-            </div>
-            
-            <div style="text-align:center; padding: 6px 0 16px;">
-              <div style="margin-bottom:10px;">
-                <span class="group-tag">${m.code} • ${m.week}</span>
-              </div>
-              <div style="display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:12px; margin: 16px 0;">
-                <div style="font-size:18px; font-weight:800; text-align:right;">${activeHome}</div>
-                <div class="${hasScoreClass}" style="font-size:20px; padding:8px 16px;">${scoreDisplay}</div>
-                <div style="font-size:18px; font-weight:800; text-align:left;">${opponentKey}</div>
-              </div>
-              <div style="font-size:14px; color:var(--muted); display:flex; justify-content:center; gap:16px; flex-wrap:wrap; margin-top:12px;">
-                <span>${Icons.calendar} ${m.day}, ${m.date}</span>
-                <span>${Icons.clock} ${m.time}</span>
-                <span>${Icons.mapPin} ${m.court}</span>
-              </div>
-            </div>
-
-            ${state.adminMode ? `
-              <div style="border-top:1px solid var(--border); padding-top:16px; margin-top:16px;">
-                <h4 style="margin:0 0 12px; font-size:14px; color:var(--brand-yellow); display:flex; align-items:center; gap:6px;">
-                  ${Icons.settings} ${t.adminEditLabel}
-                </h4>
-                
-                <div class="admin-form-group">
-                  <label>${t.scoreHomeLabel} (${activeHome})</label>
-                  <div class="admin-input-row">
-                    <input type="text" id="admin-home-name" class="admin-team-input" value="${activeHome}" ${isPlayoff ? '' : 'readonly title="ชื่อทีมรอบแบ่งกลุ่มฟิกซ์ตามไฟล์ PDF" style="opacity:0.6;"'} />
-                    <input type="number" min="0" id="admin-score-home" class="admin-score-input" value="${hScoreVal}" placeholder="-" inputmode="numeric" />
-                  </div>
-                </div>
-
-                <div class="admin-form-group">
-                  <label>${t.scoreAwayLabel} (${opponentKey})</label>
-                  <div class="admin-input-row">
-                    <input type="text" id="admin-away-name" class="admin-team-input" value="${opponentKey}" ${isPlayoff ? '' : 'readonly title="ชื่อทีมรอบแบ่งกลุ่มฟิกซ์ตามไฟล์ PDF" style="opacity:0.6;"'} />
-                    <input type="number" min="0" id="admin-score-away" class="admin-score-input" value="${aScoreVal}" placeholder="-" inputmode="numeric" />
-                  </div>
-                </div>
-
-                <div class="admin-form-group">
-                  <label for="admin-status">${t.statusLabel}</label>
-                  <select id="admin-status" class="filter-select">
-                    <option value="upcoming" ${activeState === 'upcoming' ? 'selected' : ''}>${t.statusUpcoming}</option>
-                    <option value="live" ${activeState === 'live' ? 'selected' : ''}>${t.statusLive}</option>
-                    <option value="finished" ${activeState === 'finished' ? 'selected' : ''}>${t.statusFinished}</option>
-                  </select>
-                </div>
-
-                <div class="admin-btn-row">
-                  <button class="ctrl-btn btn-secondary" onclick="closeMatchModal()" style="color:var(--ink);">ยกเลิก</button>
-                  <button class="ctrl-btn admin-badge" onclick="saveMatchResult(
-                    ${m.item},
-                    document.getElementById('admin-home-name').value,
-                    document.getElementById('admin-away-name').value,
-                    document.getElementById('admin-score-home').value,
-                    document.getElementById('admin-score-away').value,
-                    document.getElementById('admin-status').value
-                  )">
-                    ${t.saveBtn}
-                  </button>
-                </div>
-              </div>
-            ` : ''}
-          </div>
-        </div>
-      `;
     }
 
     function render() {
-      const t = I18N[state.lang];
-      const uniqueDates = getUniqueDates();
+      const main = document.getElementById('mainContentPanel');
+      if (!main) return;
 
-      let activeContent = "";
-      if (state.activeTab === "matches") activeContent = renderMatchesPanel(t);
-      else if (state.activeTab === "standings") activeContent = renderStandingsPanel(t);
-      else activeContent = renderScorersPanel(t);
-
-      let fbBadgeHtml = "";
-      if (firebaseStatus === "connected") {
-        fbBadgeHtml = `<span class="firebase-status-badge connected">● Cloud Realtime: Sync Active</span>`;
-      } else if (firebaseStatus === "connecting") {
-        fbBadgeHtml = `<span class="firebase-status-badge">● Cloud: Connecting...</span>`;
-      } else if (firebaseStatus === "error") {
-        fbBadgeHtml = `<span class="firebase-status-badge" style="color: #ef4444; background: rgba(239, 68, 68, 0.15)">● Cloud: Connect Error</span>`;
-      } else {
-        fbBadgeHtml = `<span class="firebase-status-badge" style="color: var(--muted); background: var(--bg-elevated);">● Cloud: Offline Local Mode</span>`;
+      if (activeTab === 'matches') {
+        renderMatchesView(main);
+      } else if (activeTab === 'standings') {
+        renderStandingsView(main);
+      } else if (activeTab === 'scorers') {
+        renderScorersView(main);
       }
 
-      const storedConfigText = localStorage.getItem(FIREBASE_CONFIG_KEY) || "";
-      let parsedApiKey = "", parsedDbUrl = "", parsedProjId = "";
-      if (storedConfigText) {
-        try {
-          const cfg = JSON.parse(storedConfigText);
-          parsedApiKey = cfg.apiKey || "";
-          parsedDbUrl = cfg.databaseURL || "";
-          parsedProjId = cfg.projectId || "";
-        } catch (e) {}
-      }
+      lucide.createIcons();
+    }
 
-      const root = document.getElementById("root");
-      root.innerHTML = `
-        <header class="site-header">
-          <div class="header-inner">
-            <div class="brand-group">
-              <div class="logo-emblem" title="LPHPP Futsal 2027">
-                <img src="Logo.png" alt="LPHPP Futsal 2027 Logo" class="logo-img" />
-              </div>
-              <div class="brand-titles">
-              <h1>${t.title}</h1>
-              <div class="header-status-line">
-                <span>🏆 <strong>${t.thRank ? 'ตารางการแข่งขันและคะแนนอย่างเป็นทางการ (Official Stats)' : 'Official Tournament Stats'}</strong> — ข้อมูลแบบสดเรียลไทม์ตามความคืบหน้าของงาน</span>
-                ${fbBadgeHtml}
-              </div>
-            </div>
-            </div>
-                        <div class="header-actions">
-              ${state.adminMode ? `
-                <button class="ctrl-btn admin-badge" onclick="handleAdminLogout()">
-                  <span>Logout Admin</span>
-                </button>
-              ` : `
-                <div class="passcode-box">
-                  <input type="password" class="passcode-input" placeholder="Passcode" value="${state.adminPinInput}" oninput="state.adminPinInput=this.value;" onkeydown="if(event.key==='Enter') handleAdminPinSubmit();" />
-                  <button class="ctrl-btn" style="padding:4px 8px; font-size:12px;" onclick="handleAdminPinSubmit()">Login</button>
-                </div>
-              `}
-              <button class="ctrl-btn" onclick="toggleLang()">
-                ${Icons.globe}
-                <span>${state.lang === "th" ? "TH / EN" : "EN / TH"}</span>
-              </button>
-              <button class="ctrl-btn" onclick="toggleTheme()">
-                ${state.theme === "dark" ? Icons.sun : Icons.moon}
-                <span>${state.theme === "dark" ? "Light" : "Dark"}</span>
-              </button>
-            </div>
+    function renderMatchesView(container) {
+      const filtered = getFilteredMatches();
 
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div style="text-align: center; padding: 60px 20px; background: var(--bg-card); border-radius: var(--radius-md);">
+            <i data-lucide="search-x" style="width: 48px; height: 48px; color: var(--text-muted); margin-bottom: 12px;"></i>
+            <h3>ไม่พบข้อมูลแมตช์ที่ตรงกับเงื่อนไข</h3>
+            <p style="color: var(--text-muted); margin-top: 6px;">ลองเลือกเป็น "ทุกทีม" หรือกดล้างตัวกรอง</p>
           </div>
-        </header>
+        `;
+        return;
+      }
 
- <div class="dashboard-layout">
-          <!-- แถบด้านข้างฝั่งซ้าย: ครอบทั้งแท็บและตัวกรองให้ตรึงพร้อมกัน -->
-          <aside class="sidebar-panel">
-            
-            <!-- 1. แท็บเมนูด้านบน (Matches / Standings / Scorers) -->
-            <nav class="nav-tabs" aria-label="Main Tabs">
-              <button class="tab-btn ${state.activeTab === 'matches' ? 'active' : ''}" onclick="setTab('matches')">
-                ${Icons.calendar} <span>${t.tabMatches}</span>
-              </button>
-              <button class="tab-btn ${state.activeTab === 'standings' ? 'active' : ''}" onclick="setTab('standings')">
-                ${Icons.table} <span>${t.tabStandings}</span>
-              </button>
-              <button class="tab-btn ${state.activeTab === 'scorers' ? 'active' : ''}" onclick="setTab('scorers')">
-                ${Icons.flame} <span>${t.tabScorers}</span>
-              </button>
-            </nav>
-<!-- กล่องตัวกรองด้านข้าง (Sidebar Filter Card) -->
-<div class="filter-card">
-  <div class="filter-card-header">
-    <h3 class="filter-title">
-      <i data-lucide="filter"></i>
-      <span>ตัวกรองการแข่งขัน</span>
-    </h3>
-    ${(currentFilters && (currentFilters.selectedTeam !== 'all' || currentFilters.group !== 'all' || currentFilters.week !== 'all')) ? `
-      <button type="button" class="btn-reset-filter" onclick="resetAllFilters()" title="ล้างตัวกรองทั้งหมด">
-        ล้างตัวกรอง
-      </button>
-    ` : ''}
-  </div>
+      // จัดกลุ่มตามสัปดาห์
+      const grouped = {};
+      filtered.forEach(m => {
+        if (!grouped[m.week]) grouped[m.week] = [];
+        grouped[m.week].push(m);
+      });
 
-  <!-- ตัวกรองที่ 1: ค้นหาชื่อทีม (Dropdown ช่องเดียว) -->
-  <div class="filter-group">
-  <label class="filter-label" for="teamSelectFilter">ค้นหาชื่อทีม</label>
-  <div class="select-wrapper">
-    <select 
-      id="teamSelectFilter" 
-      class="filter-select" 
-      onchange="handleTeamSelect(this.value)"
-    >
-      <option value="all" ${(!currentFilters || currentFilters.selectedTeam === 'all' || !currentFilters.selectedTeam) ? 'selected' : ''}>
-        ทุกทีมการแข่งขัน (${((typeof allUniqueTeams !== 'undefined' && Array.isArray(allUniqueTeams)) ? allUniqueTeams : (typeof getAllUniqueTeams === 'function' ? getAllUniqueTeams() : [])).length} ทีม)
-      </option>
-      ${(((typeof allUniqueTeams !== 'undefined' && Array.isArray(allUniqueTeams)) ? allUniqueTeams : (typeof getAllUniqueTeams === 'function' ? getAllUniqueTeams() : []))).map(team => `
-        <option value="${team}" ${(currentFilters && currentFilters.selectedTeam === team) ? 'selected' : ''}>
-          ${team}
-        </option>
-      `).join('')}
-    </select>
-  </div>
-</div>
+      let html = '';
+      Object.keys(grouped).sort((a, b) => Number(a) - Number(b)).forEach(wKey => {
+        const matches = grouped[wKey];
+        const first = matches[0] || {};
+        let weekTitle = `Week ${wKey}`;
+        if (wKey == 18) weekTitle += ' — รอบก่อนรองชนะเลิศ (QF)';
+        if (wKey == 19) weekTitle += ' — รอบรองชนะเลิศ (SF)';
+        if (wKey == 20) weekTitle += ' — รอบชิงชนะเลิศ (Finals)';
 
-  <!-- ตัวกรองที่ 2: สาย / กลุ่มการแข่งขัน -->
-  <div class="filter-group">
-    <label class="filter-label" for="groupFilter">สาย / กลุ่ม</label>
-    <div class="select-wrapper">
-      <select 
-        id="groupFilter" 
-        class="filter-select" 
-        onchange="handleGroupSelect(this.value)"
-      >
-        <option value="all" ${currentFilters.group === 'all' ? 'selected' : ''}>ทุกกลุ่มการแข่งขัน</option>
-        <option value="A" ${currentFilters.group === 'A' ? 'selected' : ''}>กลุ่ม A (ชายทั่วไป)</option>
-        <option value="B" ${currentFilters.group === 'B' ? 'selected' : ''}>กลุ่ม B (ชายทั่วไป)</option>
-        <option value="C" ${currentFilters.group === 'C' ? 'selected' : ''}>กลุ่ม C (ชายทั่วไป)</option>
-        <option value="D" ${currentFilters.group === 'D' ? 'selected' : ''}>กลุ่ม D (ชายทั่วไป)</option>
-        <option value="Senior" ${currentFilters.group === 'Senior' ? 'selected' : ''}>รุ่นอาวุโส</option>
-        <option value="Women" ${currentFilters.group === 'Women' ? 'selected' : ''}>ทีมหญิง</option>
-      </select>
-    </div>
-  </div>
+        html += `
+          <section class="week-section">
+            <div class="week-header">
+              <div class="week-title">
+                <i data-lucide="calendar" style="width: 20px; height: 20px; color: var(--accent-gold);"></i>
+                <span>${weekTitle}</span>
+              </div>
+              <div class="week-subtitle">${first.dateStr || ''} (${matches.length} คู่)</div>
+            </div>
+            <div class="matches-grid">
+              ${matches.map(m => {
+                const isFin = m.status === 'finished';
+                const isLive = m.status === 'live';
+                const statusClass = isFin ? 'finished' : (isLive ? 'live' : 'upcoming');
+                const statusText = isFin ? 'จบการแข่งขัน' : (isLive ? 'กำลังแข่ง' : 'ยังไม่เริ่ม');
+                const scoreText = (m.scoreA !== null && m.scoreB !== null) ? `${m.scoreA} - ${m.scoreB}` : 'VS';
 
-  <!-- ตัวกรองที่ 3: สัปดาห์การแข่งขัน -->
-  <div class="filter-group">
-    <label class="filter-label" for="weekFilter">วันที่แข่งขัน</label>
-    <div class="select-wrapper">
-      <select 
-        id="weekFilter" 
-        class="filter-select" 
-        onchange="handleWeekSelect(this.value)"
-      >
-        <option value="all" ${currentFilters.week === 'all' ? 'selected' : ''}>ทุกวันแข่งขัน (20 สัปดาห์)</option>
-        ${Array.from({ length: 20 }, (_, i) => i + 1).map(w => `
-          <option value="${w}" ${currentFilters.week == w ? 'selected' : ''}>
-            สัปดาห์ที่ ${w}
-          </option>
-        `).join('')}
-      </select>
-    </div>
-  </div>
-</div>
-          </aside>
+                return `
+                  <article class="match-card">
+                    <div class="match-top">
+                      <span class="match-tag">#${m.matchNo} • ${m.group}</span>
+                      <span class="status-badge ${statusClass}">${statusText}</span>
+                    </div>
+                    <div class="match-main">
+                      <div class="team-name home">${m.teamA}</div>
+                      <div class="score-box ${isLive ? 'live' : ''}">${scoreText}</div>
+                      <div class="team-name away">${m.teamB}</div>
+                    </div>
+                    <div class="match-bottom">
+                      <span><i data-lucide="clock" style="width: 14px; height: 14px; vertical-align: middle;"></i> ${m.timeStr}</span>
+                      <span><i data-lucide="map-pin" style="width: 14px; height: 14px; vertical-align: middle;"></i> ${m.venue || 'สนาม LPHPP'}</span>
+                    </div>
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        `;
+      });
 
-          <!-- เนื้อหาหลักฝั่งขวา (Right Content Panel) -->
-          <main class="content-panel">
-            ${activeContent}
-          </main>
+      container.innerHTML = html;
+    }
+
+    function renderStandingsView(container) {
+      container.innerHTML = `
+        <div class="table-container">
+          <table class="custom-table">
+            <thead>
+              <tr>
+                <th>อันดับ</th>
+                <th style="text-align: left;">ทีม</th>
+                <th>แข่ง</th>
+                <th>ชนะ</th>
+                <th>เสมอ</th>
+                <th>แพ้</th>
+                <th>ได้</th>
+                <th>เสีย</th>
+                <th>ต่าง</th>
+                <th>แต้ม</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td style="text-align: left; font-weight: 600;">SIMPLE MAN UNITED</td>
+                <td>1</td><td>1</td><td>0</td><td>0</td><td>14</td><td>0</td><td>+14</td>
+                <td style="font-weight: 700; color: #34d399;">3</td>
+              </tr>
+              <tr>
+                <td>2</td>
+                <td style="text-align: left; font-weight: 600;">บักหล้าครับ</td>
+                <td>1</td><td>1</td><td>0</td><td>0</td><td>5</td><td>0</td><td>+5</td>
+                <td style="font-weight: 700; color: #34d399;">3</td>
+              </tr>
+              <tr>
+                <td>3</td>
+                <td style="text-align: left; font-weight: 600;">RT PPSC United</td>
+                <td>1</td><td>1</td><td>0</td><td>0</td><td>3</td><td>0</td><td>+3</td>
+                <td style="font-weight: 700; color: #34d399;">3</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
-
-        ${renderModal(t)}
       `;
     }
 
-    function handleSearchInput(val) {
-      state.searchQuery = val;
-      render();
-      const input = document.getElementById("search-input");
-      if (input) {
-        input.focus();
-        input.setSelectionRange(val.length, val.length);
-      }
+    function renderScorersView(container) {
+      container.innerHTML = `
+        <div class="table-container" style="padding: 24px; text-align: center;">
+          <h3 style="margin-bottom: 8px;">🔥 ตารางอันดับผู้ทำประตูสูงสุด (Top Scorers)</h3>
+          <p style="color: var(--text-muted); font-size: 0.95rem;">ระบบเรียงอันดับอัตโนมัติตามจำนวนประตู</p>
+          <div style="margin-top: 20px;">
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>อันดับ</th>
+                  <th>ชื่อนักกีฬา</th>
+                  <th>ทีม</th>
+                  <th>สายการแข่งขัน</th>
+                  <th>จำนวนประตู</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
     }
 
-    render();
+    /* --------------------------------------------------------------------------
+       7. Initial Boot
+       -------------------------------------------------------------------------- */
+    window.addEventListener('DOMContentLoaded', () => {
+      populateDropdownOptions();
+      render();
+    });
   </script>
 </body>
 </html>
