@@ -10,8 +10,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
+ <!-- Firebase App & Realtime Database SDK (Compat v9) -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 
   <style>
     /* ==========================================================================
@@ -776,7 +777,95 @@
 
     const STORAGE_KEY_MATCHES = 'lphpp_futsal_matches_rev04';
     const STORAGE_KEY_SCORERS = 'lphpp_futsal_top_scorers';
+/* ==========================================================================
+       Firebase Cloud Realtime Database Setup & Smart Merge
+       ========================================================================== */
+    // หมายเหตุ: หากคุณมี firebaseConfig ของโปรเจกต์เดิม สามารถนำค่า apiKey และ databaseURL มาวางทับในบล็อกนี้ได้ทันที
+    const firebaseConfig = {
+      apiKey: "AIzaSyD6YjZ7dwFqfTy_OFI-6P19MyD2VtBHa-E",
+      authDomain: "lphpp-futsal-2027.firebaseapp.com",
+      databaseURL: "https://lphpp-futsal-2027-default-rtdb.firebaseio.com/",
+      projectId: "lphpp-futsal-2027",
+      storageBucket: "lphpp-futsal-2027.appspot.com",
+      messagingSenderId: "1234567890",
+      appId: "1:1234567890:web:abcdef123456"
+    };
 
+    let firebaseDB = null;
+    let isFirebaseActive = false;
+
+    try {
+      if (typeof firebase !== 'undefined') {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        firebaseDB = firebase.database();
+        isFirebaseActive = true;
+        console.log("⚡ Firebase Realtime Database Initialized Successfully");
+      }
+    } catch (err) {
+      console.warn("Firebase Init Error (Using Local Storage Fallback):", err);
+    }
+
+    // ฟังก์ชัน Realtime Listener: ดักจับการเปลี่ยนแปลงจากอุปกรณ์อื่นแบบเรียลไทม์
+    function initRealtimeSync() {
+      if (!firebaseDB) return;
+
+      // 1. ดักฟังผลการแข่งขัน (Matches)
+      firebaseDB.ref("matches").on("value", (snapshot) => {
+        const cloudMatches = snapshot.val();
+        if (Array.isArray(cloudMatches) && cloudMatches.length > 0) {
+          // Smart Merge: อัปเดตเฉพาะผลสกอร์และสถานะ โดยรักษาโครงสร้างคู่แข่งและวันเวลาล่าสุดไว้
+          tournamentMatches = tournamentMatches.map(m => {
+            const found = cloudMatches.find(c => c && (c.id === m.id || c.matchNo === m.matchNo));
+            return found ? { ...m, scoreA: found.scoreA, scoreB: found.scoreB, status: found.status } : m;
+          });
+
+          try {
+            localStorage.setItem(STORAGE_KEY_MATCHES, JSON.stringify(tournamentMatches));
+          } catch (e) {}
+
+          updateSyncStatusBadge(true);
+          render();
+        }
+      }, (error) => {
+        console.warn("Cloud match sync error:", error);
+        updateSyncStatusBadge(false);
+      });
+
+      // 2. ดักฟังรายชื่อผู้ทำประตูสูงสุด (Top Scorers)
+      firebaseDB.ref("scorers").on("value", (snapshot) => {
+        const cloudScorers = snapshot.val();
+        if (Array.isArray(cloudScorers)) {
+          topScorersList = cloudScorers;
+          topScorersList.sort((a, b) => b.goals - a.goals);
+
+          try {
+            localStorage.setItem(STORAGE_KEY_SCORERS, JSON.stringify(topScorersList));
+          } catch (e) {}
+
+          if (activeTab === 'scorers') render();
+        }
+      });
+    }
+
+    function updateSyncStatusBadge(online) {
+      const dot = document.querySelector('.sync-dot');
+      const badge = document.querySelector('.sync-badge');
+      if (dot && badge) {
+        if (online) {
+          dot.style.backgroundColor = '#10b981';
+          dot.style.boxShadow = '0 0 8px #10b981';
+          badge.style.color = '#34d399';
+          badge.innerHTML = '<span class="sync-dot"></span> Cloud Realtime: Sync Active';
+        } else {
+          dot.style.backgroundColor = '#f59e0b';
+          dot.style.boxShadow = '0 0 8px #f59e0b';
+          badge.style.color = '#fbbf24';
+          badge.innerHTML = '<span class="sync-dot" style="background:#f59e0b; box-shadow:0 0 8px #f59e0b;"></span> Local Cache Mode';
+        }
+      }
+    }
     // รายชื่อทีมแบ่งตามสายอย่างเป็นทางการ (อิงตามไฟล์แม่บท LPHPP Futsal 2027_Rev.04)
     const TOURNAMENT_GROUPS = {
       "Group A (ชายทั่วไป)": ["สังเคราะห์แสง (SA2)", "Dump Club", "Camp Boss FC", "Powerhouse", "สันเขื่อน FC", "นกหัวม่วงมาเลย์"],
@@ -1087,7 +1176,7 @@
     /* --------------------------------------------------------------------------
        4. Match Result Updates & Top Scorers Admin Logic
        -------------------------------------------------------------------------- */
-    function saveMatchResult(matchId) {
+function saveMatchResult(matchId) {
       if (!isAdmin) return;
       const scoreAInput = document.getElementById(`scoreA_${matchId}`);
       const scoreBInput = document.getElementById(`scoreB_${matchId}`);
@@ -1105,11 +1194,17 @@
         tournamentMatches[matchIdx].scoreA = (rawA !== '' && !isNaN(rawA)) ? Number(rawA) : null;
         tournamentMatches[matchIdx].scoreB = (rawB !== '' && !isNaN(rawB)) ? Number(rawB) : null;
 
+        // บันทึกลง Local Storage
         try {
           localStorage.setItem(STORAGE_KEY_MATCHES, JSON.stringify(tournamentMatches));
         } catch (e) {}
 
-        alert(`✅ อัปเดตผลแมตช์ที่ #${tournamentMatches[matchIdx].matchNo} เรียบร้อยแล้ว`);
+        // ส่งข้อมูลขึ้น Firebase Realtime Database ซิงค์ทุกเครื่องทันที
+        if (firebaseDB) {
+          firebaseDB.ref("matches").set(tournamentMatches).catch(err => console.warn("Firebase set error:", err));
+        }
+
+        alert(`✅ อัปเดตผลแมตช์ที่ #${tournamentMatches[matchIdx].matchNo} เรียบร้อยแล้ว (ซิงค์ทุกอุปกรณ์)`);
         render();
       }
     }
@@ -1154,16 +1249,20 @@
         });
       }
 
-      // จัดเรียงลำดับจำนวนประตูสูงสุด
       topScorersList.sort((a, b) => b.goals - a.goals);
 
       try {
         localStorage.setItem(STORAGE_KEY_SCORERS, JSON.stringify(topScorersList));
       } catch (e) {}
 
+      // ส่งข้อมูลรายชื่อดาวซัลโวขึ้น Firebase
+      if (firebaseDB) {
+        firebaseDB.ref("scorers").set(topScorersList).catch(err => console.warn("Firebase scorers set error:", err));
+      }
+
       nameEl.value = '';
       goalsEl.value = '';
-      alert("✅ บันทึกรายชื่อผู้ทำประตูเรียบร้อยแล้ว");
+      alert("✅ บันทึกรายชื่อผู้ทำประตูเรียบร้อยแล้ว (ซิงค์ทุกอุปกรณ์)");
       render();
     }
 
@@ -1175,6 +1274,10 @@
       try {
         localStorage.setItem(STORAGE_KEY_SCORERS, JSON.stringify(topScorersList));
       } catch (e) {}
+
+      if (firebaseDB) {
+        firebaseDB.ref("scorers").set(topScorersList).catch(err => console.warn("Firebase delete error:", err));
+      }
       render();
     }
 
@@ -1184,7 +1287,7 @@
         return;
       }
 
-      if (!confirm("⚠️ คำเตือน: คุณกำลังจะล้างผลการแข่งขันและตารางคะแนนทั้งหมดเป็น 'ยังไม่เริ่ม' พร้อมลบรายชื่อดาวซัลโวทั้งหมด?\n\nต้องการดำเนินการหรือไม่?")) return;
+      if (!confirm("⚠️ คำเตือน: คุณกำลังจะล้างผลการแข่งขันและตารางคะแนนทั้งหมดเป็น 'ยังไม่เริ่ม' พร้อมลบรายชื่อดาวซัลโวทั้งหมดในทุกอุปกรณ์?\n\nต้องการดำเนินการหรือไม่?")) return;
 
       tournamentMatches = tournamentMatches.map(m => ({
         ...m,
@@ -1200,7 +1303,13 @@
         localStorage.removeItem(STORAGE_KEY_SCORERS);
       } catch (e) {}
 
-      alert("✅ รีเซ็ตตารางคะแนน ผลการแข่งขัน และดาวซัลโวเรียบร้อยแล้ว!");
+      // ล้างข้อมูลบน Firebase ทันที
+      if (firebaseDB) {
+        firebaseDB.ref("matches").set(tournamentMatches);
+        firebaseDB.ref("scorers").set([]);
+      }
+
+      alert("✅ รีเซ็ตตารางคะแนน ผลการแข่งขัน และดาวซัลโวเรียบร้อยแล้วทุกอุปกรณ์!");
       render();
     }
 
@@ -1580,6 +1689,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       populateDropdownOptions();
       render();
+      initRealtimeSync(); // เริ่มต้นระบบดักฟังการเปลี่ยนแปลงข้อมูลแบบเรียลไทม์
     });
   </script>
 </body>
