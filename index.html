@@ -1533,7 +1533,7 @@ function resetAllRealResults() {
               <div class="week-subtitle">${first.dateStr || ''} (${matches.length} คู่)</div>
             </div>
             <div class="matches-grid">
-              ${matches.map(m => {
+             ${matchesInWeek.map(match => {
                 const isFin = m.status === 'finished';
                 const isLive = m.status === 'live';
                 const isPostponed = m.status === 'postponed';
