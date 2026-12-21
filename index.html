@@ -1517,7 +1517,6 @@
                     <div class="match-main">
                       <div class="team-name home">${m.teamA}</div>
                       ${(() => {
-  ${(() => {
   // ดึงตัวแปรแมตช์อัตโนมัติ (รองรับทั้งชื่อ match, m, หรือ item)
   const currentMatch = (typeof match !== 'undefined') ? match : ((typeof m !== 'undefined') ? m : ((typeof item !== 'undefined') ? item : null));
   if (!currentMatch) return '<div class="match-score-badge upcoming">VS</div>';
