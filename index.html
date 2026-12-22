@@ -238,21 +238,25 @@
     }
 
     /* Left Sidebar */
-    .sidebar-panel {
-      position: -webkit-sticky;
-      position: sticky;
-      top: 130px;
-      align-self: flex-start;
-      height: fit-content;
-      max-height: calc(100vh - 150px);
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      z-index: 40;
-      scrollbar-width: thin;
-    }
-
+   .sidebar-panel {
+  position: sticky !important;
+  top: 16px !important;
+  height: fit-content !important;
+  max-height: calc(100vh - 32px) !important;
+  overflow-y: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  padding-right: 4px;
+}
+/* ซ่อนแถบ Scrollbar ที่ไม่สวยงาม แต่ยังเลื่อนได้ตามปกติ */
+.sidebar-panel::-webkit-scrollbar {
+  width: 4px;
+}
+.sidebar-panel::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+}
     .nav-tabs {
       background: var(--bg-secondary);
       border: 1px solid var(--border-color);
@@ -294,22 +298,29 @@
       box-shadow: 0 4px 12px rgba(239, 68, 68, 0.35);
     }
 
-    .filter-card {
-      background: var(--bg-secondary);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-md);
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      box-shadow: var(--shadow-card);
-    }
+ /* ปรับขนาดกล่องตัวกรองและปุ่มเมนูให้กะทัดรัดพอดี */
+.sidebar-nav-btn {
+  padding: 10px 14px !important;
+  font-size: 0.95rem !important;
+  border-radius: 10px !important;
+}
 
-    .filter-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
+.filter-card {
+  padding: 14px !important;
+  gap: 10px !important;
+  border-radius: 12px !important;
+}
+
+.filter-card .form-group {
+  margin-bottom: 8px !important;
+}
+
+.filter-card select,
+.filter-card input {
+  padding: 8px 12px !important;
+  font-size: 0.9rem !important;
+  height: 38px !important;
+}
 
     .filter-label {
       font-size: 0.95rem;
@@ -473,6 +484,50 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+}
+.match-score-box {
+  min-width: 80px;
+  text-align: center;
+  padding: 6px 14px;
+  background: #0b1120;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* สีตัวเลขสกอร์เริ่มต้น */
+.score-display {
+  font-weight: 800;
+  font-size: 1.45rem;
+  letter-spacing: 0.05em;
+  transition: color 0.2s ease;
+}
+
+/* แมตช์ที่จบการแข่งขันแล้ว -> ตัวเลขสกอร์เป็นสีขาว */
+.score-display.score-finished {
+  color: #ffffff !important;
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.2);
+}
+
+/* แมตช์ที่กำลังแข่งขัน -> ตัวเลขสกอร์เป็นสีแดง */
+.score-display.score-live {
+  color: #f87171 !important;
+  animation: pulseLive 1.8s infinite;
+}
+
+/* แมตช์ที่ยังไม่แข่ง (VS) */
+.score-display.score-upcoming {
+  color: #94a3b8 !important;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+@keyframes pulseLive {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
 }
 
 /* แถบแอดมินแก้ไขผล */
@@ -728,8 +783,8 @@
             <i data-lucide="lock" style="width: 16px; height: 16px;"></i> Login
           </button>
         </div>
-        <button class="btn" onclick="toggleLanguage()" title="เปลี่ยนภาษา">
-          <i data-lucide="globe" style="width: 16px; height: 16px;"></i> <span id="langText">TH / EN</span>
+        <button id="langToggleBtn" type="button" onclick="toggleLanguage()" class="header-action-btn">
+          🌐 TH / EN
         </button>
         <button class="btn" onclick="toggleTheme()" title="เปลี่ยนธีม">
           <i data-lucide="sun" id="themeIcon" style="width: 16px; height: 16px;"></i>
@@ -1660,6 +1715,51 @@ function resetAllRealResults() {
 
       if (activeTab === 'matches') {
         renderMatchesView(main);
+        /* ========================================================
+   แสดงผลกล่องสกอร์ตรงกลางของการ์ดแมตช์
+======================================================== */
+
+// 1. เช็กสถานะของแมตช์
+const isFinished = (match.status === 'finished');
+const isLive = (match.status === 'live');
+const isPostponed = (match.status === 'postponed');
+
+// 2. กำหนดเนื้อหาและคลาสสีของสกอร์
+let scoreBoxHtml = '';
+
+if (isFinished) {
+  // จบการแข่งขัน -> ตัวเลขสกอร์เป็นสีขาว (score-finished)
+  const scoreA = (match.scoreA !== undefined && match.scoreA !== null) ? match.scoreA : 0;
+  const scoreB = (match.scoreB !== undefined && match.scoreB !== null) ? match.scoreB : 0;
+  scoreBoxHtml = `
+    <div class="match-score-box">
+      <span class="score-display score-finished">${scoreA} - ${scoreB}</span>
+    </div>
+  `;
+} else if (isLive) {
+  // กำลังแข่ง -> สกอร์สีแดง
+  const scoreA = (match.scoreA !== undefined && match.scoreA !== null) ? match.scoreA : 0;
+  const scoreB = (match.scoreB !== undefined && match.scoreB !== null) ? match.scoreB : 0;
+  scoreBoxHtml = `
+    <div class="match-score-box" style="border-color: rgba(248, 113, 113, 0.4);">
+      <span class="score-display score-live">${scoreA} - ${scoreB}</span>
+    </div>
+  `;
+} else if (isPostponed) {
+  // เลื่อนการแข่งขัน
+  scoreBoxHtml = `
+    <div class="match-score-box" style="border-color: rgba(249, 115, 22, 0.4);">
+      <span style="color: #fb923c; font-size: 0.9rem; font-weight: 700;">เลื่อนแข่ง</span>
+    </div>
+  `;
+} else {
+  // ยังไม่เริ่มแข่ง -> แสดง VS
+  scoreBoxHtml = `
+    <div class="match-score-box">
+      <span class="score-display score-upcoming">VS</span>
+    </div>
+  `;
+}
       } else if (activeTab === 'standings') {
         renderStandingsView(main);
       } else if (activeTab === 'scorers') {
@@ -1951,6 +2051,87 @@ function resetAllRealResults() {
     initRealtimeSync();
   }
 });
+    /* ========================================================
+   3. ระบบสลับภาษา (TH / EN)
+======================================================== */
+
+// ค่าภาษาปัจจุบัน (ดึงจาก LocalStorage หรือเริ่มต้นเป็น 'th')
+window.currentLang = localStorage.getItem('lphpp_lang') || 'th';
+
+// ตารางพจนานุกรมคำศัพท์
+window.i18n = {
+  th: {
+    matches: "ตารางการแข่งขัน (Matches)",
+    standings: "ตารางคะแนน (Standings)",
+    scorers: "ทำประตูสูงสุด (Top Scorers)",
+    searchTeam: "ค้นหาชื่อทีม",
+    allTeams: "ทุกทีมการแข่งขัน (31 ทีม)",
+    groupFilter: "สาย / กลุ่ม",
+    allGroups: "ทุกกลุ่มการแข่งขัน",
+    dateFilter: "วันที่แข่งขัน / สัปดาห์",
+    allWeeks: "ทุกวันแข่งขัน (19 สัปดาห์)",
+    clearFilter: "ล้างตัวกรอง",
+    resetBtn: "รีเซ็ตผลการแข่ง & ดาวซัลโว",
+    statusUpcoming: "ยังไม่เริ่ม",
+    statusLive: "กำลังแข่ง",
+    statusFinished: "จบการแข่งขัน",
+    statusPostponed: "เลื่อนการแข่งขัน",
+    venue: "สนามกีฬา LPHPP",
+    save: "บันทึก",
+    editResult: "แก้ไขผล:",
+    login: "Login",
+    logout: "Logout",
+    passcodePlaceholder: "Passcode"
+  },
+  en: {
+    matches: "Match Schedule",
+    standings: "Standings",
+    scorers: "Top Scorers",
+    searchTeam: "Search Team",
+    allTeams: "All Teams (31 Teams)",
+    groupFilter: "Group / Category",
+    allGroups: "All Groups",
+    dateFilter: "Match Date / Week",
+    allWeeks: "All Weeks (19 Weeks)",
+    clearFilter: "Reset Filters",
+    resetBtn: "Reset All Results",
+    statusUpcoming: "Upcoming",
+    statusLive: "Live",
+    statusFinished: "Finished",
+    statusPostponed: "Postponed",
+    venue: "LPHPP Arena",
+    save: "Save",
+    editResult: "Edit:",
+    login: "Login",
+    logout: "Logout",
+    passcodePlaceholder: "Passcode"
+  }
+};
+
+// ฟังก์ชันดึงคำแปล
+window.t = function(key) {
+  const lang = window.currentLang || 'th';
+  return (window.i18n[lang] && window.i18n[lang][key]) || key;
+};
+
+// ฟังก์ชันสลับภาษาเมื่อกดปุ่ม TH / EN
+window.toggleLanguage = function() {
+  window.currentLang = (window.currentLang === 'th') ? 'en' : 'th';
+  try {
+    localStorage.setItem('lphpp_lang', window.currentLang);
+  } catch (e) {}
+
+  // อัปเดตข้อความบนปุ่ม
+  const langBtn = document.getElementById('langToggleBtn');
+  if (langBtn) {
+    langBtn.innerHTML = `🌐 ${window.currentLang.toUpperCase()}`;
+  }
+
+  // วาดหน้าจอใหม่ด้วยภาษาที่เลือก
+  if (typeof render === 'function') {
+    render();
+  }
+};
   </script>
 </body>
 </html>
