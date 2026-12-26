@@ -1915,47 +1915,38 @@ function render() {
 /* ========================================================
    วางตรงนี้: ภายในลูป matches.map(match => { ... })
 ======================================================== */
-
 // 1. เช็กสถานะของแมตช์
 const isFinished = (match.status === 'finished');
 const isLive = (match.status === 'live');
 const isPostponed = (match.status === 'postponed');
 
-// 2. กำหนดเนื้อหาและคลาสสีของสกอร์
+// 2. ดึงคะแนนอย่างปลอดภัย
+const scoreA = (match.scoreA !== undefined && match.scoreA !== null) ? match.scoreA : 0;
+const scoreB = (match.scoreB !== undefined && match.scoreB !== null) ? match.scoreB : 0;
+
+// 3. กำหนดเนื้อหาและคลาสสีของสกอร์ (ใช้ Safe String ไม่พังแน่นอน)
 let scoreBoxHtml = '';
 
 if (isFinished) {
   // จบการแข่งขัน -> ตัวเลขสกอร์เป็นสีขาว (คลาส score-finished)
-  const scoreA = (match.scoreA !== undefined && match.scoreA !== null) ? match.scoreA : 0;
-  const scoreB = (match.scoreB !== undefined && match.scoreB !== null) ? match.scoreB : 0;
-  scoreBoxHtml = `
-    <div class="match-score-box">
-      <span class="score-display score-finished">${scoreA} - ${scoreB}</span>
-    </div>
-  `;
+  scoreBoxHtml = '<div class="match-score-box">' +
+    '<span class="score-display score-finished">' + scoreA + ' - ' + scoreB + '</span>' +
+  '</div>';
 } else if (isLive) {
   // กำลังแข่ง -> สกอร์สีแดงกระพริบ
-  const scoreA = (match.scoreA !== undefined && match.scoreA !== null) ? match.scoreA : 0;
-  const scoreB = (match.scoreB !== undefined && match.scoreB !== null) ? match.scoreB : 0;
-  scoreBoxHtml = `
-    <div class="match-score-box" style="border-color: rgba(248, 113, 113, 0.4);">
-      <span class="score-display score-live">${scoreA} - ${scoreB}</span>
-    </div>
-  `;
+  scoreBoxHtml = '<div class="match-score-box" style="border-color: rgba(248, 113, 113, 0.4);">' +
+    '<span class="score-display score-live">' + scoreA + ' - ' + scoreB + '</span>' +
+  '</div>';
 } else if (isPostponed) {
   // เลื่อนการแข่งขัน
-  scoreBoxHtml = `
-    <div class="match-score-box" style="border-color: rgba(249, 115, 22, 0.4);">
-      <span style="color: #fb923c; font-size: 0.9rem; font-weight: 700;">เลื่อนแข่ง</span>
-    </div>
-  `;
+  scoreBoxHtml = '<div class="match-score-box" style="border-color: rgba(249, 115, 22, 0.4);">' +
+    '<span style="color: #fb923c; font-size: 0.9rem; font-weight: 700;">เลื่อนแข่ง</span>' +
+  '</div>';
 } else {
   // ยังไม่เริ่มแข่ง -> แสดง VS
-  scoreBoxHtml = `
-    <div class="match-score-box">
-      <span class="score-display score-upcoming">VS</span>
-    </div>
-  `;
+  scoreBoxHtml = '<div class="match-score-box">' +
+    '<span class="score-display score-upcoming">VS</span>' +
+  '</div>';
 }
     ${(typeof isAdmin !== 'undefined' && isAdmin) ? `
       <div class="admin-quick-edit">
