@@ -240,7 +240,7 @@
     /* Left Sidebar */
    .sidebar-panel {
   position: sticky !important;
-  top: 16px !important;
+  top: 100px !important;
   height: fit-content !important;
   max-height: calc(100vh - 32px) !important;
   overflow-y: auto !important;
@@ -442,22 +442,48 @@
 
 /* กล่องแสดงสกอร์และ VS */
 .match-score-box {
-  min-width: 78px;
+  min-width: 80px;
   text-align: center;
-  padding: 6px 12px;
+  padding: 6px 14px;
   background: #0b1120;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 10px;
   flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
+/* สีตัวเลขสกอร์เริ่มต้น */
 .score-display {
   font-weight: 800;
   font-size: 1.45rem;
-  color: #f87171;
   letter-spacing: 0.05em;
+  transition: color 0.2s ease;
+}
+/* แมตช์ที่จบการแข่งขันแล้ว -> ตัวเลขสกอร์เป็นสีขาวบริสุทธิ์ */
+.score-display.score-finished {
+  color: #ffffff !important;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
 }
 
+/* แมตช์ที่กำลังแข่งขัน -> ตัวเลขสกอร์เป็นสีแดงสด */
+.score-display.score-live {
+  color: #f87171 !important;
+  animation: pulseLive 1.8s infinite;
+}
+
+/* แมตช์ที่ยังไม่แข่ง (VS) */
+.score-display.score-upcoming {
+  color: #94a3b8 !important;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+@keyframes pulseLive {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
 .vs-label {
   font-weight: 700;
   font-size: 1.1rem;
@@ -1792,65 +1818,26 @@ function resetAllRealResults() {
       }
     }
 
-    function render() {
-      const main = document.getElementById('mainContentPanel');
-      if (!main) return;
-
-      if (activeTab === 'matches') {
-        renderMatchesView(main);
-        /* ========================================================
-   แสดงผลกล่องสกอร์ตรงกลางของการ์ดแมตช์
+/* ========================================================
+   ฟังก์ชัน render() ที่ถูกต้อง (ต้องไม่มี match.status ที่นี่)
 ======================================================== */
+function render() {
+  const main = document.getElementById('mainContentPanel');
+  if (!main) return;
 
-// 1. เช็กสถานะของแมตช์
-const isFinished = (match.status === 'finished');
-const isLive = (match.status === 'live');
-const isPostponed = (match.status === 'postponed');
+  if (activeTab === 'matches') {
+    renderMatchesView(main);
+  } else if (activeTab === 'standings') {
+    renderStandingsView(main);
+  } else if (activeTab === 'scorers') {
+    renderScorersView(main);
+  }
 
-// 2. กำหนดเนื้อหาและคลาสสีของสกอร์
-let scoreBoxHtml = '';
-
-if (isFinished) {
-  // จบการแข่งขัน -> ตัวเลขสกอร์เป็นสีขาว (score-finished)
-  const scoreA = (match.scoreA !== undefined && match.scoreA !== null) ? match.scoreA : 0;
-  const scoreB = (match.scoreB !== undefined && match.scoreB !== null) ? match.scoreB : 0;
-  scoreBoxHtml = `
-    <div class="match-score-box">
-      <span class="score-display score-finished">${scoreA} - ${scoreB}</span>
-    </div>
-  `;
-} else if (isLive) {
-  // กำลังแข่ง -> สกอร์สีแดง
-  const scoreA = (match.scoreA !== undefined && match.scoreA !== null) ? match.scoreA : 0;
-  const scoreB = (match.scoreB !== undefined && match.scoreB !== null) ? match.scoreB : 0;
-  scoreBoxHtml = `
-    <div class="match-score-box" style="border-color: rgba(248, 113, 113, 0.4);">
-      <span class="score-display score-live">${scoreA} - ${scoreB}</span>
-    </div>
-  `;
-} else if (isPostponed) {
-  // เลื่อนการแข่งขัน
-  scoreBoxHtml = `
-    <div class="match-score-box" style="border-color: rgba(249, 115, 22, 0.4);">
-      <span style="color: #fb923c; font-size: 0.9rem; font-weight: 700;">เลื่อนแข่ง</span>
-    </div>
-  `;
-} else {
-  // ยังไม่เริ่มแข่ง -> แสดง VS
-  scoreBoxHtml = `
-    <div class="match-score-box">
-      <span class="score-display score-upcoming">VS</span>
-    </div>
-  `;
+  // อัปเดตไอคอน Lucide อย่างปลอดภัย
+  if (typeof lucide !== 'undefined' && lucide.createIcons) {
+    try { lucide.createIcons(); } catch (e) {}
+  }
 }
-      } else if (activeTab === 'standings') {
-        renderStandingsView(main);
-      } else if (activeTab === 'scorers') {
-        renderScorersView(main);
-      }
-
-      lucide.createIcons();
-    }
 
     function renderMatchesView(container) {
       const filtered = getFilteredMatches();
@@ -1877,9 +1864,9 @@ if (isFinished) {
         const matches = grouped[wKey];
         const first = matches[0] || {};
         let weekTitle = `Week ${wKey}`;
-        if (wKey == 17) weekTitle += ' — หญิงนัดตกค้าง & รอบก่อนรองชนะเลิศ (QF)';
-        if (wKey == 18) weekTitle += ' — รอบรองชนะเลิศชาย (SF)';
-        if (wKey == 19) weekTitle += ' — รอบชิงชนะเลิศทุกรุ่น (Finals - เสาร์ 01 พ.ค. 27)';
+        if (wKey == 18) weekTitle += ' — รอบก่อนรองชนะเลิศชาย (QF)';
+        if (wKey == 19) weekTitle += ' — รอบรองชนะเลิศชาย (SF)';
+        if (wKey == 20) weekTitle += ' — รอบชิงชนะเลิศ (Final)';
 
         html += `
           <section class="week-section">
@@ -1925,7 +1912,51 @@ if (isFinished) {
       <span><i data-lucide="clock"></i> ${match.time || '17.30 - 18.20'} น.</span>
       <span><i data-lucide="map-pin"></i> ${match.venue || 'สนามกีฬา LPHPP'}</span>
     </div>
+/* ========================================================
+   วางตรงนี้: ภายในลูป matches.map(match => { ... })
+======================================================== */
 
+// 1. เช็กสถานะของแมตช์
+const isFinished = (match.status === 'finished');
+const isLive = (match.status === 'live');
+const isPostponed = (match.status === 'postponed');
+
+// 2. กำหนดเนื้อหาและคลาสสีของสกอร์
+let scoreBoxHtml = '';
+
+if (isFinished) {
+  // จบการแข่งขัน -> ตัวเลขสกอร์เป็นสีขาว (คลาส score-finished)
+  const scoreA = (match.scoreA !== undefined && match.scoreA !== null) ? match.scoreA : 0;
+  const scoreB = (match.scoreB !== undefined && match.scoreB !== null) ? match.scoreB : 0;
+  scoreBoxHtml = `
+    <div class="match-score-box">
+      <span class="score-display score-finished">${scoreA} - ${scoreB}</span>
+    </div>
+  `;
+} else if (isLive) {
+  // กำลังแข่ง -> สกอร์สีแดงกระพริบ
+  const scoreA = (match.scoreA !== undefined && match.scoreA !== null) ? match.scoreA : 0;
+  const scoreB = (match.scoreB !== undefined && match.scoreB !== null) ? match.scoreB : 0;
+  scoreBoxHtml = `
+    <div class="match-score-box" style="border-color: rgba(248, 113, 113, 0.4);">
+      <span class="score-display score-live">${scoreA} - ${scoreB}</span>
+    </div>
+  `;
+} else if (isPostponed) {
+  // เลื่อนการแข่งขัน
+  scoreBoxHtml = `
+    <div class="match-score-box" style="border-color: rgba(249, 115, 22, 0.4);">
+      <span style="color: #fb923c; font-size: 0.9rem; font-weight: 700;">เลื่อนแข่ง</span>
+    </div>
+  `;
+} else {
+  // ยังไม่เริ่มแข่ง -> แสดง VS
+  scoreBoxHtml = `
+    <div class="match-score-box">
+      <span class="score-display score-upcoming">VS</span>
+    </div>
+  `;
+}
     ${(typeof isAdmin !== 'undefined' && isAdmin) ? `
       <div class="admin-quick-edit">
         <span class="admin-label">แก้ไขผล:</span>
