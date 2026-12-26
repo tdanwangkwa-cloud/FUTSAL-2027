@@ -406,16 +406,72 @@
 }
 
 .status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   padding: 4px 12px;
-  border-radius: 20px;
-  font-size: 0.85rem;
-  font-weight: 600;
+  border-radius: 9999px; /* ทรงแคปซูลมนสวยงาม */
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  transition: all 0.2s ease;
 }
 
-.status-badge.upcoming { background: #1e293b; color: #94a3b8; }
-.status-badge.live { background: #ef4444; color: #ffffff; animation: pulse 1.5s infinite; }
-.status-badge.finished { background: #065f46; color: #34d399; }
-.status-badge.postponed { background: #7c2d12; color: #fdba74; }
+/* 1. จบการแข่งขัน -> กรอบและพื้นหลังสีเขียวเข้มสว่าง */
+.status-badge.status-finished {
+  background: rgba(16, 185, 129, 0.18) !important;
+  color: #34d399 !important;
+  border: 1px solid rgba(52, 211, 153, 0.55) !important;
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.2);
+}
+
+/* 2. กำลังแข่ง -> กรอบและพื้นหลังสีแดงกระพริบสด */
+.status-badge.status-live {
+  background: rgba(239, 68, 68, 0.22) !important;
+  color: #f87171 !important;
+  border: 1px solid rgba(248, 113, 113, 0.6) !important;
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.35);
+  animation: badgePulseLive 1.8s infinite;
+}
+
+/* 3. เลื่อนการแข่งขัน -> กรอบและพื้นหลังสีส้ม */
+.status-badge.status-postponed {
+  background: rgba(249, 115, 22, 0.2) !important;
+  color: #fb923c !important;
+  border: 1px solid rgba(251, 146, 60, 0.55) !important;
+}
+
+/* 4. ยังไม่เริ่มแข่ง -> กรอบและพื้นหลังสีเทาเข้มกลมกลืน */
+.status-badge.status-upcoming {
+  background: rgba(148, 163, 184, 0.12) !important;
+  color: #94a3b8 !important;
+  border: 1px solid rgba(148, 163, 184, 0.28) !important;
+}
+
+@keyframes badgePulseLive {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.75; transform: scale(0.98); }
+}
+
+/* หัวการ์ดแมตช์: จัดวางเลขแมตช์ชิดซ้าย ป้ายสถานะชิดขวา */
+.match-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.match-number-badge {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #cbd5e1;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 3px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
 
 /* ส่วนแถวคู่แข่งขันและสกอร์ */
 .match-teams-row {
