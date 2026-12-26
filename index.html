@@ -1878,11 +1878,7 @@ function render() {
               <div class="week-subtitle">${first.dateStr || ''} (${matches.length} คู่)</div>
             </div>
             <div class="matches-grid">
- /* ========================================================
-   โครงสร้างที่ถูกต้อง: แยก Logic (คำนวณ) ไว้ก่อน return HTML
-======================================================== */
-
-${matches.map(match => {
+ ${matches.map(match => {
 
   // --- ส่วนที่ 1: JavaScript Logic (อยู่นอก HTML String) ---
   const isFin = (match.status === 'finished');
