@@ -15,6 +15,17 @@
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <!-- Lucide Icons CDN -->
   <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- ปุ่มเปลี่ยนภาษาบน Header -->
+<button 
+  type="button" 
+  id="langToggleBtn" 
+  onclick="window.toggleLanguage()" 
+  class="btn-header-action"
+  style="cursor: pointer; padding: 6px 14px; border-radius: 8px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18); color: #fff; font-weight: 600; font-size: 0.95rem; display: inline-flex; align-items: center; gap: 6px;"
+>
+  🌐 <span id="langLabel">${(window.currentLang || 'th').toUpperCase()}</span>
+</button>
   <style>
     /* ==========================================================================
        CSS Variables & Global Reset
@@ -944,7 +955,125 @@
 
   <!-- JavaScript Core Logic -->
   <script>
+    /* ========================================================
+   ระบบพจนานุกรมแปลภาษา (i18n Dictionary)
+======================================================== */
+
+// 1. ดึงภาษาที่ผู้ใช้เคยเลือกไว้ หรือค่าเริ่มต้นเป็น 'th'
+window.currentLang = localStorage.getItem('lphpp_lang') || 'th';
+
+// 2. พจนานุกรมคำศัพท์ 2 ภาษา
+window.translations = {
+  th: {
+    appTitle: "LPHPP FUTSAL 2027",
+    appSubtitle: "ตารางการแข่งขันและคะแนนอย่างเป็นทางการ (Official Stats)",
+    cloudSync: "Cloud Realtime: Sync Active",
+    tabMatches: "ตารางการแข่งขัน (Matches)",
+    tabStandings: "ตารางคะแนน (Standings)",
+    tabScorers: "ทำประตูสูงสุด (Top Scorers)",
+    filterTeamTitle: "ค้นหาชื่อทีม",
+    filterTeamAll: "ทุกทีมการแข่งขัน",
+    filterGroupTitle: "สาย / กลุ่ม",
+    filterGroupAll: "ทุกกลุ่มการแข่งขัน",
+    filterWeekTitle: "วันที่แข่งขัน / สัปดาห์",
+    filterWeekAll: "ทุกวันแข่งขัน (19 สัปดาห์)",
+    btnResetFilters: "ล้างตัวกรอง",
+    btnResetAll: "รีเซ็ตผลการแข่ง & ดาวซัลโว",
+    statusUpcoming: "ยังไม่เริ่ม",
+    statusLive: "กำลังแข่ง",
+    statusFinished: "จบการแข่งขัน",
+    statusPostponed: "เลื่อนการแข่งขัน",
+    venue: "สนามกีฬา LPHPP",
+    matchLabel: "คู่",
+    editResult: "แก้ไขผล:",
+    btnSave: "บันทึก",
+    passcodePlaceholder: "Passcode",
+    btnLogin: "Login",
+    btnLogout: "Logout",
+    adminActive: "ADMIN ACTIVE",
+    rank: "อันดับ",
+    playerName: "ชื่อผู้เล่น",
+    playerTeam: "สังกัดทีม",
+    category: "รุ่นการแข่งขัน",
+    goals: "จำนวนประตู",
+    manage: "จัดการ",
+    btnEdit: "แก้ไข",
+    btnDelete: "ลบ",
+    noScorerData: "ยังไม่มีข้อมูลผู้ทำประตูสูงสุดในรุ่นนี้"
+  },
+  en: {
+    appTitle: "LPHPP FUTSAL 2027",
+    appSubtitle: "Official Match Schedule & Standings",
+    cloudSync: "Cloud Realtime: Sync Active",
+    tabMatches: "Matches Schedule",
+    tabStandings: "Standings",
+    tabScorers: "Top Scorers",
+    filterTeamTitle: "Search Team",
+    filterTeamAll: "All Teams",
+    filterGroupTitle: "Group / Pool",
+    filterGroupAll: "All Groups",
+    filterWeekTitle: "Matchday / Week",
+    filterWeekAll: "All Matchdays",
+    btnResetFilters: "Reset Filters",
+    btnResetAll: "Reset Results & Scorers",
+    statusUpcoming: "Upcoming",
+    statusLive: "Live",
+    statusFinished: "Finished",
+    statusPostponed: "Postponed",
+    venue: "LPHPP Arena",
+    matchLabel: "Match",
+    editResult: "Edit Score:",
+    btnSave: "Save",
+    passcodePlaceholder: "Passcode",
+    btnLogin: "Login",
+    btnLogout: "Logout",
+    adminActive: "ADMIN ACTIVE",
+    rank: "Rank",
+    playerName: "Player Name",
+    playerTeam: "Team",
+    category: "Category",
+    goals: "Goals",
+    manage: "Actions",
+    btnEdit: "Edit",
+    btnDelete: "Delete",
+    noScorerData: "No top scorers recorded for this category"
+  }
+};
+
+// 3. ฟังก์ชันดึงคำแปลตามภาษาปัจจุบัน (พร้อม Safe Fallback)
+window.t = function(key) {
+  const lang = window.currentLang || 'th';
+  if (window.translations[lang] && window.translations[lang][key]) {
+    return window.translations[lang][key];
+  }
+  if (window.translations['th'] && window.translations['th'][key]) {
+    return window.translations['th'][key];
+  }
+  return key;
+};
+
+// 4. ฟังก์ชันสลับภาษา (ผูกเข้ากับ window เพื่อให้ปุ่ม HTML เรียกใช้ได้เสมอ)
+window.toggleLanguage = function() {
+  try {
+    window.currentLang = (window.currentLang === 'th') ? 'en' : 'th';
+    localStorage.setItem('lphpp_lang', window.currentLang);
     
+    // อัปเดตข้อความบนปุ่ม
+    const langBtn = document.getElementById('langToggleBtn');
+    if (langBtn) {
+      langBtn.innerHTML = `🌐 ${window.currentLang.toUpperCase()}`;
+    }
+
+    // สั่งวาดหน้าจอใหม่ด้วยภาษาที่เลือก
+    if (typeof render === 'function') {
+      render();
+    }
+    
+    console.log(`🌐 สลับภาษาเป็น: ${window.currentLang.toUpperCase()}`);
+  } catch (error) {
+    console.error("เกิดข้อผิดพลาดในการสลับภาษา:", error);
+  }
+};
     /* --------------------------------------------------------------------------
        1. Global State & Official Structure (Rev.04 - Official Master)
        -------------------------------------------------------------------------- */
@@ -963,87 +1092,6 @@
     const STORAGE_KEY_MATCHES = 'lphpp_futsal_matches_rev04';
     const STORAGE_KEY_SCORERS = 'lphpp_futsal_top_scorers';
 
-        /* ========================================================
-   3. ระบบสลับภาษา (TH / EN)
-======================================================== */
-
-// ค่าภาษาปัจจุบัน (ดึงจาก LocalStorage หรือเริ่มต้นเป็น 'th')
-window.currentLang = localStorage.getItem('lphpp_lang') || 'th';
-
-// ตารางพจนานุกรมคำศัพท์
-window.i18n = {
-  th: {
-    matches: "ตารางการแข่งขัน (Matches)",
-    standings: "ตารางคะแนน (Standings)",
-    scorers: "ทำประตูสูงสุด (Top Scorers)",
-    searchTeam: "ค้นหาชื่อทีม",
-    allTeams: "ทุกทีมการแข่งขัน (31 ทีม)",
-    groupFilter: "สาย / กลุ่ม",
-    allGroups: "ทุกกลุ่มการแข่งขัน",
-    dateFilter: "วันที่แข่งขัน / สัปดาห์",
-    allWeeks: "ทุกวันแข่งขัน (19 สัปดาห์)",
-    clearFilter: "ล้างตัวกรอง",
-    resetBtn: "รีเซ็ตผลการแข่ง & ดาวซัลโว",
-    statusUpcoming: "ยังไม่เริ่ม",
-    statusLive: "กำลังแข่ง",
-    statusFinished: "จบการแข่งขัน",
-    statusPostponed: "เลื่อนการแข่งขัน",
-    venue: "สนามกีฬา LPHPP",
-    save: "บันทึก",
-    editResult: "แก้ไขผล:",
-    login: "Login",
-    logout: "Logout",
-    passcodePlaceholder: "Passcode"
-  },
-  en: {
-    matches: "Match Schedule",
-    standings: "Standings",
-    scorers: "Top Scorers",
-    searchTeam: "Search Team",
-    allTeams: "All Teams (31 Teams)",
-    groupFilter: "Group / Category",
-    allGroups: "All Groups",
-    dateFilter: "Match Date / Week",
-    allWeeks: "All Weeks (19 Weeks)",
-    clearFilter: "Reset Filters",
-    resetBtn: "Reset All Results",
-    statusUpcoming: "Upcoming",
-    statusLive: "Live",
-    statusFinished: "Finished",
-    statusPostponed: "Postponed",
-    venue: "LPHPP Arena",
-    save: "Save",
-    editResult: "Edit:",
-    login: "Login",
-    logout: "Logout",
-    passcodePlaceholder: "Passcode"
-  }
-};
-
-// ฟังก์ชันดึงคำแปล
-window.t = function(key) {
-  const lang = window.currentLang || 'th';
-  return (window.i18n[lang] && window.i18n[lang][key]) || key;
-};
-
-// ฟังก์ชันสลับภาษาเมื่อกดปุ่ม TH / EN
-window.toggleLanguage = function() {
-  window.currentLang = (window.currentLang === 'th') ? 'en' : 'th';
-  try {
-    localStorage.setItem('lphpp_lang', window.currentLang);
-  } catch (e) {}
-
-  // อัปเดตข้อความบนปุ่ม
-  const langBtn = document.getElementById('langToggleBtn');
-  if (langBtn) {
-    langBtn.innerHTML = `🌐 ${window.currentLang.toUpperCase()}`;
-  }
-
-  // วาดหน้าจอใหม่ด้วยภาษาที่เลือก
-  if (typeof render === 'function') {
-    render();
-  }
-};
  /* ==========================================================================
        Firebase Cloud Realtime Database Setup & Smart Merge
        ========================================================================== */
