@@ -1878,94 +1878,96 @@ function render() {
               <div class="week-subtitle">${first.dateStr || ''} (${matches.length} คู่)</div>
             </div>
             <div class="matches-grid">
-  ${matches.map(m => {
-    const match = m;
-    const isFin = match.status === 'finished';
-    const isLive = match.status === 'live';
-    const isPostponed = match.status === 'postponed';
-
-    let statusClass = 'upcoming';
-    let statusText = 'ยังไม่เริ่ม';
-    if (isFin) { statusClass = 'finished'; statusText = 'จบการแข่งขัน'; }
-    else if (isLive) { statusClass = 'live'; statusText = 'กำลังแข่ง'; }
-    else if (isPostponed) { statusClass = 'postponed'; statusText = 'เลื่อนการแข่งขัน'; }
-
-    return `
-    <div class="match-card" id="match-card-${match.id}">
-    <div class="match-card-header">
-      <span class="match-badge">#${match.id} • ${match.group || ''}</span>
-      <span class="status-badge ${statusClass}">${statusText}</span>
-    </div>
-
-    <div class="match-teams-row">
-      <div class="team-name home">${match.teamA}</div>
-      <div class="match-score-box">
-        ${isFin || isLive 
-          ? `<span class="score-display">${match.scoreA ?? 0} - ${match.scoreB ?? 0}</span>`
-          : (isPostponed ? `<span class="postponed-label">เลื่อนแข่ง</span>` : `<span class="vs-label">VS</span>`)
-        }
-      </div>
-      <div class="team-name away">${match.teamB}</div>
-    </div>
-
-    <div class="match-footer-info">
-      <span><i data-lucide="clock"></i> ${match.time || '17.30 - 18.20'} น.</span>
-      <span><i data-lucide="map-pin"></i> ${match.venue || 'สนามกีฬา LPHPP'}</span>
-    </div>
-/* ========================================================
-   วางตรงนี้: ภายในลูป matches.map(match => { ... })
+ /* ========================================================
+   โครงสร้างที่ถูกต้อง: แยก Logic (คำนวณ) ไว้ก่อน return HTML
 ======================================================== */
-// 1. เช็กสถานะของแมตช์
-const isFinished = (match.status === 'finished');
-const isLive = (match.status === 'live');
-const isPostponed = (match.status === 'postponed');
 
-// 2. ดึงคะแนนอย่างปลอดภัย
-const scoreA = (match.scoreA !== undefined && match.scoreA !== null) ? match.scoreA : 0;
-const scoreB = (match.scoreB !== undefined && match.scoreB !== null) ? match.scoreB : 0;
+${matches.map(match => {
 
-// 3. กำหนดเนื้อหาและคลาสสีของสกอร์ (ใช้ Safe String ไม่พังแน่นอน)
-let scoreBoxHtml = '';
+  // --- ส่วนที่ 1: JavaScript Logic (อยู่นอก HTML String) ---
+  const isFin = (match.status === 'finished');
+  const isLive = (match.status === 'live');
+  const isPostponed = (match.status === 'postponed');
 
-if (isFinished) {
-  // จบการแข่งขัน -> ตัวเลขสกอร์เป็นสีขาว (คลาส score-finished)
-  scoreBoxHtml = '<div class="match-score-box">' +
-    '<span class="score-display score-finished">' + scoreA + ' - ' + scoreB + '</span>' +
-  '</div>';
-} else if (isLive) {
-  // กำลังแข่ง -> สกอร์สีแดงกระพริบ
-  scoreBoxHtml = '<div class="match-score-box" style="border-color: rgba(248, 113, 113, 0.4);">' +
-    '<span class="score-display score-live">' + scoreA + ' - ' + scoreB + '</span>' +
-  '</div>';
-} else if (isPostponed) {
-  // เลื่อนการแข่งขัน
-  scoreBoxHtml = '<div class="match-score-box" style="border-color: rgba(249, 115, 22, 0.4);">' +
-    '<span style="color: #fb923c; font-size: 0.9rem; font-weight: 700;">เลื่อนแข่ง</span>' +
-  '</div>';
-} else {
-  // ยังไม่เริ่มแข่ง -> แสดง VS
-  scoreBoxHtml = '<div class="match-score-box">' +
-    '<span class="score-display score-upcoming">VS</span>' +
-  '</div>';
-}
-    ${(typeof isAdmin !== 'undefined' && isAdmin) ? `
-      <div class="admin-quick-edit">
-        <span class="admin-label">แก้ไขผล:</span>
-        <input type="number" min="0" id="scoreA-${match.id}" value="${match.scoreA ?? 0}" class="admin-score-input" />
-        <span class="admin-sep" style="color:#94a3b8; font-weight:bold;">:</span>
-        <input type="number" min="0" id="scoreB-${match.id}" value="${match.scoreB ?? 0}" class="admin-score-input" />
-        <select id="status-${match.id}" class="admin-status-select">
-          <option value="upcoming" ${match.status === 'upcoming' ? 'selected' : ''}>ยังไม่เริ่ม</option>
-          <option value="live" ${match.status === 'live' ? 'selected' : ''}>กำลังแข่ง</option>
-          <option value="finished" ${match.status === 'finished' ? 'selected' : ''}>จบการแข่งขัน</option>
-          <option value="postponed" ${match.status === 'postponed' ? 'selected' : ''}>เลื่อนการแข่งขัน</option>
-        </select>
-        <button type="button" class="btn-save-match" onclick="saveMatchResult(${match.id})">บันทึก</button>
+  const scoreA = (match.scoreA !== undefined && match.scoreA !== null) ? match.scoreA : 0;
+  const scoreB = (match.scoreB !== undefined && match.scoreB !== null) ? match.scoreB : 0;
+
+  let scoreBoxHtml = '';
+
+  if (isFin) {
+    // จบการแข่งขัน -> สกอร์สีขาว (score-finished)
+    scoreBoxHtml = `
+      <div class="match-score-box">
+        <span class="score-display score-finished">${scoreA} - ${scoreB}</span>
       </div>
-    ` : ''}
-  </div>
-`;
-  }).join('')}
+    `;
+  } else if (isLive) {
+    // กำลังแข่ง -> สกอร์สีแดงกระพริบ (score-live)
+    scoreBoxHtml = `
+      <div class="match-score-box" style="border-color: rgba(248, 113, 113, 0.4);">
+        <span class="score-display score-live">${scoreA} - ${scoreB}</span>
+      </div>
+    `;
+  } else if (isPostponed) {
+    // เลื่อนแข่ง
+    scoreBoxHtml = `
+      <div class="match-score-box" style="border-color: rgba(249, 115, 22, 0.4);">
+        <span style="color: #fb923c; font-size: 0.95rem; font-weight: 700;">เลื่อนแข่ง</span>
+      </div>
+    `;
+  } else {
+    // ยังไม่เริ่มแข่ง -> แสดง VS
+    scoreBoxHtml = `
+      <div class="match-score-box">
+        <span class="score-display score-upcoming">VS</span>
+      </div>
+    `;
+  }
+
+  // ป้ายสถานะมุมขวาบน
+  let badgeClass = 'upcoming';
+  let badgeText = 'ยังไม่เริ่ม';
+  if (isFin) { badgeClass = 'finished'; badgeText = 'จบการแข่งขัน'; }
+  else if (isLive) { badgeClass = 'live'; badgeText = 'กำลังแข่ง'; }
+  else if (isPostponed) { badgeClass = 'postponed'; badgeText = 'เลื่อนการแข่งขัน'; }
+
+  // --- ส่วนที่ 2: HTML String ที่ส่งกลับไปวาดหน้าจอ ---
+  return `
+    <div class="match-card">
+      <div class="match-card-header">
+        <span class="match-number-badge">#${match.id} • ${match.group || ''}</span>
+        <span class="status-badge status-${badgeClass}">${badgeText}</span>
+      </div>
+
+      <div class="match-teams-row">
+        <div class="team-name team-a">${match.teamA || '-'}</div>
+        ${scoreBoxHtml}
+        <div class="team-name team-b">${match.teamB || '-'}</div>
+      </div>
+
+      <div class="match-card-footer">
+        <span>🕒 ${match.time || '-'}</span>
+        <span>📍 สนามกีฬา LPHPP</span>
+      </div>
+
+      ${(typeof isAdmin !== 'undefined' && isAdmin) ? `
+        <div class="admin-edit-row">
+          <span>แก้ไขผล:</span>
+          <input type="number" id="scoreA-${match.id}" value="${scoreA}" min="0" class="score-input">
+          <span>:</span>
+          <input type="number" id="scoreB-${match.id}" value="${scoreB}" min="0" class="score-input">
+          <select id="status-${match.id}" class="status-select">
+            <option value="upcoming" ${match.status === 'upcoming' ? 'selected' : ''}>ยังไม่เริ่ม</option>
+            <option value="live" ${match.status === 'live' ? 'selected' : ''}>กำลังแข่ง</option>
+            <option value="finished" ${match.status === 'finished' ? 'selected' : ''}>จบการแข่งขัน</option>
+            <option value="postponed" ${match.status === 'postponed' ? 'selected' : ''}>เลื่อนการแข่งขัน</option>
+          </select>
+          <button type="button" onclick="saveMatchResult(${match.id})" class="btn-save-match">บันทึก</button>
+        </div>
+      ` : ''}
+    </div>
+  `;
+}).join('')}
 </div> <!-- ปิด matches-grid แค่ตัวเดียวตรงนี้ -->
           </section>
         `;
