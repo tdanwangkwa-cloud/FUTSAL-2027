@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>LPHPP FUTSAL 2027 — Tournament Schedule & Standings</title>
 
   <!-- Google Fonts: Inter & Kanit -->
@@ -839,6 +839,205 @@
         grid-template-columns: 1fr;
       }
     }
+    /* ========================================================
+   Responsive Design for Mobile & All Devices (LPHPP 2027)
+======================================================== */
+
+/* 1. ป้องกันไม่ให้หน้าเว็บเลื่อนส่ายแนวนอน */
+html, body {
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+
+/* 2. โครงสร้างหลักของแอป (App Layout Grid) */
+.app-container {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 20px;
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+/* 3. ตารางการ์ดแมตช์แข่งขัน (Matches Grid) */
+.matches-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  width: 100%;
+}
+
+/* ========================================================
+   📱 สำหรับหน้าจอแท็บเล็ตและหน้าจอขนาดกลาง (ต่ำกว่า 1024px)
+======================================================== */
+@media (max-width: 1024px) {
+  .app-container {
+    grid-template-columns: 1fr; /* ยุบ Sidebar ขึ้นมาอยู่ด้านบน */
+    gap: 16px;
+    padding: 12px;
+  }
+
+  .sidebar-panel {
+    position: static !important;
+    width: 100% !important;
+    max-height: none !important;
+  }
+
+  .sidebar-tabs {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .sidebar-tabs .nav-tab {
+    flex: 1;
+    white-space: nowrap;
+    text-align: center;
+  }
+}
+
+/* ========================================================
+   📱 สำหรับหน้าจอมือถือสมาร์ตโฟน (ต่ำกว่า 768px)
+======================================================== */
+@media (max-width: 768px) {
+  /* ปรับแต่งส่วนหัว (Header) */
+  .header-container {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+    padding: 12px 8px;
+  }
+
+  .header-brand {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .header-logo {
+    height: 60px !important;
+  }
+
+  .header-title {
+    font-size: 1.5rem !important;
+  }
+
+  .header-subtitle {
+    font-size: 0.85rem !important;
+  }
+
+  .header-actions {
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* ปรับการ์ดแข่งขันให้แสดงผลแบบ 1 คอลัมน์บนมือถือเพื่อความชัดเจน */
+  .matches-grid {
+    grid-template-columns: 1fr !important; /* เต็มความกว้าง 1 แมตช์ต่อแถว */
+    gap: 12px;
+  }
+
+  .match-card {
+    padding: 12px !important;
+  }
+
+  /* ปรับขนาดชื่อทีมและสกอร์ให้อ่านง่ายพอดีจอ */
+  .team-name {
+    font-size: 1.15rem !important;
+    line-height: 1.3;
+  }
+
+  .match-score-box {
+    width: 68px !important;
+    padding: 6px 10px !important;
+  }
+
+  .score-display {
+    font-size: 1.25rem !important;
+  }
+
+  /* แถบแก้ไขผลสำหรับแอดมินบนมือถือ */
+  .admin-match-controls {
+    flex-direction: column;
+    align-items: stretch !important;
+    gap: 8px;
+  }
+
+  .admin-score-inputs {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .admin-score-input {
+    width: 50px !important;
+    font-size: 1.1rem !important;
+    text-align: center;
+  }
+
+  .admin-status-select {
+    width: 100% !important;
+  }
+
+  .btn-save-score {
+    width: 100% !important;
+    padding: 8px !important;
+  }
+
+  /* ตารางคะแนนและดาวซัลโวบนมือถือ */
+  .table-responsive {
+    margin-left: -8px;
+    margin-right: -8px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+  }
+
+  .table-responsive th, 
+  .table-responsive td {
+    padding: 8px 6px !important;
+  }
+}
+
+/* ========================================================
+   📱 สำหรับจอมือถือขนาดเล็กมาก (ต่ำกว่า 420px เช่น iPhone SE)
+======================================================== */
+@media (max-width: 420px) {
+  .team-name {
+    font-size: 1.0rem !important;
+  }
+
+  .score-display {
+    font-size: 1.15rem !important;
+  }
+
+  <div class="match-card-teams" style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 12px 0;">
+  <!-- ทีมเหย้า -->
+  <div class="team-block" style="flex: 1; text-align: right; overflow: hidden; text-overflow: ellipsis;">
+    <span class="team-name" style="font-weight: 700; color: #ffffff; display: block; word-break: break-word;">
+      ${match.teamA}
+    </span>
+  </div>
+
+  <!-- กล่องสกอร์ตรงกลาง -->
+  <div style="flex-shrink: 0;">
+    ${scoreBoxHtml}
+  </div>
+
+  <!-- ทีมเยือน -->
+  <div class="team-block" style="flex: 1; text-align: left; overflow: hidden; text-overflow: ellipsis;">
+    <span class="team-name" style="font-weight: 700; color: #ffffff; display: block; word-break: break-word;">
+      ${match.teamB}
+    </span>
+  </div>
+</div>
+}
   </style>
 </head>
 <body>
@@ -1624,8 +1823,8 @@ function renderTopScorersTable() {
   }).join('');
 
   return `
-    <div class="table-responsive" style="overflow-x: auto; background: #111a2e; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); padding: 12px; margin-top: 14px;">
-      <table style="width: 100%; border-collapse: collapse; text-align: left;">
+    <div class="table-responsive" style="width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;">
+  <table style="width: 100%; min-width: 580px; border-collapse: collapse;">
         <thead>
           <tr style="border-bottom: 2px solid rgba(255,255,255,0.12); color: #94a3b8; font-size: 0.95rem; height: 44px;">
             <th style="text-align: center; width: 80px;">อันดับ</th>
