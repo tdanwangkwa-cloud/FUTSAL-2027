@@ -17,6 +17,77 @@
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <style>
+   /* ========================================================
+   1. แก้ไข Root & Container: ปลดล็อก Overflow เพื่อให้ Sticky ทำงาน
+======================================================== */
+html {
+  overflow-x: clip; /* ใช้ clip แทน hidden เพื่อไม่ให้ทำลาย position: sticky */
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #0a0f1d;
+  color: #ffffff;
+  /* ห้ามใส่ overflow: hidden หรือ overflow-x: hidden ใน body เด็ดขาด */
+}
+
+/* ========================================================
+   2. ตรึงส่วนหัว (Sticky Header)
+======================================================== */
+header, 
+.header-container {
+  position: -webkit-sticky !important;
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 1000 !important; /* ลอยอยู่เหนือเนื้อหาทุกชิ้น */
+  background: rgba(10, 15, 29, 0.92) !important;
+  backdrop-filter: blur(12px) !important; /* เอฟเฟกต์กระจกฝ้าสวยงาม */
+  -webkit-backdrop-filter: blur(12px) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4) !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* ========================================================
+   3. ตรึงแถบเมนูด้านซ้าย (Sticky Sidebar) บนหน้าจอ Desktop
+======================================================== */
+/* คอนเทนเนอร์หลักที่ครอบ Sidebar และเนื้อหาขวา */
+.app-container, 
+.main-layout {
+  display: grid !important;
+  grid-template-columns: 280px 1fr !important; /* ปรับขนาดความกว้าง Sidebar ตามที่ใช้ */
+  gap: 20px !important;
+  align-items: flex-start !important; /* สำคัญมาก: ป้องกันไม่ให้ Sidebar ยืดสูงเท่าเนื้อหาขวา */
+  padding: 16px 20px !important;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+/* คอนเทนเนอร์ Sidebar ฝั่งซ้าย */
+.sidebar-panel, 
+.left-sidebar {
+  position: -webkit-sticky !important;
+  position: sticky !important;
+  top: 100px !important; /* เว้นระยะห่างจากขอบล่างของ Header ที่ตรึงอยู่ */
+  z-index: 900 !important;
+  height: fit-content !important; /* สำคัญมาก: ให้ความสูงกระชับตามเนื้อหา ไม่ยืดเต็มหน้า */
+  max-height: calc(100vh - 110px) !important; /* ป้องกันไม่ให้ล้นขอบจอด้านล่าง */
+  overflow-y: auto !important; /* หากเนื้อหาใน Sidebar ยาวเกินจอ ให้เลื่อนภายใน Sidebar ได้ */
+  overflow-x: hidden !important;
+  padding-right: 4px;
+}
+
+/* ตกแต่งแถบเลื่อนใน Sidebar ให้เรียบหรู ไม่เกะกะสายตา */
+.sidebar-panel::-webkit-scrollbar {
+  width: 4px;
+}
+.sidebar-panel::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+}
     /* ==========================================================================
        CSS Variables & Global Reset
        ========================================================================== */
@@ -904,104 +975,95 @@ html, body {
    📱 สำหรับหน้าจอมือถือสมาร์ตโฟน (ต่ำกว่า 768px)
 ======================================================== */
 @media (max-width: 768px) {
-  /* ปรับแต่งส่วนหัว (Header) */
-  .header-container {
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 12px;
-    padding: 12px 8px;
+  /* 1. คอนเทนเนอร์หลักส่วนหัว */
+  header, .header-container {
+    padding: 12px 8px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
   }
 
-  .header-brand {
-    flex-direction: column;
-    gap: 8px;
+  /* 2. โลโก้และชื่อรายการหลัก */
+  .header-brand, .brand-container {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    width: 100% !important;
   }
 
-  .header-logo {
-    height: 60px !important;
+  .header-logo, .brand-logo {
+    height: 64px !important;
+    width: auto !important;
+    margin: 0 auto !important;
   }
 
-  .header-title {
-    font-size: 1.5rem !important;
+  .header-title, .brand-title {
+    font-size: 1.45rem !important;
+    line-height: 1.25 !important;
+    text-align: center !important;
+    letter-spacing: 0.5px !important;
+    margin: 4px 0 !important;
   }
 
-  .header-subtitle {
-    font-size: 0.85rem !important;
+  /* 3. แถบสถานะและคำบรรยายใต้ชื่อรายการ (แก้ปัญหาตัวอักษรตกทีละตัว) */
+  .header-subtitle-row, .header-stats-badge {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 6px 12px !important;
+    margin: 6px auto !important;
+    box-sizing: border-box !important;
+    white-space: normal !important;
   }
 
+  .header-subtitle, .official-stats-text {
+    font-size: 0.82rem !important;
+    line-height: 1.4 !important;
+    text-align: center !important;
+    word-break: keep-all !important; /* ป้องกันการตัดคำทีละพยัญชนะ */
+    white-space: normal !important;
+    display: block !important;
+    max-width: 95vw !important;
+  }
+
+  /* ป้าย Cloud Realtime Sync */
+  .cloud-sync-badge, .badge-sync {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 0.72rem !important;
+    padding: 3px 8px !important;
+    margin-top: 4px !important;
+    width: fit-content !important;
+    white-space: nowrap !important;
+  }
+
+  /* 4. แถบปุ่มควบคุมมุมขวาบน (Passcode / Login / ภาษา / ธีม) */
   .header-actions {
-    width: 100%;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 8px;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 6px !important;
+    width: 100% !important;
+    margin-top: 8px !important;
   }
 
-  /* ปรับการ์ดแข่งขันให้แสดงผลแบบ 1 คอลัมน์บนมือถือเพื่อความชัดเจน */
-  .matches-grid {
-    grid-template-columns: 1fr !important; /* เต็มความกว้าง 1 แมตช์ต่อแถว */
-    gap: 12px;
-  }
-
-  .match-card {
-    padding: 12px !important;
-  }
-
-  /* ปรับขนาดชื่อทีมและสกอร์ให้อ่านง่ายพอดีจอ */
-  .team-name {
-    font-size: 1.15rem !important;
-    line-height: 1.3;
-  }
-
-  .match-score-box {
-    width: 68px !important;
+  .header-actions input, 
+  .header-actions button {
+    font-size: 0.82rem !important;
     padding: 6px 10px !important;
-  }
-
-  .score-display {
-    font-size: 1.25rem !important;
-  }
-
-  /* แถบแก้ไขผลสำหรับแอดมินบนมือถือ */
-  .admin-match-controls {
-    flex-direction: column;
-    align-items: stretch !important;
-    gap: 8px;
-  }
-
-  .admin-score-inputs {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .admin-score-input {
-    width: 50px !important;
-    font-size: 1.1rem !important;
-    text-align: center;
-  }
-
-  .admin-status-select {
-    width: 100% !important;
-  }
-
-  .btn-save-score {
-    width: 100% !important;
-    padding: 8px !important;
-  }
-
-  /* ตารางคะแนนและดาวซัลโวบนมือถือ */
-  .table-responsive {
-    margin-left: -8px;
-    margin-right: -8px;
-    border-radius: 8px;
-    font-size: 0.88rem;
-  }
-
-  .table-responsive th, 
-  .table-responsive td {
-    padding: 8px 6px !important;
+    height: 36px !important;
   }
 }
 
