@@ -1100,6 +1100,90 @@ html, body {
   </div>
 </div>
 }
+  /* ========================================================
+   1. ปลดล็อก Overflow ระดับราก (Root) ทั้งหมด
+======================================================== */
+html, body {
+  /* ห้ามใส่ overflow-x: hidden ใน html หรือ body เด็ดขาด */
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+  position: static !important;
+  height: auto !important;
+  min-height: 100vh !important;
+}
+
+/* หากมี wrapper หรือ container ตัวนอก */
+#root, .app-wrapper, .wrapper {
+  overflow: visible !important;
+  height: auto !important;
+}
+
+/* ========================================================
+   2. ตรึงส่วนหัว (Sticky Header) ให้ลอยติดขอบบนตลอดเวลา
+======================================================== */
+header, 
+.header-container,
+#mainHeader {
+  position: -webkit-sticky !important;
+  position: sticky !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  z-index: 9999 !important; /* ค่าสูงเป็นพิเศษเพื่อไม่ให้โดนเนื้อหาอื่นทับ */
+  background: rgba(10, 15, 29, 0.95) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* ========================================================
+   3. ตรึงแถบเมนูด้านซ้าย (Sticky Sidebar)
+======================================================== */
+/* คอนเทนเนอร์แม่ที่ครอบ Sidebar และตารางแข่ง */
+.app-container, 
+.main-layout,
+.container-fluid {
+  display: grid !important;
+  grid-template-columns: 280px 1fr !important;
+  gap: 20px !important;
+  /* จุดสำคัญที่สุด: ต้องเป็น flex-start ห้ามเป็น stretch */
+  align-items: flex-start !important; 
+  overflow: visible !important; /* คอนเทนเนอร์แม่ต้องไม่ถูกตัด overflow */
+  padding: 16px 20px !important;
+  max-width: 1600px !important;
+  margin: 0 auto !important;
+}
+
+/* แผง Sidebar ฝั่งซ้าย */
+.sidebar-panel, 
+.left-sidebar,
+aside {
+  position: -webkit-sticky !important;
+  position: sticky !important;
+  /* กำหนดให้เริ่มเกาะต่ำกว่าความสูงของ Header (ปกติ Header สูงประมาณ 70-80px) */
+  top: 85px !important; 
+  z-index: 800 !important;
+  /* บังคับความสูงให้พอดีกับเนื้อหาตัวเองเพื่อสร้างระยะเลื่อน */
+  height: fit-content !important;
+  align-self: flex-start !important;
+  max-height: calc(100vh - 100px) !important;
+  overflow-y: auto !important; /* หากปุ่มเยอะ เลื่อนดูในแถบซ้ายได้ */
+  overflow-x: hidden !important;
+}
+
+/* ตกแต่งแถบเลื่อนใน Sidebar */
+.sidebar-panel::-webkit-scrollbar,
+.left-sidebar::-webkit-scrollbar {
+  width: 5px;
+}
+.sidebar-panel::-webkit-scrollbar-thumb,
+.left-sidebar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+}
+
   </style>
 </head>
 <body>
