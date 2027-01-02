@@ -975,95 +975,142 @@ html, body {
    📱 สำหรับหน้าจอมือถือสมาร์ตโฟน (ต่ำกว่า 768px)
 ======================================================== */
 @media (max-width: 768px) {
-  /* 1. คอนเทนเนอร์หลักส่วนหัว */
-  header, .header-container {
-    padding: 12px 8px !important;
+  /* 1. คอนเทนเนอร์หลักของส่วนหัว */
+  header,
+  .app-header {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    padding: 12px 14px 14px !important;
+    gap: 10px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 9999 !important;
+    background: #0b1329 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+  }
+
+  /* 2. ส่วนแสดงโลโก้และชื่อรายการ (อยู่บนสุด) */
+  .header-brand,
+  .brand-section {
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
     text-align: center !important;
+    gap: 6px !important;
     width: 100% !important;
-    box-sizing: border-box !important;
+    order: 1 !important; /* บังคับอยู่ลำดับที่ 1 */
   }
 
-  /* 2. โลโก้และชื่อรายการหลัก */
-  .header-brand, .brand-container {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 8px !important;
-    width: 100% !important;
-  }
-
-  .header-logo, .brand-logo {
-    height: 64px !important;
+  .header-brand img,
+  .brand-logo {
+    height: 70px !important;
     width: auto !important;
     margin: 0 auto !important;
   }
 
-  .header-title, .brand-title {
-    font-size: 1.45rem !important;
-    line-height: 1.25 !important;
+  .header-brand h1,
+  .brand-title {
+    font-size: 1.6rem !important;
+    font-weight: 800 !important;
+    line-height: 1.2 !important;
+    margin: 0 !important;
+    color: #ffffff !important;
     text-align: center !important;
-    letter-spacing: 0.5px !important;
-    margin: 4px 0 !important;
   }
 
-  /* 3. แถบสถานะและคำบรรยายใต้ชื่อรายการ (แก้ปัญหาตัวอักษรตกทีละตัว) */
-  .header-subtitle-row, .header-stats-badge {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 6px !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    padding: 6px 12px !important;
-    margin: 6px auto !important;
-    box-sizing: border-box !important;
-    white-space: normal !important;
-  }
-
-  .header-subtitle, .official-stats-text {
-    font-size: 0.82rem !important;
-    line-height: 1.4 !important;
-    text-align: center !important;
-    word-break: keep-all !important; /* ป้องกันการตัดคำทีละพยัญชนะ */
-    white-space: normal !important;
-    display: block !important;
-    max-width: 95vw !important;
-  }
-
-  /* ป้าย Cloud Realtime Sync */
-  .cloud-sync-badge, .badge-sync {
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    font-size: 0.72rem !important;
-    padding: 3px 8px !important;
-    margin-top: 4px !important;
-    width: fit-content !important;
-    white-space: nowrap !important;
-  }
-
-  /* 4. แถบปุ่มควบคุมมุมขวาบน (Passcode / Login / ภาษา / ธีม) */
-  .header-actions {
+  /* 3. แถบสถิติทางการ & Cloud Sync (ย้ายขึ้นมาอยู่ตรงกลาง แถวที่ 2) */
+  .header-stats-badge,
+  .stats-subtitle-container {
     display: flex !important;
     flex-direction: row !important;
     flex-wrap: wrap !important;
-    justify-content: center !important;
     align-items: center !important;
-    gap: 6px !important;
+    justify-content: center !important;
+    gap: 8px !important;
     width: 100% !important;
-    margin-top: 8px !important;
+    max-width: 100% !important;
+    text-align: center !important;
+    order: 2 !important; /* บังคับอยู่ลำดับที่ 2 */
+    margin: 2px 0 4px 0 !important;
   }
 
-  .header-actions input, 
-  .header-actions button {
+  .stats-text {
     font-size: 0.82rem !important;
-    padding: 6px 10px !important;
-    height: 36px !important;
+    color: #cbd5e1 !important;
+    white-space: normal !important;
+    word-break: keep-all !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+  }
+
+  .cloud-sync-badge {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    font-size: 0.75rem !important;
+    padding: 3px 10px !important;
+    border-radius: 9999px !important;
+    background: rgba(16, 185, 129, 0.15) !important;
+    border: 1px solid rgba(16, 185, 129, 0.4) !important;
+    color: #34d399 !important;
+    white-space: nowrap !important;
+  }
+
+  /* 4. ส่วนเครื่องมือ Admin และปุ่มควบคุม (ย้ายลงมาอยู่ล่างสุด แถวที่ 3) */
+  .header-actions,
+  .admin-auth-bar {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-wrap: nowrap !important;
+    gap: 8px !important;
+    width: 100% !important;
+    order: 3 !important; /* บังคับอยู่ลำดับที่ 3 (ล่างสุด) */
+    padding-top: 6px !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+  }
+
+  /* ปรับแต่งช่องกรอก Passcode บนมือถือ */
+  .header-actions input[type="password"],
+  .passcode-input {
+    flex: 1 !important;
+    max-width: 160px !important;
+    height: 38px !important;
+    font-size: 0.85rem !important;
+    padding: 0 10px !important;
+    border-radius: 8px !important;
+    background: #111a2e !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    color: #ffffff !important;
+  }
+
+  /* ปรับแต่งปุ่ม Login และปุ่มฟังก์ชันย่อย */
+  .header-actions .btn,
+  .header-actions button {
+    height: 38px !important;
+    padding: 0 12px !important;
+    font-size: 0.85rem !important;
+    border-radius: 8px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    white-space: nowrap !important;
+  }
+
+  /* ปุ่มเปลี่ยนธีมและปุ่มภาษา */
+  .theme-toggle-btn,
+  .lang-toggle-btn {
+    width: 38px !important;
+    height: 38px !important;
+    padding: 0 !important;
+    min-width: 38px !important;
   }
 }
 
@@ -1344,35 +1391,43 @@ aside {
 </head>
 <body>
 
-  <!-- Header Component -->
-  <header class="site-header">
-    <div class="header-inner">
-      <div class="brand-container">
-        <img src="Logo.png" alt="LPHPP Futsal 2027 Logo" class="logo-img" onerror="this.style.display='none'" />
-        <div class="brand-titles">
-          <h1>LPHPP FUTSAL 2027</h1>
-          <div class="header-status-line">
-            <span>🏆 ตารางการแข่งขันและคะแนนอย่างเป็นทางการ (Official Stats)</span>
-            <span class="sync-badge">
-              <span class="sync-dot"></span> Cloud Realtime: Sync Active
-            </span>
-          </div>
-        </div>
-      </div>
+<header class="app-header">
+  <!-- 1. แถวบน: โลโก้และชื่อรายการ -->
+  <div class="header-brand">
+    <img src="Logo.png" alt="LPHPP FUTSAL 2027" class="brand-logo" />
+    <h1 class="brand-title">LPHPP FUTSAL 2027</h1>
+  </div>
 
-      <div class="header-actions">
-        <div id="adminControlsArea" style="display: inline-flex; gap: 8px; align-items: center;">
-          <input type="password" id="adminPasscodeInput" class="passcode-input" placeholder="Passcode" />
-          <button class="btn btn-login" onclick="handleAdminLogin()">
-            <i data-lucide="lock" style="width: 16px; height: 16px;"></i> Login
-          </button>
-        </div>
-        <button class="btn" onclick="toggleTheme()" title="เปลี่ยนธีม">
-          <i data-lucide="sun" id="themeIcon" style="width: 16px; height: 16px;"></i>
-        </button>
-      </div>
-    </div>
-  </header>
+  <!-- 2. แถวกลาง: ข้อมูลสถิติและ Cloud Sync (ย้ายขึ้นมาจากฝั่งซ้าย) -->
+  <div class="header-stats-badge">
+    <span class="stats-text">
+      🏆 ตารางการแข่งขันและคะแนนอย่างเป็นทางการ (Official Stats)
+    </span>
+    <span class="cloud-sync-badge">
+      <span class="pulse-dot"></span> Cloud Realtime: Sync Active
+    </span>
+  </div>
+
+  <!-- 3. แถวล่าง: ระบบ Admin, ภาษา และธีม (ย้ายลงมาอยู่ล่างสุด) -->
+  <div class="header-actions">
+    <input 
+      type="password" 
+      id="passcodeInput" 
+      class="passcode-input" 
+      placeholder="Passcode" 
+    />
+    <button type="button" class="btn btn-primary" onclick="handleAdminLogin()">
+      <i data-lucide="lock" style="width: 16px; height: 16px;"></i>
+      <span>Login</span>
+    </button>
+    <button type="button" class="btn btn-secondary lang-toggle-btn" onclick="toggleLanguage()">
+      TH / EN
+    </button>
+    <button type="button" class="btn btn-secondary theme-toggle-btn" onclick="toggleTheme()">
+      <i data-lucide="sun" style="width: 16px; height: 16px;"></i>
+    </button>
+  </div>
+</header>
 
   <!-- Main Application Container -->
   <div class="dashboard-layout">
