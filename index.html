@@ -975,54 +975,72 @@ html, body {
    📱 สำหรับหน้าจอมือถือสมาร์ตโฟน (ต่ำกว่า 768px)
 ======================================================== */
 @media (max-width: 768px) {
-  /* 1. คอนเทนเนอร์หลักของส่วนหัว */
+
+  /* ----------------------------------------------------
+     1. ปลดการตรึง (Unstick) แถบด้านข้าง / แถบนำทางบนมือถือ
+     เลื่อนไหลตามหน้าจอ ไม่ค้างบังการ์ดการแข่งขัน
+  ---------------------------------------------------- */
+  .sidebar-panel,
+  .left-sidebar,
+  .nav-panel,
+  aside,
+  .filters-container {
+    position: static !important;      /* ปลดตรึงออกอย่างเด็ดขาด */
+    top: auto !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    width: 100% !important;
+    margin-bottom: 16px !important;
+    box-shadow: none !important;
+  }
+
+  /* ----------------------------------------------------
+     2. ส่วนหัว (Header): จัดระเบียบและแสดงปุ่ม Admin ชัดเจน
+  ---------------------------------------------------- */
   header,
   .app-header {
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
     justify-content: flex-start !important;
-    padding: 12px 14px 14px !important;
-    gap: 10px !important;
+    padding: 10px 12px !important;
+    gap: 8px !important;
     width: 100% !important;
-    box-sizing: border-box !important;
-    position: sticky !important;
-    top: 0 !important;
-    z-index: 9999 !important;
+    position: relative !important;   /* บนมือถือไม่ให้ทับเนื้อหา */
     background: #0b1329 !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+    z-index: 100 !important;
+    overflow: visible !important;
   }
 
-  /* 2. ส่วนแสดงโลโก้และชื่อรายการ (อยู่บนสุด) */
+  /* ส่วนโลโก้และชื่อทัวร์นาเมนต์ */
   .header-brand,
   .brand-section {
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
     text-align: center !important;
-    gap: 6px !important;
+    gap: 4px !important;
     width: 100% !important;
-    order: 1 !important; /* บังคับอยู่ลำดับที่ 1 */
+    order: 1 !important;
   }
 
   .header-brand img,
   .brand-logo {
-    height: 70px !important;
+    height: 60px !important;
     width: auto !important;
-    margin: 0 auto !important;
   }
 
   .header-brand h1,
   .brand-title {
-    font-size: 1.6rem !important;
+    font-size: 1.45rem !important;
     font-weight: 800 !important;
-    line-height: 1.2 !important;
     margin: 0 !important;
     color: #ffffff !important;
-    text-align: center !important;
   }
 
-  /* 3. แถบสถิติทางการ & Cloud Sync (ย้ายขึ้นมาอยู่ตรงกลาง แถวที่ 2) */
+  /* ป้ายสถิติและ Cloud Realtime กางออกเต็มแนวนอน (ไม่แตกแถวเดี่ยว) */
   .header-stats-badge,
   .stats-subtitle-container {
     display: flex !important;
@@ -1030,30 +1048,27 @@ html, body {
     flex-wrap: wrap !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 8px !important;
+    gap: 6px !important;
     width: 100% !important;
     max-width: 100% !important;
     text-align: center !important;
-    order: 2 !important; /* บังคับอยู่ลำดับที่ 2 */
-    margin: 2px 0 4px 0 !important;
+    order: 2 !important;
+    margin: 2px 0 6px 0 !important;
   }
 
   .stats-text {
-    font-size: 0.82rem !important;
+    font-size: 0.8rem !important;
     color: #cbd5e1 !important;
     white-space: normal !important;
     word-break: keep-all !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 4px !important;
   }
 
   .cloud-sync-badge {
     display: inline-flex !important;
     align-items: center !important;
-    gap: 5px !important;
-    font-size: 0.75rem !important;
-    padding: 3px 10px !important;
+    gap: 4px !important;
+    font-size: 0.72rem !important;
+    padding: 2px 8px !important;
     border-radius: 9999px !important;
     background: rgba(16, 185, 129, 0.15) !important;
     border: 1px solid rgba(16, 185, 129, 0.4) !important;
@@ -1061,56 +1076,62 @@ html, body {
     white-space: nowrap !important;
   }
 
-  /* 4. ส่วนเครื่องมือ Admin และปุ่มควบคุม (ย้ายลงมาอยู่ล่างสุด แถวที่ 3) */
+  /* ----------------------------------------------------
+     3. บังคับแสดงผลปุ่ม Admin และช่อง Passcode ล่างสุดของ Header
+  ---------------------------------------------------- */
   .header-actions,
   .admin-auth-bar {
     display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
     flex-direction: row !important;
     align-items: center !important;
     justify-content: center !important;
-    flex-wrap: nowrap !important;
     gap: 8px !important;
     width: 100% !important;
-    order: 3 !important; /* บังคับอยู่ลำดับที่ 3 (ล่างสุด) */
-    padding-top: 6px !important;
+    order: 3 !important;            /* อยู่ล่างสุดของ Header เสมอ */
+    margin-top: 4px !important;
+    padding-top: 8px !important;
     border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
   }
 
-  /* ปรับแต่งช่องกรอก Passcode บนมือถือ */
+  /* ช่องกรอก Passcode */
   .header-actions input[type="password"],
+  .header-actions input[type="text"],
   .passcode-input {
+    display: block !important;
     flex: 1 !important;
-    max-width: 160px !important;
-    height: 38px !important;
-    font-size: 0.85rem !important;
-    padding: 0 10px !important;
-    border-radius: 8px !important;
+    max-width: 140px !important;
+    height: 36px !important;
+    font-size: 0.82rem !important;
+    padding: 0 8px !important;
+    border-radius: 6px !important;
     background: #111a2e !important;
-    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
     color: #ffffff !important;
+    box-sizing: border-box !important;
   }
 
-  /* ปรับแต่งปุ่ม Login และปุ่มฟังก์ชันย่อย */
+  /* ปุ่ม Login และปุ่มฟังก์ชัน */
   .header-actions .btn,
   .header-actions button {
-    height: 38px !important;
-    padding: 0 12px !important;
-    font-size: 0.85rem !important;
-    border-radius: 8px !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 4px !important;
+    height: 36px !important;
+    padding: 0 10px !important;
+    font-size: 0.8rem !important;
+    border-radius: 6px !important;
     white-space: nowrap !important;
+    cursor: pointer !important;
   }
 
-  /* ปุ่มเปลี่ยนธีมและปุ่มภาษา */
+  /* ปุ่มสลับธีม & ภาษา */
   .theme-toggle-btn,
   .lang-toggle-btn {
-    width: 38px !important;
-    height: 38px !important;
+    width: 36px !important;
+    min-width: 36px !important;
     padding: 0 !important;
-    min-width: 38px !important;
   }
 }
 
