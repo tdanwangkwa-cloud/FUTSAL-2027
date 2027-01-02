@@ -1391,43 +1391,36 @@ aside {
 </head>
 <body>
 
-<header class="app-header">
-  <!-- 1. แถวบน: โลโก้และชื่อรายการ -->
-  <div class="header-brand">
-    <img src="Logo.png" alt="LPHPP FUTSAL 2027" class="brand-logo" />
-    <h1 class="brand-title">LPHPP FUTSAL 2027</h1>
-  </div>
+ <!-- Header Component -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-container">
+        <img src="Logo.png" alt="LPHPP Futsal 2027 Logo" class="logo-img" onerror="this.style.display='none'" />
+        <div class="brand-titles">
+          <h1>LPHPP FUTSAL 2027</h1>
+          <div class="header-status-line">
+            <span>🏆 ตารางการแข่งขันและคะแนนอย่างเป็นทางการ (Official Stats)</span>
+            <span class="sync-badge">
+              <span class="sync-dot"></span> Cloud Realtime: Sync Active
+            </span>
+          </div>
+        </div>
+      </div>
 
-  <!-- 2. แถวกลาง: ข้อมูลสถิติและ Cloud Sync (ย้ายขึ้นมาจากฝั่งซ้าย) -->
-  <div class="header-stats-badge">
-    <span class="stats-text">
-      🏆 ตารางการแข่งขันและคะแนนอย่างเป็นทางการ (Official Stats)
-    </span>
-    <span class="cloud-sync-badge">
-      <span class="pulse-dot"></span> Cloud Realtime: Sync Active
-    </span>
-  </div>
+      <div class="header-actions">
+        <div id="adminControlsArea" style="display: inline-flex; gap: 8px; align-items: center;">
+          <input type="password" id="adminPasscodeInput" class="passcode-input" placeholder="Passcode" />
+          <button class="btn btn-login" onclick="handleAdminLogin()">
+            <i data-lucide="lock" style="width: 16px; height: 16px;"></i> Login
+          </button>
+        </div>
+        <button class="btn" onclick="toggleTheme()" title="เปลี่ยนธีม">
+          <i data-lucide="sun" id="themeIcon" style="width: 16px; height: 16px;"></i>
+        </button>
+      </div>
+    </div>
+  </header>
 
-  <!-- 3. แถวล่าง: ระบบ Admin, ภาษา และธีม (ย้ายลงมาอยู่ล่างสุด) -->
-  <div class="header-actions">
-    <input 
-      type="password" 
-      id="passcodeInput" 
-      class="passcode-input" 
-      placeholder="Passcode" 
-    />
-    <button type="button" class="btn btn-primary" onclick="handleAdminLogin()">
-      <i data-lucide="lock" style="width: 16px; height: 16px;"></i>
-      <span>Login</span>
-    </button>
-    <button type="button" class="btn btn-secondary lang-toggle-btn" onclick="toggleLanguage()">
-      TH / EN
-    </button>
-    <button type="button" class="btn btn-secondary theme-toggle-btn" onclick="toggleTheme()">
-      <i data-lucide="sun" style="width: 16px; height: 16px;"></i>
-    </button>
-  </div>
-</header>
 
   <!-- Main Application Container -->
   <div class="dashboard-layout">
