@@ -2051,7 +2051,7 @@ function addScorerRecord(e) {
    2. ฟังก์ชันแสดงตารางผู้ทำประตูสูงสุด (คะแนนเท่ากัน = อันดับเดียวกัน)
 ======================================================== */
 function renderTopScorersTable() {
-  // 1. ดึงข้อมูลรายชื่อดาวซัลโว (ตรวจสอบทั้งตัวแปร topScorersList และ topScorersData)
+  // 1. ดึงข้อมูลรายชื่อดาวซัลโว
   let list = [];
   if (typeof topScorersList !== 'undefined' && Array.isArray(topScorersList)) {
     list = [...topScorersList];
@@ -2059,12 +2059,13 @@ function renderTopScorersTable() {
     list = [...topScorersData];
   }
 
-  // 2. กรองข้อมูลตามรุ่นการแข่งขัน (ชายทั่วไป, อาวุโส, หญิง)
-  if (typeof selectedScorerCategory !== 'undefined' && selectedScorerCategory !== 'all') {
-    list = list.filter(item => item.category === selectedScorerCategory);
+  // 2. กรองข้อมูลตามรุ่นการแข่งขัน (ทั้งหมด / ชายทั่วไป / อาวุโส / หญิง)
+  const currentCat = (typeof selectedScorerCategory !== 'undefined') ? selectedScorerCategory : 'all';
+  if (currentCat !== 'all') {
+    list = list.filter(item => item.category === currentCat);
   }
 
-  // 3. จัดเรียงลำดับ: จำนวนประตูจากมากไปน้อย (หากประตูเท่ากัน ให้เรียงตามชื่อทีม/ชื่อผู้เล่น)
+  // 3. เรียงลำดับ: จำนวนประตูจากมากไปหาน้อย (หากเท่ากันเรียงตามชื่อภาษาไทย)
   list.sort((a, b) => {
     const goalsA = Number(a.goals) || 0;
     const goalsB = Number(b.goals) || 0;
@@ -2077,33 +2078,33 @@ function renderTopScorersTable() {
   // กรณีไม่มีข้อมูล
   if (list.length === 0) {
     return `
-      <div class="empty-state" style="text-align: center; padding: 48px; color: #94a3b8; font-size: 1.1rem;">
+      <div style="text-align: center; padding: 48px; color: #94a3b8; font-size: 1.1rem; background: #111a2e; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08);">
         ยังไม่มีข้อมูลผู้ทำประตูสูงสุดในรุ่นนี้
       </div>
     `;
   }
 
-  // 4. คำนวณอันดับแบบ Dense Ranking (1, 1, 2, 2, 3...)
+  // 4. คำนวณอันดับแบบ Dense Ranking (คะแนนเท่ากัน = อันดับเดียวกัน ลำดับถัดไปนับต่อทันที)
   let currentRank = 1;
   let previousGoals = null;
 
   const rowsHtml = list.map((scorer, index) => {
     const goals = Number(scorer.goals) || 0;
 
-    // ถ้าไม่ใช่แถวแรก และจำนวนประตูลดลงจากคนก่อนหน้า ให้ขยับอันดับขึ้นทีละ 1 (Dense Ranking)
+    // ถ้าไม่ใช่แถวแรก และจำนวนประตูน้อยกว่าคนก่อนหน้า ให้เลื่อนอันดับขึ้นทีละ 1
     if (previousGoals !== null && goals < previousGoals) {
       currentRank++;
     }
     previousGoals = goals;
 
-    // สไตล์การแสดงผลตัวเลขอันดับ (เน้นสีทอง/ส้มสำหรับอันดับต้นๆ)
+    // กำหนดสีของตัวเลขอันดับ (Top 3 เด่นชัด)
     let rankColor = '#f1f5f9';
     let rankWeight = '600';
     if (currentRank === 1) {
       rankColor = '#eab308'; // สีทอง
       rankWeight = '800';
     } else if (currentRank === 2) {
-      rankColor = '#cbd5e1'; // สีเงิน/ขาวนวล
+      rankColor = '#cbd5e1'; // สีเงิน
       rankWeight = '700';
     } else if (currentRank === 3) {
       rankColor = '#f97316'; // สีทองแดง/ส้ม
@@ -2111,8 +2112,8 @@ function renderTopScorersTable() {
     }
 
     return `
-      <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.08); height: 56px; transition: background 0.2s;">
-        <!-- คอลัมน์อันดับ -->
+      <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.06); height: 56px; transition: background 0.2s;">
+        <!-- คอลัมน์อันดับ (คำนวณตาม Dense Rank) -->
         <td style="text-align: center; width: 80px; font-size: 1.25rem; font-weight: ${rankWeight}; color: ${rankColor};">
           ${currentRank}
         </td>
@@ -2139,9 +2140,9 @@ function renderTopScorersTable() {
 
         <!-- คอลัมน์จัดการ (เฉพาะ Admin) -->
         ${(typeof isAdmin !== 'undefined' && isAdmin) ? `
-          <td style="text-align: center; width: 110px;">
-            <button type="button" onclick="editScorer(${scorer.id || index})" class="btn-sm" style="background: #334155; color: #ffffff; border: none; padding: 4px 10px; border-radius: 6px; cursor: pointer; font-size: 0.85rem;">แก้ไข</button>
-            <button type="button" onclick="removeScorerRecord(${scorer.id || index})" class="btn-sm" style="background: #dc2626; color: #ffffff; border: none; padding: 4px 10px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; margin-left: 4px;">ลบ</button>
+          <td style="text-align: center; width: 120px;">
+            <button type="button" onclick="editScorer(${scorer.id || index})" style="background: #334155; color: #ffffff; border: none; padding: 5px 10px; border-radius: 6px; cursor: pointer; font-size: 0.85rem;">แก้ไข</button>
+            <button type="button" onclick="removeScorerRecord(${scorer.id || index})" style="background: #dc2626; color: #ffffff; border: none; padding: 5px 10px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; margin-left: 4px;">ลบ</button>
           </td>
         ` : ''}
       </tr>
@@ -2158,7 +2159,7 @@ function renderTopScorersTable() {
             <th>ทีม</th>
             <th>รุ่นการแข่งขัน</th>
             <th style="text-align: center; width: 120px;">จำนวนประตู</th>
-            ${(typeof isAdmin !== 'undefined' && isAdmin) ? `<th style="text-align: center; width: 110px;">จัดการ</th>` : ''}
+            ${(typeof isAdmin !== 'undefined' && isAdmin) ? `<th style="text-align: center; width: 120px;">จัดการ</th>` : ''}
           </tr>
         </thead>
         <tbody>
@@ -2523,110 +2524,158 @@ function render() {
 
       container.innerHTML = html;
     }
+function renderScorersView(container) {
+  const teams = (typeof getAllUniqueTeams === 'function') ? getAllUniqueTeams() : [];
 
-    function renderScorersView(container) {
-      const teams = getAllUniqueTeams();
-      const filteredScorers = topScorersList.filter(s => {
-        if (selectedScorerCategory === 'all') return true;
-        return s.category === selectedScorerCategory;
-      });
+  // 1. กรองข้อมูลตามรุ่นการแข่งขันที่เลือก
+  let filteredScorers = (typeof topScorersList !== 'undefined' && Array.isArray(topScorersList))
+    ? [...topScorersList]
+    : [];
 
-      let adminFormHtml = '';
-      if (isAdmin) {
-        adminFormHtml = `
-          <form class="scorer-form" onsubmit="addScorerRecord(event)">
-            <div class="form-group">
-              <label>ชื่อนักกีฬา</label>
-              <input type="text" id="scorerNameInput" class="form-input" placeholder="ระบุชื่อ-นามสกุล หรือชื่อเล่น" required />
-            </div>
-            <div class="form-group">
-              <label>สังกัดทีม</label>
-              <select id="scorerTeamSelect" class="form-input" required>
-                ${teams.map(t => `<option value="${t}">${t}</option>`).join('')}
-              </select>
-            </div>
-            <div class="form-group">
-              <label>รุ่นการแข่งขัน</label>
-              <select id="scorerCategorySelect" class="form-input" required>
-                <option value="ชายทั่วไป">ชายทั่วไป (Open Men)</option>
-                <option value="อาวุโส">รุ่นอาวุโส (Senior)</option>
-                <option value="หญิง">รุ่นทีมหญิง (Women)</option>
-              </select>
-            </div>
-            <div class="form-group" style="max-width: 100px;">
-              <label>จำนวนประตู</label>
-              <input type="number" id="scorerGoalsInput" class="form-input" min="1" placeholder="1" required />
-            </div>
-            <button type="submit" class="btn btn-login" style="height: 42px;">
-              <i data-lucide="plus-circle" style="width: 16px; height: 16px;"></i> เพิ่ม / อัปเดต
-            </button>
-          </form>
-        `;
-      }
+  if (typeof selectedScorerCategory !== 'undefined' && selectedScorerCategory !== 'all') {
+    filteredScorers = filteredScorers.filter(s => s.category === selectedScorerCategory);
+  }
 
-      container.innerHTML = `
-        <div class="table-container" style="padding: 24px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
-            <div>
-              <h2 style="font-size: 1.4rem; font-weight: 700; display: flex; align-items: center; gap: 8px;">
-                <i data-lucide="flame" style="color: var(--accent-red);"></i> ตารางอันดับผู้ทำประตูสูงสุด (Top Scorers)
-              </h2>
-              <p style="color: var(--text-muted); font-size: 0.9rem;">ทำเนียบดาวซัลโวการแข่งขัน LPHPP Futsal 2027</p>
-            </div>
+  // 2. จัดเรียงลำดับ: ประตูมากไปน้อย (หากเท่ากันเรียงตามชื่อตัวอักษร)
+  filteredScorers.sort((a, b) => {
+    const goalsA = Number(a.goals) || 0;
+    const goalsB = Number(b.goals) || 0;
+    if (goalsB !== goalsA) {
+      return goalsB - goalsA; // ประตูมากกว่าอยู่บน
+    }
+    return (a.name || '').localeCompare(b.name || '', 'th');
+  });
 
-            <!-- หมวดหมู่ตัวกรองรุ่นดาวซัลโว -->
-            <div style="display: inline-flex; gap: 6px; background: var(--bg-primary); padding: 4px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
-              <button class="btn" style="padding: 4px 10px; font-size: 0.85rem; ${selectedScorerCategory === 'all' ? 'background: var(--accent-blue); color: #fff;' : ''}" onclick="filterScorersCategory('all')">ทั้งหมด</button>
-              <button class="btn" style="padding: 4px 10px; font-size: 0.85rem; ${selectedScorerCategory === 'ชายทั่วไป' ? 'background: var(--accent-blue); color: #fff;' : ''}" onclick="filterScorersCategory('ชายทั่วไป')">ชายทั่วไป</button>
-              <button class="btn" style="padding: 4px 10px; font-size: 0.85rem; ${selectedScorerCategory === 'อาวุโส' ? 'background: var(--accent-blue); color: #fff;' : ''}" onclick="filterScorersCategory('อาวุโส')">อาวุโส</button>
-              <button class="btn" style="padding: 4px 10px; font-size: 0.85rem; ${selectedScorerCategory === 'หญิง' ? 'background: var(--accent-blue); color: #fff;' : ''}" onclick="filterScorersCategory('หญิง')">หญิง</button>
-            </div>
-          </div>
-
-          ${adminFormHtml}
-
-          <table class="custom-table">
-            <thead>
-              <tr>
-                <th style="width: 70px;">อันดับ</th>
-                <th style="text-align: left;">ชื่อนักกีฬา</th>
-                <th style="text-align: left;">ทีม</th>
-                <th>รุ่นการแข่งขัน</th>
-                <th style="width: 120px;">จำนวนประตู</th>
-                ${isAdmin ? '<th style="width: 80px;">จัดการ</th>' : ''}
-              </tr>
-            </thead>
-            <tbody>
-              ${filteredScorers.length === 0 ? `
-                <tr>
-                  <td colspan="${isAdmin ? 6 : 5}" style="padding: 40px; color: var(--text-muted);">
-                    ยังไม่มีข้อมูลผู้ทำประตูในหมวดนี้
-                  </td>
-                </tr>
-              ` : filteredScorers.map((s, idx) => `
-                <tr>
-                  <td style="font-weight: 700; color: ${idx === 0 ? 'var(--accent-gold)' : (idx === 1 ? '#94a3b8' : (idx === 2 ? '#b45309' : 'inherit'))}; font-size: 1.1rem;">
-                    ${idx + 1}
-                  </td>
-                  <td style="text-align: left; font-weight: 600;">${s.name}</td>
-                  <td style="text-align: left; color: var(--text-sub);">${s.team}</td>
-                  <td><span class="match-tag">${s.category}</span></td>
-                  <td style="font-size: 1.25rem; font-weight: 800; color: var(--accent-gold);">${s.goals}</td>
-                  ${isAdmin ? `
-                    <td>
-                      <button class="btn btn-danger" style="padding: 4px 8px; font-size: 0.75rem;" onclick="removeScorerRecord(${s.id})">
-                        <i data-lucide="trash-2" style="width: 14px; height: 14px;"></i>
-                      </button>
-                    </td>
-                  ` : ''}
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
+  // 3. ฟอร์มเพิ่ม/อัปเดตข้อมูลสำหรับ Admin
+  let adminFormHtml = '';
+  if (typeof isAdmin !== 'undefined' && isAdmin) {
+    adminFormHtml = `
+      <form class="scorer-form" onsubmit="addScorerRecord(event)">
+        <div class="form-group">
+          <label>ชื่อนักกีฬา</label>
+          <input type="text" id="scorerNameInput" class="form-input" placeholder="ระบุชื่อ-นามสกุล หรือชื่อเล่น" required />
         </div>
-      `;
+        <div class="form-group">
+          <label>สังกัดทีม</label>
+          <select id="scorerTeamSelect" class="form-input" required>
+            ${teams.map(t => `<option value="${t}">${t}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>รุ่นการแข่งขัน</label>
+          <select id="scorerCategorySelect" class="form-input" required>
+            <option value="ชายทั่วไป">ชายทั่วไป (Open Men)</option>
+            <option value="อาวุโส">รุ่นอาวุโส (Senior)</option>
+            <option value="หญิง">รุ่นทีมหญิง (Women)</option>
+          </select>
+        </div>
+        <div class="form-group" style="max-width: 100px;">
+          <label>จำนวนประตู</label>
+          <input type="number" id="scorerGoalsInput" class="form-input" min="1" placeholder="1" required />
+        </div>
+        <button type="submit" class="btn btn-login" style="height: 42px;">
+          <i data-lucide="plus-circle" style="width: 16px; height: 16px;"></i> เพิ่ม / อัปเดต
+        </button>
+      </form>
+    `;
+  }
+
+  // 4. คำนวณอันดับแบบ Dense Ranking (คะแนนเท่ากัน = อันดับเดียวกัน)
+  let currentRank = 1;
+  let prevGoals = null;
+
+  const rowsHtml = filteredScorers.length === 0 ? `
+    <tr>
+      <td colspan="${(typeof isAdmin !== 'undefined' && isAdmin) ? 6 : 5}" style="padding: 40px; text-align: center; color: var(--text-muted);">
+        ยังไม่มีข้อมูลผู้ทำประตูในหมวดนี้
+      </td>
+    </tr>
+  ` : filteredScorers.map((s, idx) => {
+    const goals = Number(s.goals) || 0;
+
+    // ถ้าไม่ใช่คนแรก และจำนวนประตูน้อยกว่าคนก่อนหน้า ให้อันดับเพิ่มขึ้น 1
+    if (prevGoals !== null && goals < prevGoals) {
+      currentRank++;
+    }
+    prevGoals = goals;
+
+    // กำหนดสีตัวเลขอันดับ (Top 3)
+    let rankColor = 'inherit';
+    if (currentRank === 1) {
+      rankColor = 'var(--accent-gold, #eab308)'; // สีทอง
+    } else if (currentRank === 2) {
+      rankColor = '#cbd5e1'; // สีเงิน
+    } else if (currentRank === 3) {
+      rankColor = '#f97316'; // สีทองแดง/ส้ม
     }
 
+    return `
+      <tr style="border-bottom: 1px solid rgba(255,255,255,0.06); height: 52px;">
+        <td style="font-weight: 800; color: ${rankColor}; font-size: 1.15rem; text-align: center; width: 70px;">
+          ${currentRank}
+        </td>
+        <td style="text-align: left; font-weight: 600;">${s.name || '-'}</td>
+        <td style="text-align: left; color: var(--text-sub, #94a3b8);">${s.team || '-'}</td>
+        <td style="text-align: center;"><span class="match-tag">${s.category || '-'}</span></td>
+        <td style="text-align: center; font-size: 1.25rem; font-weight: 800; color: var(--accent-gold, #eab308); width: 120px;">
+          ${goals}
+        </td>
+        ${(typeof isAdmin !== 'undefined' && isAdmin) ? `
+          <td style="text-align: center; width: 80px;">
+            <button type="button" class="btn btn-danger" style="padding: 4px 8px; font-size: 0.75rem;" onclick="removeScorerRecord(${s.id || idx})">
+              <i data-lucide="trash-2" style="width: 14px; height: 14px;"></i> ลบ
+            </button>
+          </td>
+        ` : ''}
+      </tr>
+    `;
+  }).join('');
+
+  // 5. ประกอบและส่งออก HTML
+  container.innerHTML = `
+    <div class="table-container" style="padding: 24px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
+        <div>
+          <h2 style="font-size: 1.4rem; font-weight: 700; display: flex; align-items: center; gap: 8px;">
+            <i data-lucide="flame" style="color: var(--accent-red, #f87171);"></i> ตารางอันดับผู้ทำประตูสูงสุด (Top Scorers)
+          </h2>
+          <p style="color: var(--text-muted, #94a3b8); font-size: 0.9rem;">ทำเนียบดาวซัลโวการแข่งขัน LPHPP Futsal 2027</p>
+        </div>
+
+        <!-- หมวดหมู่ตัวกรองรุ่นดาวซัลโว -->
+        <div style="display: inline-flex; gap: 6px; background: var(--bg-primary, #0f172a); padding: 4px; border-radius: var(--radius-sm, 8px); border: 1px solid var(--border-color, rgba(255,255,255,0.1));">
+          <button type="button" class="btn" style="padding: 4px 10px; font-size: 0.85rem; ${selectedScorerCategory === 'all' ? 'background: var(--accent-blue, #2563eb); color: #fff;' : ''}" onclick="filterScorersCategory('all')">ทั้งหมด</button>
+          <button type="button" class="btn" style="padding: 4px 10px; font-size: 0.85rem; ${selectedScorerCategory === 'ชายทั่วไป' ? 'background: var(--accent-blue, #2563eb); color: #fff;' : ''}" onclick="filterScorersCategory('ชายทั่วไป')">ชายทั่วไป</button>
+          <button type="button" class="btn" style="padding: 4px 10px; font-size: 0.85rem; ${selectedScorerCategory === 'อาวุโส' ? 'background: var(--accent-blue, #2563eb); color: #fff;' : ''}" onclick="filterScorersCategory('อาวุโส')">อาวุโส</button>
+          <button type="button" class="btn" style="padding: 4px 10px; font-size: 0.85rem; ${selectedScorerCategory === 'หญิง' ? 'background: var(--accent-blue, #2563eb); color: #fff;' : ''}" onclick="filterScorersCategory('หญิง')">หญิง</button>
+        </div>
+      </div>
+
+      ${adminFormHtml}
+
+      <table class="custom-table" style="width: 100%; border-collapse: collapse;">
+        <thead>
+          <tr style="border-bottom: 2px solid rgba(255,255,255,0.12); height: 44px; color: var(--text-muted, #94a3b8);">
+            <th style="width: 70px; text-align: center;">อันดับ</th>
+            <th style="text-align: left;">ชื่อนักกีฬา</th>
+            <th style="text-align: left;">ทีม</th>
+            <th style="text-align: center;">รุ่นการแข่งขัน</th>
+            <th style="width: 120px; text-align: center;">จำนวนประตู</th>
+            ${(typeof isAdmin !== 'undefined' && isAdmin) ? '<th style="width: 80px; text-align: center;">จัดการ</th>' : ''}
+          </tr>
+        </thead>
+        <tbody>
+          ${rowsHtml}
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  // เรียกใช้ lucide icons หากมี
+  if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+    try { lucide.createIcons(); } catch(e) {}
+  }
+}
     function filterScorersCategory(cat) {
       selectedScorerCategory = cat;
       render();
