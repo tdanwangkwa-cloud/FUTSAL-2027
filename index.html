@@ -1252,195 +1252,101 @@ aside {
   border-radius: 4px;
 }
 /* ========================================================
-   ปรับแต่ง Header เฉพาะหน้าจอมือถือ (กว้างไม่เกิน 768px)
+   1. สำหรับจอคอมพิวเตอร์ (Desktop: จอกว้างกว่า 768px)
+   รักษาเลย์เอาต์เดิม แนวนอน ตรึงส่วนหัวและแถบด้านข้าง
 ======================================================== */
-@media (max-width: 768px) {
-  /* 1. คอนเทนเนอร์ส่วนหัวหลัก */
+@media (min-width: 769px) {
+
+  /* ส่วนหัว (Header) บนคอมพิวเตอร์: แนวนอน ตรึงด้านบน */
   header,
-  .header-container,
-  #mainHeader {
+  .app-header {
     display: flex !important;
-    flex-direction: column !important;
+    flex-direction: row !important;
     align-items: center !important;
-    padding: 10px 12px 14px 12px !important;
-    width: 100% !important;
-    box-sizing: border-box !important;
-    gap: 10px !important;
+    justify-content: space-between !important;
+    padding: 12px 24px !important;
     position: sticky !important;
     top: 0 !important;
-    z-index: 9999 !important;
-    background: rgba(10, 15, 29, 0.98) !important;
-    backdrop-filter: blur(14px) !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+    z-index: 1000 !important;
+    background: #0b1329 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
   }
 
-  /* 2. ส่วนแบรนด์และชื่อรายการ */
   .header-brand,
-  .brand-wrapper {
+  .brand-section {
     display: flex !important;
-    flex-direction: column !important;
+    flex-direction: row !important;
     align-items: center !important;
-    text-align: center !important;
-    width: 100% !important;
-    gap: 6px !important;
+    gap: 12px !important;
+    order: 1 !important;
   }
 
-  /* โลโก้ */
-  .header-logo,
-  .brand-logo img {
-    height: 60px !important;
-    max-height: 60px !important;
-    width: auto !important;
-  }
-
-  /* ชื่อรายการ LPHPP FUTSAL 2027 */
-  .header-title,
-  .brand-title {
-    font-size: 1.35rem !important;
-    font-weight: 800 !important;
-    letter-spacing: 0.5px !important;
-    margin: 0 !important;
-    line-height: 1.2 !important;
-  }
-
-  /* 3. แถบสถานะ Official Stats และ Cloud Realtime */
-  .official-stats-badge,
-  .stats-subtitle,
-  .header-subtitle-container {
+  .header-stats-badge,
+  .stats-subtitle-container {
     display: flex !important;
-    flex-wrap: wrap !important;
+    flex-direction: row !important;
     align-items: center !important;
-    justify-content: center !important;
-    gap: 8px !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    padding: 6px 10px !important;
-    background: rgba(255, 255, 255, 0.04) !important;
-    border-radius: 20px !important;
-    border: 1px solid rgba(255, 255, 255, 0.08) !important;
-    box-sizing: border-box !important;
+    gap: 10px !important;
+    order: 2 !important;
   }
 
-  /* ข้อความสถิติไม่แตกบรรทัดเป็นแนวตั้ง */
-  .official-stats-badge span,
-  .stats-subtitle span,
-  .header-subtitle-container span {
-    font-size: 0.8rem !important;
-    white-space: normal !important;
-    word-break: keep-all !important;
-    text-align: center !important;
-    line-height: 1.4 !important;
-  }
-
-  /* ป้าย Cloud Realtime */
-  .cloud-badge,
-  .sync-status-badge {
-    font-size: 0.75rem !important;
-    padding: 3px 8px !important;
-    border-radius: 12px !important;
-    white-space: nowrap !important;
-  }
-
-  /* 4. ย้ายกลุ่มปุ่ม Actions และ Login มาอยู่ด้านล่างสุดของส่วนหัว */
   .header-actions,
-  .admin-bar-mobile,
-  .header-right {
+  .admin-auth-bar {
     display: flex !important;
-    flex-wrap: wrap !important;
+    flex-direction: row !important;
     align-items: center !important;
-    justify-content: center !important;
-    width: 100% !important;
-    gap: 8px !important;
-    margin-top: 4px !important;
-    padding-top: 8px !important;
-    border-top: 1px dashed rgba(255, 255, 255, 0.08) !important;
+    gap: 10px !important;
+    order: 3 !important;
   }
 
-  /* แถวกล่อง Passcode และปุ่ม Login ของ Admin */
-  .admin-login-group,
-  .passcode-wrapper {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 6px !important;
-    width: 100% !important;
-    max-width: 340px !important;
-  }
-
-  /* ช่องกรอก Passcode */
-  .admin-login-group input[type="password"],
-  .header-actions input[type="password"],
-  #passcodeInput {
-    flex: 1 !important;
-    height: 38px !important;
-    font-size: 0.85rem !important;
-    padding: 0 10px !important;
-    background: rgba(15, 23, 42, 0.8) !important;
-    border: 1px solid rgba(255, 255, 255, 0.18) !important;
-    border-radius: 8px !important;
-    color: #ffffff !important;
-    outline: none !important;
-    box-sizing: border-box !important;
-  }
-
-  /* ปุ่ม Login เข้าสู่ระบบ */
-  .admin-login-group button,
-  .header-actions button.btn-login,
-  #loginBtn {
-    height: 38px !important;
-    padding: 0 16px !important;
-    font-size: 0.85rem !important;
-    font-weight: 600 !important;
-    border-radius: 8px !important;
-    white-space: nowrap !important;
-    background: #2563eb !important;
-    color: #ffffff !important;
-    border: none !important;
-    cursor: pointer !important;
-  }
-
-  /* ปุ่มเปลี่ยนภาษาและธีมในมือถือ */
-  .lang-btn,
-  .theme-btn {
-    height: 34px !important;
-    padding: 0 10px !important;
-    font-size: 0.8rem !important;
-    border-radius: 8px !important;
+  /* แถบด้านข้าง (Sidebar) บนคอมพิวเตอร์: ตรึงอยู่กับที่ (Sticky) */
+  .sidebar-panel,
+  .left-sidebar,
+  .nav-panel,
+  aside,
+  .filters-container {
+    position: sticky !important;
+    top: 80px !important;
+    align-self: flex-start !important;
+    height: fit-content !important;
+    max-height: calc(100vh - 100px) !important;
+    overflow-y: auto !important;
   }
 }
   </style>
 </head>
+
 <body>
+ <header class="app-header">
+  <!-- 1. โลโก้และชื่อรายการ -->
+  <div class="header-brand">
+    <img src="Logo.png" alt="Logo" class="brand-logo" />
+    <h1 class="brand-title">LPHPP FUTSAL 2027</h1>
+  </div>
 
- <!-- Header Component -->
-  <header class="site-header">
-    <div class="header-inner">
-      <div class="brand-container">
-        <img src="Logo.png" alt="LPHPP Futsal 2027 Logo" class="logo-img" onerror="this.style.display='none'" />
-        <div class="brand-titles">
-          <h1>LPHPP FUTSAL 2027</h1>
-          <div class="header-status-line">
-            <span>🏆 ตารางการแข่งขันและคะแนนอย่างเป็นทางการ (Official Stats)</span>
-            <span class="sync-badge">
-              <span class="sync-dot"></span> Cloud Realtime: Sync Active
-            </span>
-          </div>
-        </div>
-      </div>
+  <!-- 2. ป้ายสถิติและสถานะ Cloud Sync -->
+  <div class="header-stats-badge">
+    <span class="stats-text">🏆 ตารางการแข่งขันและคะแนนอย่างเป็นทางการ (Official Stats)</span>
+    <span class="cloud-sync-badge">● Cloud Realtime: Sync Active</span>
+  </div>
 
-      <div class="header-actions">
-        <div id="adminControlsArea" style="display: inline-flex; gap: 8px; align-items: center;">
-          <input type="password" id="adminPasscodeInput" class="passcode-input" placeholder="Passcode" />
-          <button class="btn btn-login" onclick="handleAdminLogin()">
-            <i data-lucide="lock" style="width: 16px; height: 16px;"></i> Login
-          </button>
-        </div>
-        <button class="btn" onclick="toggleTheme()" title="เปลี่ยนธีม">
-          <i data-lucide="sun" id="themeIcon" style="width: 16px; height: 16px;"></i>
-        </button>
-      </div>
-    </div>
-  </header>
+  <!-- 3. ส่วนควบคุมผู้ดูแลระบบและปุ่มตั้งค่า -->
+  <div class="header-actions">
+    <input type="password" id="passcodeInput" class="passcode-input" placeholder="Passcode" />
+    <button type="button" class="btn btn-primary" onclick="handleAdminLogin()">
+      <i data-lucide="lock" style="width: 14px; height: 14px;"></i>
+      <span>Login</span>
+    </button>
+    <button type="button" class="btn btn-secondary lang-toggle-btn" onclick="toggleLanguage()">
+      TH / EN
+    </button>
+    <button type="button" class="btn btn-secondary theme-toggle-btn" onclick="toggleTheme()">
+      <i data-lucide="sun" style="width: 14px; height: 14px;"></i>
+    </button>
+  </div>
+</header>
   
   <!-- Main Application Container -->
   <div class="dashboard-layout">
